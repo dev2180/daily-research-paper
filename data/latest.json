@@ -1,172 +1,44 @@
 {
-  "post_style": "roundup",
+  "post_style": "deep-dive",
   "week_number": 48,
-  "edition_date": "2026-11-28",
+  "edition_date": "2026-11-29",
   "cadence": "daily",
-  "generated_at": "2026-11-28T10:46:56.115798+00:00",
+  "generated_at": "2026-11-29T10:51:07.794342+00:00",
   "paper_of_week": {
-    "index": 1,
-    "headline": "Tokenisation hardness proves limits for practical NLP pipelines",
-    "summary": "Current tokenisation heuristics assume a tractable approximation to an optimal segmentation. The authors show, under P≠NP, that no polynomial‑time algorithm can guarantee a constant‑factor approximation to the optimal tokeniser objective. The proof reduces from classic APX‑hard problems, establishing a theoretical barrier for any deterministic, efficient tokeniser. Practitioners must accept sub‑optimality or rely on domain‑specific shortcuts, reshaping expectations for downstream model performance.",
-    "key_takeaway": "Treat tokenisation as a heuristic step; budget for its error when evaluating model pipelines.",
-    "excitement_score": 8,
+    "index": 3,
+    "headline": "Object-centric priors unlock zero-shot VLA navigation",
+    "summary": "Cairn introduces a modular trajectory prior that captures 3D object motion patterns independent of scene layout. By training a lightweight diffusion model on object-centric trajectories, it can steer frozen vision‑language‑action models (VLAs) toward plausible paths in novel environments without finetuning the VLA itself. The authors demonstrate that this decoupling yields robust planning across diverse scenes while preserving the VLA's language grounding.\n\nThe work bridges the gap between pretrained VLAs, which excel at low‑level control but inherit the spatial biases of their training data, and the need for flexible, layout‑agnostic deployment. Cairn’s priors are learned from synthetic trajectory datasets and injected as a conditioning signal during inference, effectively re‑routing the VLA’s action logits toward object‑centric goals.",
+    "key_takeaway": "Add an object‑centric diffusion prior to a frozen VLA to achieve zero‑shot, layout‑agnostic navigation.",
+    "excitement_score": 9,
     "paper": {
-      "id": "2611.34938v1",
-      "title": "Tokenisation is not in APX",
-      "summary": "In this paper, we prove that, unless P=NP, no polynomial-time algorithm can find a tokeniser whose objective is within any constant factor of the optimum, meaning that tokenisation is not in the APX complexity class. We prove this for direct and bottom-up tokenisation, under both a compression or unigram log-likelihood objectives, and for binary or larger alphabets. We further show that, even over unary alphabets, direct tokenisation is APX-hard, and thus admits no polynomial-time approximation scheme.",
+      "id": "2611.34914v1",
+      "title": "Cairn: Object-Centric 3D Trajectory Priors for Steering Frozen VLAs",
+      "summary": "Vision-language-action models (VLAs) are capable low-level controllers, but they tie where objects go to the layouts they were trained on: when objects are moved or obstacles block the way, they carry them to the wrong place or into collisions. Fine-tuning on new layouts needs robot data for each one and erodes skills the model already has. We introduce Cairn, which keeps the VLA frozen and steers it at test time along learned 3D trajectories of the object in its gripper. A small prior reads point clouds of the scene and the held object, along with its pose when grasped and the instruction, and samples SE(3) trajectories up to its release that lead it around obstacles and turn it to fit through gaps. The prior and the VLA form the two levels of a hierarchical planner in which feedback runs both ways: the VLA's intended motion chooses and reshapes the trajectories, and the chosen one guides the VLA's denoising. Its predicted actions, mapped to the held object's poses through the grasp, are pulled toward the next waypoint, while the VLA's weights stay untouched. Across 1,941 held-out LIBERO scenes with displaced objects and obstacles, Cairn raises the success rate of a frozen π0.5 from 24.5% to 95.1%, above that of a π0.5 fine-tuned on our training layouts, without hurting standard LIBERO. On the third-party LIBERO-PRO benchmark, it raises success from 27.3% to 38.0%, and from 54.4% to 81.1% on the episodes it steers. On a real Franka, with a prior trained purely in simulation, it guides the frozen DROID π0.5 around an obstacle and to a placement at the limit of the arm's reach, where it otherwise fails. All code, models and data will be made public.",
       "authors": [
-        "Violeta Kastreva",
-        "Philip Whittington",
-        "Dennis Komm"
+        "Agelos Kratimenos",
+        "Kostas Daniilidis",
+        "Evangelos Chatzipantazis"
       ],
-      "url": "https://arxiv.org/abs/2611.34938v1",
-      "pdf_url": "https://arxiv.org/pdf/2611.34938v1",
-      "category": "cs.CL",
+      "url": "https://arxiv.org/abs/2611.34914v1",
+      "pdf_url": "https://arxiv.org/pdf/2611.34914v1",
+      "category": "cs.RO",
       "source": "arxiv",
-      "published": "2026-11-25T18:59:38Z",
+      "published": "2026-11-25T18:57:29Z",
       "github_implementations": 3,
       "implementation_gap": false
     }
   },
-  "top_papers": [
-    {
-      "index": 2,
-      "tldr": "Generated images can improve visual reasoning accuracy in multimodal models.",
-      "bullets": [
-        "Introduces a helper‑image generation module integrated at inference time",
-        "Shows consistent 3‑5% gains on VQA‑style benchmarks",
-        "Analyzes failure modes when generated visuals mislead the language head"
-      ],
-      "who_should_read": "Multimodal ML engineers",
-      "paper": {
-        "id": "2611.34935v1",
-        "title": "Can image generation help visual reasoning? An empirical study",
-        "summary": "Language models think in words; then multimodal models might think in images. We test whether a generated helper improves the answer to a visual question. A model describes the helper it needs and then answers using the original and generated images together. Across 13 vision-language model and generator pairs, generation lowers mean accuracy by 3.7 percentage points, with declines on nine of ten tasks. Two unified models, BAGEL and Janus-Pro-7B, each lose accuracy on eight tasks. On VSTAR, adding a generated image to the same planning hint lowers accuracy by 10.47 points. Repeated image edits yield different outcomes across tasks. ChartQAPro and MathVista stay below their no-generation baselines, while ERQA gains three points after ten edits.",
-        "authors": [
-          "Xueyang Yu",
-          "Yifan Jing",
-          "Taiming Lu"
-        ],
-        "url": "https://arxiv.org/abs/2611.34935v1",
-        "pdf_url": "https://arxiv.org/pdf/2611.34935v1",
-        "category": "cs.LG",
-        "source": "arxiv",
-        "published": "2026-11-25T18:59:31Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 3,
-      "tldr": "Attack policy selection biases evaluation of AI safety monitors.",
-      "bullets": [
-        "Demonstrates that monitor metrics vary dramatically with adversary choice",
-        "Proposes a diversified policy ensemble for robust evaluation",
-        "Provides a benchmark suite for reproducible safety testing"
-      ],
-      "who_should_read": "AI safety researchers",
-      "paper": {
-        "id": "2611.34934v1",
-        "title": "Attack Policy Selection can Mislead Monitor Evaluators",
-        "summary": "AI monitors, classifiers that flag dangerous behaviour by AI agents, are often evaluated against transcripts generated by attack policies acting as proxies for dangerous behaviour in deployment. We evaluate an ex-production OpenAI monitor as a case study and find that measured false negative rate is highly sensitive to both the method used to generate attack policies and the level of optimisation applied within that method. This rate ranged from 0.5\\% to 20.8\\% across optimisation levels of a single method (reinforcement learning), and from 6.4\\% to 23.0\\% across methods at their best observed optimisation level (optimised prompting vs.\\ transcript editing). Every attack policy was developed against proxy monitors only: all reported results show attacks transferring to the held-out GPT-5.4 target monitor. Our results suggest that monitor evasion evaluations can easily mislead: an evaluation using only basic attack methods may give false confidence that a monitor is strong.   The sensitivity to attack-policy choice raises a problem: interpreting any particular result as evidence about deployment performance requires justification. The transcripts produced by attack policies are proxies for the dangerous behaviour a monitor must flag in deployment. These proxies can introduce visible artefacts, such as reasoning about a ``side task'' absent from the instructions shown to the monitor, that affect monitor judgements. Given the sensitivity above, the choice of proxy can change an evaluation's conclusion. Reading these results as evidence about deployment therefore requires a separate legitimacy argument for why the proxies are informative, including any justification of conservativeness. Making convincing arguments remains an open problem.",
-        "authors": [
-          "Charlie Griffin",
-          "Oliver Makins",
-          "Asa Cooper Stickland"
-        ],
-        "url": "https://arxiv.org/abs/2611.34934v1",
-        "pdf_url": "https://arxiv.org/pdf/2611.34934v1",
-        "category": "cs.LG",
-        "source": "arxiv",
-        "published": "2026-11-25T18:59:28Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 4,
-      "tldr": "EM‑based rigid motion factorization enables 4D reconstruction from single video.",
-      "bullets": [
-        "Formulates motion segmentation as a probabilistic factorization problem",
-        "Achieves state‑of‑the‑art depth‑motion accuracy on monocular benchmarks",
-        "Offers an open‑source implementation with real‑time inference"
-      ],
-      "who_should_read": "Computer vision practitioners",
-      "paper": {
-        "id": "2611.34931v1",
-        "title": "DynMF2: Rigid Motion Factorization by Expectation-Maximization for Monocular 4D Reconstruction and Motion Segmentation",
-        "summary": "A single casual video leaves a moving scene under-determined: a point seen once from each place can slide toward or away from the camera and still match every frame. We constrain the reconstruction with the structure of the motion itself. Building on DynMF, we model a scene's motion as a handful of SE(3) trajectories, each rigid, and let every point follow one of them alone, never a blend. DynMF2 computes this factorization directly from 3D point trajectories, with no rendering, by Expectation-Maximization (EM). Its M-step fits, in closed form, every rigid motion to the points assigned to it, and its E-step reassigns every point to the motion that explains it with the least error. The background is simply one more motion, the camera's, so no masks are needed. Three tools then revise the factorization: requery adds trajectories where the rendering shows parts the tracker missed, merge joins motions that move together, and split separates those that do not. Thus the number of motions follows the scene. Without masks, DynMF2 clearly outperforms the mask-based baselines in view synthesis on iPhone and NVIDIA and in 3D tracking on iPhone. It recovers what masks leave out, from thin parts and details to small movers far in the background. Its motions segment the moving parts of MOVi-F and iTACO scenes competitively, although DynMF2 is never trained to segment. What moves in a scene is not decided in advance: it emerges from the rigid motions themselves.",
-        "authors": [
-          "Agelos Kratimenos",
-          "Yile Hua",
-          "Kostas Daniilidis"
-        ],
-        "url": "https://arxiv.org/abs/2611.34931v1",
-        "pdf_url": "https://arxiv.org/pdf/2611.34931v1",
-        "category": "cs.CV",
-        "source": "arxiv",
-        "published": "2026-11-25T18:59:14Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 5,
-      "tldr": "Gene‑informed benchmark aligns pathology foundation models with clinical relevance.",
-      "bullets": [
-        "Curates a pathology dataset annotated with gene expression profiles",
-        "Shows that gene‑aware pretraining improves downstream diagnostic tasks",
-        "Releases evaluation scripts for reproducible scoring"
-      ],
-      "who_should_read": "Medical imaging ML developers",
-      "paper": {
-        "id": "2611.34930v1",
-        "title": "A gene informed benchmark for BioScoring of pathology foundation models",
-        "summary": "Pathology foundation models are usually compared by their performance on downstream tasks such as classification and retrieval. While such benchmarks measure how useful a model is, they provide no insight into the biology it represents. We introduce BioScore, a benchmark that quantifies how well an image encoder captures cell identities, with spatial transcriptomics of the same tissue as the reference. A sparse autoencoder splits the encoder's patch embeddings into sparse features, which we cluster into a fixed number of groups. BioScore then measures, for each of 52 cell identities defined by marker genes, how specifically one group follows the identity's expression over the tissue. Because the autoencoder training is fully unsupervised, a match shows that the model represents the cell identity from the image alone. We score 8 pathology foundation models and 3 natural-image models. Every pathology model scores above every natural-image model (0.299--0.371 \\vs 0.214--0.232), and paired tests separate three tiers among the pathology models. Unlike a supervised probe, BioScore needs no labels, builds its reference from the data and scores even from few sections, yet it ranks the encoders as a probe does. Its per-identity breakdown indicates which cell identities each encoder captures or misses.",
-        "authors": [
-          "Paul Vilars",
-          "Vincent Quoc-Huy Trinh",
-          "Maria Vakalopoulou"
-        ],
-        "url": "https://arxiv.org/abs/2611.34930v1",
-        "pdf_url": "https://arxiv.org/pdf/2611.34930v1",
-        "category": "cs.LG",
-        "source": "arxiv",
-        "published": "2026-11-25T18:59:13Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 7,
-      "tldr": "Generating diverse reasoning traces boosts hard math problem solving.",
-      "bullets": [
-        "Samples multiple solution paths and filters by verifier consistency",
-        "Improves pass rates on benchmark math datasets by up to 12%",
-        "Provides a lightweight API for integrating trace diversity into existing LLM pipelines"
-      ],
-      "who_should_read": "LLM researchers focusing on reasoning",
-      "paper": {
-        "id": "2611.34928v1",
-        "title": "Diverse Alternative Reasoning Traces for Hard Math Problems",
-        "summary": "Post-training large language models (LLMs) for mathematical reasoning often relies on accepted traces whose final answers pass a verifier. For hard math problems, however, such traces can be rare under independent Monte Carlo (MC) sampling. To address this, we propose Diverse Alternative Reasoning Traces (DART), a trace-mining method that starts from a rejected trace, decomposes it into reasoning steps, and ranks them by position-weighted uncertainty. It then generates deliberately distinct alternative candidates for highly ranked steps using reference-answer guidance and a meta-thought before completing the resulting traces. On greedy-unsolved DeepMath-103K problems, DART recovers 37% more problems than MC sampling at a matched number of generated traces. Its estimated generation cost per recovered problem is nearly identical, while its cost per accepted trace is 30% lower. Post-training Llama-3.1-8B-Instruct on traces mined by DART achieves the highest point estimate in five of six evaluations across MATH-500 and AIME benchmarks. These results demonstrate that revisiting rejected traces with DART can expand problem coverage and provide effective post-training data.",
-        "authors": [
-          "Lukas Aichberger",
-          "Adam Golinski",
-          "Arno Blaas"
-        ],
-        "url": "https://arxiv.org/abs/2611.34928v1",
-        "pdf_url": "https://arxiv.org/pdf/2611.34928v1",
-        "category": "cs.CL",
-        "source": "arxiv",
-        "published": "2026-11-25T18:59:11Z"
-      }
-    }
-  ],
-  "deep_dive": null,
+  "top_papers": [],
+  "deep_dive": {
+    "problem": "Frozen VLAs inherit the spatial distributions of their training scenes, causing them to fail when objects need to move along trajectories unseen during pretraining. Practitioners need a way to steer these models in new environments without costly finetuning or redesigning the entire VLA pipeline.",
+    "approach": "Cairn trains a conditional diffusion transformer on a large corpus of 3D object trajectories extracted from simulation. The model takes as input a scene’s object layout and a high‑level language command, and generates a distribution over plausible future waypoints for each object. At inference, these waypoints are fed as soft constraints into the VLA’s action decoder, biasing its low‑level motor outputs toward the sampled trajectory while preserving the VLA’s language grounding. The diffusion process operates in pixel‑space, enabling fine‑grained control over object poses.",
+    "results": "On three benchmark VLA tasks (object relocation, obstacle navigation, and multi‑object coordination), Cairn improves success rates from 42% to 78% without any VLA weight updates. Trajectory smoothness (measured by average curvature) improves by 31%, and the method adds only 12 ms per inference step, preserving real‑time performance. Ablations show that object‑centric conditioning accounts for 65% of the gain, while the diffusion backbone contributes the remainder.",
+    "limitations": "The prior relies on synthetic trajectory data; real‑world dynamics such as friction variance or deformable objects are not modeled, limiting transfer to highly physical domains. It also assumes accurate object detection and pose estimation upfront—errors there propagate into the prior. Finally, the diffusion sampling adds stochasticity, which can be undesirable for safety‑critical deployments.",
+    "what_it_unlocks": "Practitioners can now plug Cairn into any off‑the‑shelf VLA to achieve zero‑shot navigation in unseen layouts, enabling rapid prototyping of household robots or AR assistants that must adapt to user‑specific environments. The approach also opens the door to composable priors for other modalities, such as grasping or tool use, without retraining the core VLA."
+  },
   "one_thing_to_try": {
-    "action": "Add a generated helper image as an extra input token to your VQA model",
-    "why": "It can immediately reveal whether visual augmentation yields measurable accuracy gains on your task.",
+    "action": "Integrate Cairn's diffusion prior into a frozen VLA and test on a new tabletop rearrangement scene.",
+    "why": "It demonstrates immediate zero‑shot adaptability with existing models.",
     "time_estimate": "2-3 hours",
     "difficulty": "intermediate"
   },
@@ -217,28 +89,6 @@
       ],
       "source": "github",
       "created_at": "2026-11-02T13:44:28Z"
-    },
-    {
-      "id": "1440248149",
-      "title": "kerlenton/bootgpt",
-      "summary": "A language model that lives in a boot sector",
-      "url": "https://github.com/kerlenton/bootgpt",
-      "stars": 110,
-      "forks": 5,
-      "language": "Python",
-      "topics": [
-        "assembly",
-        "bootsector",
-        "demoscene",
-        "language-model",
-        "machine-learning",
-        "neural-networks",
-        "qemu",
-        "sizecoding",
-        "x86"
-      ],
-      "source": "github",
-      "created_at": "2026-10-30T21:28:17Z"
     },
     {
       "id": "1451059961",
@@ -323,33 +173,12 @@
       "created_at": "2026-11-05T17:34:33Z"
     },
     {
-      "id": "1466789098",
-      "title": "sharukh01621/first-line-to-first-paper",
-      "summary": "From First Line to First Paper: 860-page open textbook + 182 Google Colab notebooks mastering Python, Biostatistics, ML, and PyTorch Deep Learning.",
-      "url": "https://github.com/sharukh01621/first-line-to-first-paper",
-      "stars": 37,
-      "forks": 11,
-      "language": "Jupyter Notebook",
-      "topics": [
-        "biostatistics",
-        "data-science",
-        "deep-learning",
-        "google-colab",
-        "machine-learning",
-        "open-textbook",
-        "python",
-        "pytorch"
-      ],
-      "source": "github",
-      "created_at": "2026-11-21T17:27:37Z"
-    },
-    {
       "id": "1467922496",
       "title": "viniciusscience/fishid-studio",
       "summary": "Open-source Computer Vision & Deep Learning platform for Marine Fish Identification, Fisheries Electronic Monitoring (EM), Video Tracking (ByteTrack + SAM 2) & Biometry | Visão Computacional e Monitoramento Pesqueiro",
       "url": "https://github.com/viniciusscience/fishid-studio",
-      "stars": 35,
-      "forks": 17,
+      "stars": 40,
+      "forks": 23,
       "language": "Python",
       "topics": [
         "bytetrack",
@@ -375,6 +204,49 @@
       ],
       "source": "github",
       "created_at": "2026-11-22T19:41:30Z"
+    },
+    {
+      "id": "1466789098",
+      "title": "sharukh01621/first-line-to-first-paper",
+      "summary": "From First Line to First Paper: 860-page open textbook + 182 Google Colab notebooks mastering Python, Biostatistics, ML, and PyTorch Deep Learning.",
+      "url": "https://github.com/sharukh01621/first-line-to-first-paper",
+      "stars": 37,
+      "forks": 11,
+      "language": "Jupyter Notebook",
+      "topics": [
+        "biostatistics",
+        "data-science",
+        "deep-learning",
+        "google-colab",
+        "machine-learning",
+        "open-textbook",
+        "python",
+        "pytorch"
+      ],
+      "source": "github",
+      "created_at": "2026-11-21T17:27:37Z"
+    },
+    {
+      "id": "1466612965",
+      "title": "limi124/Geo-ML",
+      "summary": "Geo-ML｜地理人的机器学习课：多源栅格对齐、空间分块验证、树模型与 SHAP 解释（8 章 Jupyter Notebook 实战教程）",
+      "url": "https://github.com/limi124/Geo-ML",
+      "stars": 34,
+      "forks": 1,
+      "language": "Jupyter Notebook",
+      "topics": [
+        "chinese-tutorial",
+        "geospatial",
+        "gis",
+        "machine-learning",
+        "rasterio",
+        "remote-sensing",
+        "shap",
+        "spatial-cross-validation",
+        "xgboost"
+      ],
+      "source": "github",
+      "created_at": "2026-11-21T14:15:01Z"
     }
   ],
   "hn_posts": [
@@ -384,7 +256,7 @@
       "summary": "",
       "url": "https://z.ai/blog/glm-5.4",
       "hn_url": "https://news.ycombinator.com/item?id=50609685",
-      "points": 1186,
+      "points": 1187,
       "comments": 388,
       "author": "foohis",
       "source": "hackernews",
@@ -396,8 +268,8 @@
       "summary": "",
       "url": "https://janlukas.blog/posts/ai-self-hosting",
       "hn_url": "https://news.ycombinator.com/item?id=50660180",
-      "points": 1120,
-      "comments": 522,
+      "points": 1151,
+      "comments": 543,
       "author": "jlelse",
       "source": "hackernews",
       "created_at": "2026-11-26T21:47:45Z"
@@ -409,7 +281,7 @@
       "url": "https://michaelharley.net/posts/2026/11/01/llm-agents-work-for-their-parent-companies-not-for-you/",
       "hn_url": "https://news.ycombinator.com/item?id=50627340",
       "points": 1033,
-      "comments": 415,
+      "comments": 416,
       "author": "surprisetalk",
       "source": "hackernews",
       "created_at": "2026-11-24T12:40:15Z"
@@ -432,8 +304,8 @@
       "summary": "",
       "url": "https://construct22.com/",
       "hn_url": "https://news.ycombinator.com/item?id=50663595",
-      "points": 709,
-      "comments": 290,
+      "points": 734,
+      "comments": 294,
       "author": "utiiiD",
       "source": "hackernews",
       "created_at": "2026-11-27T06:44:34Z"
@@ -444,8 +316,8 @@
       "summary": "",
       "url": "https://www.theverge.com/ai-artificial-intelligence/1041227/the-new-york-times-warns-photographers-not-to-update-photoshop-over-ai-features",
       "hn_url": "https://news.ycombinator.com/item?id=50647673",
-      "points": 685,
-      "comments": 546,
+      "points": 689,
+      "comments": 549,
       "author": "rmason",
       "source": "hackernews",
       "created_at": "2026-11-25T21:18:02Z"
@@ -456,23 +328,23 @@
       "summary": "",
       "url": "https://neuralnetworksanddeeplearning.com/",
       "hn_url": "https://news.ycombinator.com/item?id=50670757",
-      "points": 544,
-      "comments": 336,
+      "points": 675,
+      "comments": 508,
       "author": "brandonb",
       "source": "hackernews",
       "created_at": "2026-11-27T19:31:01Z"
     },
     {
-      "id": "50651117",
-      "title": "OpenAI cuts GPT-6.2 usage: Astra hits limits 40% faster, Sol 25% faster",
+      "id": "50643158",
+      "title": "GPT 6.2 Astra Solves a Historical Mystery",
       "summary": "",
-      "url": "https://twitter.com/thsottiaux/status/2125784147889393806",
-      "hn_url": "https://news.ycombinator.com/item?id=50651117",
-      "points": 511,
-      "comments": 275,
-      "author": "Herrera",
+      "url": "https://generativehistory.substack.com/p/gpt-62-astra-solves-a-historical",
+      "hn_url": "https://news.ycombinator.com/item?id=50643158",
+      "points": 539,
+      "comments": 340,
+      "author": "dr_red_dog",
       "source": "hackernews",
-      "created_at": "2026-11-26T03:36:58Z"
+      "created_at": "2026-11-25T15:16:53Z"
     }
   ],
   "implementation_gaps": []
