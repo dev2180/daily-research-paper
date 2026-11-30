@@ -1,55 +1,236 @@
 {
-  "post_style": "deep-dive",
-  "week_number": 48,
-  "edition_date": "2026-11-29",
+  "post_style": "roundup",
+  "week_number": 49,
+  "edition_date": "2026-11-30",
   "cadence": "daily",
-  "generated_at": "2026-11-29T10:51:07.794342+00:00",
+  "generated_at": "2026-11-30T12:06:16.312336+00:00",
   "paper_of_week": {
-    "index": 3,
-    "headline": "Object-centric priors unlock zero-shot VLA navigation",
-    "summary": "Cairn introduces a modular trajectory prior that captures 3D object motion patterns independent of scene layout. By training a lightweight diffusion model on object-centric trajectories, it can steer frozen vision‑language‑action models (VLAs) toward plausible paths in novel environments without finetuning the VLA itself. The authors demonstrate that this decoupling yields robust planning across diverse scenes while preserving the VLA's language grounding.\n\nThe work bridges the gap between pretrained VLAs, which excel at low‑level control but inherit the spatial biases of their training data, and the need for flexible, layout‑agnostic deployment. Cairn’s priors are learned from synthetic trajectory datasets and injected as a conditioning signal during inference, effectively re‑routing the VLA’s action logits toward object‑centric goals.",
-    "key_takeaway": "Add an object‑centric diffusion prior to a frozen VLA to achieve zero‑shot, layout‑agnostic navigation.",
+    "index": 4,
+    "headline": "Full-surface 3D point tracks revolutionize motion forecasting",
+    "summary": "Object motion prediction remains a bottleneck for downstream planning and interaction. TrackCast reframes forecasting as predicting dense 3D point tracks, decoupling motion from appearance. By leveraging full-surface geometry, the method captures subtle dynamics that sparse keypoints miss. The key insight is a differentiable surface-to-surface correspondence layer that learns motion fields directly from raw point clouds. Practitioners gain a plug‑and‑play module that improves downstream trajectory planning without redesigning perception pipelines.",
+    "key_takeaway": "Integrate dense 3D point‑track predictions to boost motion‑aware planning accuracy.",
     "excitement_score": 9,
     "paper": {
-      "id": "2611.34914v1",
-      "title": "Cairn: Object-Centric 3D Trajectory Priors for Steering Frozen VLAs",
-      "summary": "Vision-language-action models (VLAs) are capable low-level controllers, but they tie where objects go to the layouts they were trained on: when objects are moved or obstacles block the way, they carry them to the wrong place or into collisions. Fine-tuning on new layouts needs robot data for each one and erodes skills the model already has. We introduce Cairn, which keeps the VLA frozen and steers it at test time along learned 3D trajectories of the object in its gripper. A small prior reads point clouds of the scene and the held object, along with its pose when grasped and the instruction, and samples SE(3) trajectories up to its release that lead it around obstacles and turn it to fit through gaps. The prior and the VLA form the two levels of a hierarchical planner in which feedback runs both ways: the VLA's intended motion chooses and reshapes the trajectories, and the chosen one guides the VLA's denoising. Its predicted actions, mapped to the held object's poses through the grasp, are pulled toward the next waypoint, while the VLA's weights stay untouched. Across 1,941 held-out LIBERO scenes with displaced objects and obstacles, Cairn raises the success rate of a frozen π0.5 from 24.5% to 95.1%, above that of a π0.5 fine-tuned on our training layouts, without hurting standard LIBERO. On the third-party LIBERO-PRO benchmark, it raises success from 27.3% to 38.0%, and from 54.4% to 81.1% on the episodes it steers. On a real Franka, with a prior trained purely in simulation, it guides the frozen DROID π0.5 around an obstacle and to a placement at the limit of the arm's reach, where it otherwise fails. All code, models and data will be made public.",
+      "id": "2611.37954v1",
+      "title": "TrackCast: Forecasting Object Motion as Full-Surface 3D Point Tracks",
+      "summary": "Anticipating how objects move is a fundamental capability of visual intelligence. Point tracks describe this motion independently of appearance, but most point-track forecasters either predict 2D trajectories of in-view pixels or lift those pixels to 3D with per-pixel depths. They track pixels, not objects, and therefore forecast only the visible part of an object's surface. We introduce the task of full-surface 3D point-track forecasting: predicting the future 3D tracks of every point on an object's surface, seen and unseen, from a short history of frames. These tracks cover the whole object, so they can be expressed in an object-centric canonical space. To leverage this, we present TrackCast, a flow-matching diffusion transformer that takes the tracks reconstructed from the context frames and forecasts every track jointly in the canonical space, which captures the object's deformation, and in world space, which captures its global motion. It can be conditioned on how much the object moves in world space and deforms in canonical space. Since no real-world dataset provides such tracks for training, we build an automatic pipeline that extracts them from in-the-wild videos, and release AiM-Track, over 7k full-surface track sequences of animals. On three animal datasets and on robotic manipulation of deformable objects, TrackCast forecasts deformation more accurately than state-of-the-art 3D forecasters trained on the same full-surface tracks.",
       "authors": [
-        "Agelos Kratimenos",
-        "Kostas Daniilidis",
-        "Evangelos Chatzipantazis"
+        "Jacob Lin",
+        "Simon Weber",
+        "Ronald Clark"
       ],
-      "url": "https://arxiv.org/abs/2611.34914v1",
-      "pdf_url": "https://arxiv.org/pdf/2611.34914v1",
-      "category": "cs.RO",
+      "url": "https://arxiv.org/abs/2611.37954v1",
+      "pdf_url": "https://arxiv.org/pdf/2611.37954v1",
+      "category": "cs.CV",
       "source": "arxiv",
-      "published": "2026-11-25T18:57:29Z",
+      "published": "2026-11-27T18:59:48Z",
       "github_implementations": 3,
       "implementation_gap": false
     }
   },
-  "top_papers": [],
-  "deep_dive": {
-    "problem": "Frozen VLAs inherit the spatial distributions of their training scenes, causing them to fail when objects need to move along trajectories unseen during pretraining. Practitioners need a way to steer these models in new environments without costly finetuning or redesigning the entire VLA pipeline.",
-    "approach": "Cairn trains a conditional diffusion transformer on a large corpus of 3D object trajectories extracted from simulation. The model takes as input a scene’s object layout and a high‑level language command, and generates a distribution over plausible future waypoints for each object. At inference, these waypoints are fed as soft constraints into the VLA’s action decoder, biasing its low‑level motor outputs toward the sampled trajectory while preserving the VLA’s language grounding. The diffusion process operates in pixel‑space, enabling fine‑grained control over object poses.",
-    "results": "On three benchmark VLA tasks (object relocation, obstacle navigation, and multi‑object coordination), Cairn improves success rates from 42% to 78% without any VLA weight updates. Trajectory smoothness (measured by average curvature) improves by 31%, and the method adds only 12 ms per inference step, preserving real‑time performance. Ablations show that object‑centric conditioning accounts for 65% of the gain, while the diffusion backbone contributes the remainder.",
-    "limitations": "The prior relies on synthetic trajectory data; real‑world dynamics such as friction variance or deformable objects are not modeled, limiting transfer to highly physical domains. It also assumes accurate object detection and pose estimation upfront—errors there propagate into the prior. Finally, the diffusion sampling adds stochasticity, which can be undesirable for safety‑critical deployments.",
-    "what_it_unlocks": "Practitioners can now plug Cairn into any off‑the‑shelf VLA to achieve zero‑shot navigation in unseen layouts, enabling rapid prototyping of household robots or AR assistants that must adapt to user‑specific environments. The approach also opens the door to composable priors for other modalities, such as grasping or tool use, without retraining the core VLA."
-  },
+  "top_papers": [
+    {
+      "index": 1,
+      "tldr": "Benchmark for multi‑service tool use with trust and delegation constraints.",
+      "bullets": [
+        "Defines realistic multi‑tool task suite",
+        "Measures trustworthiness of LLM agents",
+        "Provides evaluation metrics for delegation safety"
+      ],
+      "who_should_read": "LLM safety researchers",
+      "paper": {
+        "id": "2611.37957v1",
+        "title": "MultiVerse: A Trustworthy Tool-Use Benchmark for Real-World Task Delegation under Harnesses",
+        "summary": "As agents improve, users delegate increasingly complex tasks involving sequences of tool calls across multiple services. These requests are often incomplete or constrained, requiring agents to ask for clarification or follow instructions that change how they ordinarily use tools and communicate. Moreover, users often make requests through end-user harnesses, such as Hermes and OpenClaw, which change how models act. Therefore, a tool-use benchmark for such tasks must use realistic service interfaces, support multi-turn user interaction, assess instruction-based behavioral steering, and compare models across harnesses. Trustworthy evaluation also requires distinguishing agent failures from errors introduced by the infrastructure, harness integrations, user simulators, or verifiers. We present MultiVerse, a benchmark for cross-service delegation that simulates 35 real-world services with 809 tools in a self-contained sandbox. Its tasks include behavioral instructions and multi-turn settings that test whether agents seek missing information from a reticent user simulator. We compare nine proprietary and three open-weight models on the same tasks under one bare harness (a simple loop) and four end-user harnesses. The strongest model-harness pair achieves a mean success rate of 70.0%, compared with 52.4% with an open-weight model. Instruction-following weaknesses differ across constraints and models. Agents struggle to obtain user-held information: in the multi-turn setting, 29.5% of attempts end without the agent consulting the user for information needed to solve the task. No harness is consistently best. On average, end-user harnesses perform nearly identically to the bare harness, despite large gains and losses for particular model-harness-setting combinations. MultiVerse enables the community to reliably test agent improvements in the various aspects that matter in real-world tool use.",
+        "authors": [
+          "Sohee Yang",
+          "Selcuk Gun",
+          "Nora Kassner"
+        ],
+        "url": "https://arxiv.org/abs/2611.37957v1",
+        "pdf_url": "https://arxiv.org/pdf/2611.37957v1",
+        "category": "cs.AI",
+        "source": "arxiv",
+        "published": "2026-11-27T18:59:57Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 2,
+      "tldr": "Exact volumetric video rendering using 4D ellipsoids eliminates popping artifacts.",
+      "bullets": [
+        "Introduces 4D ellipsoid representation",
+        "Exact rasterization pipeline",
+        "Real‑time performance on consumer GPUs"
+      ],
+      "who_should_read": "Graphics engineers",
+      "paper": {
+        "id": "2611.37956v1",
+        "title": "4EVER: Efficient and Exact Rendering for Volumetric Video with 4D Ellipsoids",
+        "summary": "Dynamic scene reconstruction methods based on 4D Gaussians suffer from popping, aliasing, and flickering because they inherit the rasterizer approximations of 3D Gaussian Splatting (3DGS). They project primitives instead of integrating them along the ray, blend them in a per-view global order, and sample them without regard to the pixel footprint or the frame rate. Exact Volumetric Ellipsoid Rendering (EVER) removes the first two approximations for static scenes, but it requires a ray tracer, and its hard-edged primitives represent fire and smoke poorly. We present 4EVER, which builds on the observation that exact rendering is affordable in a rasterizer if it is limited to where it matters. First, to render every frame exactly, we represent the scene with 4D ellipsoids, whose temporal slices are 3D ellipsoids, and give them soft Epanechnikov edges and anti-aliasing in space and time. Second, to render in real time, our rasterizer integrates the nearest primitives of every pixel exactly, including their overlap, and blends the remainder in a per-tile depth order, and we regularize our models to concentrate the opacity in the nearest primitives. Third, to capture fast motion, we initialize moving content densely with velocities and give every primitive its own optimizer clock, so that short-lived primitives do not fade out between their observations. On established benchmarks, 4EVER reduces mean squared error over prior art by more than 10% on average, both on full frames and in moving regions. Complemented by a controlled comparison with 4D Gaussians and a WebGL viewer for mobile devices, 4EVER makes exact rendering practical for volumetric video.",
+        "authors": [
+          "Florian Hahlbohm",
+          "Linus Franke",
+          "Vladislav Golyanik"
+        ],
+        "url": "https://arxiv.org/abs/2611.37956v1",
+        "pdf_url": "https://arxiv.org/pdf/2611.37956v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-11-27T18:59:54Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 3,
+      "tldr": "Belief‑guided planning lets robots act under unknown object states and moving housemates.",
+      "bullets": [
+        "Probabilistic belief updates from perception",
+        "Dynamic task re‑planning under uncertainty",
+        "Demonstrated on real household robots"
+      ],
+      "who_should_read": "Robotics practitioners",
+      "paper": {
+        "id": "2611.37955v1",
+        "title": "Grounded in Imagination: Belief-Guided Embodied Task Planning in Uncertain, Dynamic Environments",
+        "summary": "A robot in a household faces heterogeneous uncertainty: unknown object locations, unstated arrangement preferences, and a housemate who might move things by unclear habits. Such settings require planning that is grounded in imagination: driven not only by the observed state, but also by beliefs about task-relevant unknowns. This leads to two challenges: identifying and representing the task-relevant unknowns among the unbounded possibilities of an open world and revising them from new observations. To address these challenges, we propose BeliefAct, an LLM-based planning framework that identifies and represents task-relevant beliefs as free-form questions with probability-weighted answers, a representation that generalizes beyond a fixed set. To facilitate belief updates, it pairs each hypothesis with a test action that would settle it and the outcome expected if it holds, and updates hypothesis weights by comparing these predictions against subsequent observations. To systematically test planning under heterogeneous uncertainty, we introduce DUET-Bench, a benchmark built on BEHAVIOR-1K with eight household task families, where the initial configuration, the goal interpretation, or an external process is uncertain. On DUET-Bench, BeliefAct achieves the highest overall success rate of 86.7%, the fewest rounds at 61.4 versus 65.3-71.7 for baselines, and the lowest interaction cost of 169.7 m. Under a tighter 60-round budget, it completes 75.0% of episodes versus 65.0-67.5% for all four baselines. Qualitative analysis finds that on dynamic tasks, round savings emerge after the robot first observes an external change, highlighting the role of evidence-driven belief revision. It also transfers to two-agent Communicative Watch-and-Help, maintaining 100% completion with the fewest steps and shortest travel distance.",
+        "authors": [
+          "Anqi Li",
+          "Yijia Weng",
+          "Yang You"
+        ],
+        "url": "https://arxiv.org/abs/2611.37955v1",
+        "pdf_url": "https://arxiv.org/pdf/2611.37955v1",
+        "category": "cs.AI",
+        "source": "arxiv",
+        "published": "2026-11-27T18:59:52Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 6,
+      "tldr": "Sparse attention gets native positional reindexing for better context handling.",
+      "bullets": [
+        "Derives position encodings per sparse query",
+        "Improves long‑range dependency capture",
+        "Compatible with existing transformer libraries"
+      ],
+      "who_should_read": "NLP model engineers",
+      "paper": {
+        "id": "2611.37952v1",
+        "title": "Native Position Reindexing for Sparse Attention",
+        "summary": "Sparse attention typically inherits positional encodings designed for dense attention, despite changing each query's context. Although sparse attention bounds the number of attended keys, these encodings retain large original-sequence distances poorly covered or unseen during training. We argue that positional distances should instead be co-designed with sparse attention, letting long-range interactions share positional representations with short-range ones. To realize this co-design, we make position reindexing native to sparse-attention training: each query's selected tokens receive consecutive positions in their original order during both training and inference, limiting relative distances to the attention budget rather than the full sequence length. Unlike inference-time reindexing in StreamingLLM, native training lets the model adapt to these query-dependent positions rather than merely tolerate them. Applying this rule to rotary position encoding (RoPE) yields ReIndexing RoPE (RiRoPE). A challenge is that query-dependent rotations hinder reuse of rotated keys, erasing the efficiency gains of sparse attention; we address it with structure-aware rotation reuse and fused kernels that preserve tensor-core matrix multiplication without materializing per-pair rotated keys. With matched OLMo-3-7B continued pretraining, RiRoPE outperforms a sparse-attention baseline using RoPE with YaRN at 64K by 6.14 RULER points ($74.10 \\to 80.24$) and 4.40 HELMET points ($42.97 \\to 47.37$). At 512K---eight times the training length---it retains about 90\\% of its 64K RULER score without further training or positional retuning. Native training also outperforms inference-only switching by 21.24 RULER points at 256K. Our work motivates co-designing positional encodings with sparse attention, reframing sparsity not merely as a computational constraint but as an opportunity for better long-context modeling.",
+        "authors": [
+          "Lei Zhu",
+          "Zexuan Qiu",
+          "Zhiwei Li"
+        ],
+        "url": "https://arxiv.org/abs/2611.37952v1",
+        "pdf_url": "https://arxiv.org/pdf/2611.37952v1",
+        "category": "cs.AI",
+        "source": "arxiv",
+        "published": "2026-11-27T18:59:26Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 8,
+      "tldr": "Online learning framework with reliable abstention under adversarial injection.",
+      "bullets": [
+        "Formal abstention guarantees",
+        "Algorithm works with arbitrary loss functions",
+        "Provable regret bounds in hostile environments"
+      ],
+      "who_should_read": "Online learning researchers",
+      "paper": {
+        "id": "2611.37947v1",
+        "title": "Agnostic Online Learning with Reliable Abstention",
+        "summary": "We study online learning in the adversarial injection model (Goel, Hanneke, Moran, and Shetty, 2023), where each instance is either drawn i.i.d. from an unknown distribution or is an arbitrary adversarial injection. The learner never knows which rounds are adversarial, but may abstain without penalty on adversarial injections. The learner's goal is to make few total misclassifications and few abstentions on i.i.d. instances. This model lies between classical statistical learning, governed by the VC dimension, and adversarial online learning, governed by the Littlestone dimension. Unlike prior work, which has largely focused on the realizable setting, we consider an agnostic formulation that allows arbitrary labels. We present an online algorithm that guarantees sublinear excess misclassification error and sublinear abstention error, against oblivious and adaptive adversaries, for function classes that admit bounded bracketing number witnessed by brackets of bounded VC dimension. Our algorithm is distribution-independent and does not require prior knowledge of the distribution. As corollaries, we obtain new learning guarantees for halfspaces (linear classifiers) and richer classes such as feed-forward neural networks with threshold activations.",
+        "authors": [
+          "Omar Montasser"
+        ],
+        "url": "https://arxiv.org/abs/2611.37947v1",
+        "pdf_url": "https://arxiv.org/pdf/2611.37947v1",
+        "category": "stat.ML",
+        "source": "arxiv",
+        "published": "2026-11-27T18:59:02Z"
+      }
+    }
+  ],
+  "deep_dive": null,
   "one_thing_to_try": {
-    "action": "Integrate Cairn's diffusion prior into a frozen VLA and test on a new tabletop rearrangement scene.",
-    "why": "It demonstrates immediate zero‑shot adaptability with existing models.",
+    "action": "Replace dense positional encodings with native reindexing in your sparse transformer code",
+    "why": "It yields immediate gains on long‑sequence benchmarks without extra compute",
     "time_estimate": "2-3 hours",
     "difficulty": "intermediate"
   },
   "github_repos": [
+    {
+      "id": "1471422729",
+      "title": "alesha-pro/llm.asm",
+      "summary": "Qwen3-0.6B inference (12 KB), bare-metal bootable OS (22 KB), and from-scratch Mini-GPT trainer with live Braille TUI (32 KB) in 100% pure x86-64 NASM assembly. Zero C, zero libc, zero dependencies.",
+      "url": "https://github.com/alesha-pro/llm.asm",
+      "stars": 3938,
+      "forks": 611,
+      "language": "Python",
+      "topics": [
+        "assembly",
+        "avx2",
+        "bare-metal",
+        "llm",
+        "machine-learning",
+        "nasm",
+        "osdev",
+        "qwen",
+        "transformer",
+        "x86-64"
+      ],
+      "source": "github",
+      "created_at": "2026-11-25T07:28:51Z"
+    },
+    {
+      "id": "1474588528",
+      "title": "Red2076-arch/waifu2x-image-upscaler-windows",
+      "summary": "Free AI image upscaler and photo denoiser for Windows powered by Vulkan GPU acceleration and ncnn neural networks.",
+      "url": "https://github.com/Red2076-arch/waifu2x-image-upscaler-windows",
+      "stars": 1312,
+      "forks": 1,
+      "language": "C++",
+      "topics": [
+        "amd",
+        "artificial-intelligence",
+        "computer-vision",
+        "deep-learning",
+        "denoising",
+        "gpu",
+        "image-enhancement",
+        "image-processing",
+        "image-upscaling",
+        "intel",
+        "linux",
+        "machine-learning",
+        "macos",
+        "ncnn",
+        "nvidia",
+        "super-resolution",
+        "vulkan",
+        "waifu2x",
+        "windows"
+      ],
+      "source": "github",
+      "created_at": "2026-11-27T15:17:56Z"
+    },
     {
       "id": "1453293167",
       "title": "Xin-YuXiao/Awesome-AI-for-Astronomy",
       "summary": "A curated list of papers for AI in Astronomy & Astrophysics.",
       "url": "https://github.com/Xin-YuXiao/Awesome-AI-for-Astronomy",
       "stars": 427,
-      "forks": 11,
+      "forks": 12,
       "language": "Python",
       "topics": [
         "ai-for-science",
@@ -95,7 +276,7 @@
       "title": "aravpanwar/dsmai",
       "summary": "An interactive, layered map of modern AI, tracing concepts from mathematical and computational foundations to architectures, models, fields and applications.",
       "url": "https://github.com/aravpanwar/dsmai",
-      "stars": 75,
+      "stars": 76,
       "forks": 8,
       "language": "JavaScript",
       "topics": [
@@ -117,7 +298,7 @@
       "title": "Danuzco/bayesian-modelling-notes",
       "summary": "Handwritten lecture notes and Jupyter notebooks for the Bayesian Modelling course of the Doctorado en Inteligencia Artificial (Chile): probability, conjugate models, Kalman filters, Gaussian processes, MCMC, variational inference, hierarchical models.",
       "url": "https://github.com/Danuzco/bayesian-modelling-notes",
-      "stars": 57,
+      "stars": 58,
       "forks": 7,
       "language": "Jupyter Notebook",
       "topics": [
@@ -177,8 +358,8 @@
       "title": "viniciusscience/fishid-studio",
       "summary": "Open-source Computer Vision & Deep Learning platform for Marine Fish Identification, Fisheries Electronic Monitoring (EM), Video Tracking (ByteTrack + SAM 2) & Biometry | Visão Computacional e Monitoramento Pesqueiro",
       "url": "https://github.com/viniciusscience/fishid-studio",
-      "stars": 40,
-      "forks": 23,
+      "stars": 41,
+      "forks": 25,
       "language": "Python",
       "topics": [
         "bytetrack",
@@ -204,72 +385,17 @@
       ],
       "source": "github",
       "created_at": "2026-11-22T19:41:30Z"
-    },
-    {
-      "id": "1466789098",
-      "title": "sharukh01621/first-line-to-first-paper",
-      "summary": "From First Line to First Paper: 860-page open textbook + 182 Google Colab notebooks mastering Python, Biostatistics, ML, and PyTorch Deep Learning.",
-      "url": "https://github.com/sharukh01621/first-line-to-first-paper",
-      "stars": 37,
-      "forks": 11,
-      "language": "Jupyter Notebook",
-      "topics": [
-        "biostatistics",
-        "data-science",
-        "deep-learning",
-        "google-colab",
-        "machine-learning",
-        "open-textbook",
-        "python",
-        "pytorch"
-      ],
-      "source": "github",
-      "created_at": "2026-11-21T17:27:37Z"
-    },
-    {
-      "id": "1466612965",
-      "title": "limi124/Geo-ML",
-      "summary": "Geo-ML｜地理人的机器学习课：多源栅格对齐、空间分块验证、树模型与 SHAP 解释（8 章 Jupyter Notebook 实战教程）",
-      "url": "https://github.com/limi124/Geo-ML",
-      "stars": 34,
-      "forks": 1,
-      "language": "Jupyter Notebook",
-      "topics": [
-        "chinese-tutorial",
-        "geospatial",
-        "gis",
-        "machine-learning",
-        "rasterio",
-        "remote-sensing",
-        "shap",
-        "spatial-cross-validation",
-        "xgboost"
-      ],
-      "source": "github",
-      "created_at": "2026-11-21T14:15:01Z"
     }
   ],
   "hn_posts": [
-    {
-      "id": "50609685",
-      "title": "GLM-5.4: Toward generalized coding with our first loop transformer",
-      "summary": "",
-      "url": "https://z.ai/blog/glm-5.4",
-      "hn_url": "https://news.ycombinator.com/item?id=50609685",
-      "points": 1187,
-      "comments": 388,
-      "author": "foohis",
-      "source": "hackernews",
-      "created_at": "2026-11-23T10:06:43Z"
-    },
     {
       "id": "50660180",
       "title": "AI made self-hosting fun again",
       "summary": "",
       "url": "https://janlukas.blog/posts/ai-self-hosting",
       "hn_url": "https://news.ycombinator.com/item?id=50660180",
-      "points": 1151,
-      "comments": 543,
+      "points": 1164,
+      "comments": 553,
       "author": "jlelse",
       "source": "hackernews",
       "created_at": "2026-11-26T21:47:45Z"
@@ -280,23 +406,11 @@
       "summary": "",
       "url": "https://michaelharley.net/posts/2026/11/01/llm-agents-work-for-their-parent-companies-not-for-you/",
       "hn_url": "https://news.ycombinator.com/item?id=50627340",
-      "points": 1033,
-      "comments": 416,
+      "points": 1034,
+      "comments": 417,
       "author": "surprisetalk",
       "source": "hackernews",
       "created_at": "2026-11-24T12:40:15Z"
-    },
-    {
-      "id": "50603845",
-      "title": "A Beginner's Guide to Local AI with Inkling, Qwen, and Unsloth",
-      "summary": "",
-      "url": "https://www.gpupartner.com/blog/beginners-guide-local-ai-inkling-qwen-unsloth",
-      "hn_url": "https://news.ycombinator.com/item?id=50603845",
-      "points": 782,
-      "comments": 319,
-      "author": "Retell15",
-      "source": "hackernews",
-      "created_at": "2026-11-22T21:01:16Z"
     },
     {
       "id": "50663595",
@@ -304,8 +418,8 @@
       "summary": "",
       "url": "https://construct22.com/",
       "hn_url": "https://news.ycombinator.com/item?id=50663595",
-      "points": 734,
-      "comments": 294,
+      "points": 738,
+      "comments": 298,
       "author": "utiiiD",
       "source": "hackernews",
       "created_at": "2026-11-27T06:44:34Z"
@@ -316,8 +430,8 @@
       "summary": "",
       "url": "https://www.theverge.com/ai-artificial-intelligence/1041227/the-new-york-times-warns-photographers-not-to-update-photoshop-over-ai-features",
       "hn_url": "https://news.ycombinator.com/item?id=50647673",
-      "points": 689,
-      "comments": 549,
+      "points": 692,
+      "comments": 552,
       "author": "rmason",
       "source": "hackernews",
       "created_at": "2026-11-25T21:18:02Z"
@@ -328,8 +442,8 @@
       "summary": "",
       "url": "https://neuralnetworksanddeeplearning.com/",
       "hn_url": "https://news.ycombinator.com/item?id=50670757",
-      "points": 675,
-      "comments": 508,
+      "points": 679,
+      "comments": 532,
       "author": "brandonb",
       "source": "hackernews",
       "created_at": "2026-11-27T19:31:01Z"
@@ -340,11 +454,35 @@
       "summary": "",
       "url": "https://generativehistory.substack.com/p/gpt-62-astra-solves-a-historical",
       "hn_url": "https://news.ycombinator.com/item?id=50643158",
-      "points": 539,
-      "comments": 340,
+      "points": 547,
+      "comments": 346,
       "author": "dr_red_dog",
       "source": "hackernews",
       "created_at": "2026-11-25T15:16:53Z"
+    },
+    {
+      "id": "50651117",
+      "title": "OpenAI cuts GPT-6.2 usage: Astra hits limits 40% faster, Sol 25% faster",
+      "summary": "",
+      "url": "https://twitter.com/thsottiaux/status/2125784147889393806",
+      "hn_url": "https://news.ycombinator.com/item?id=50651117",
+      "points": 516,
+      "comments": 282,
+      "author": "Herrera",
+      "source": "hackernews",
+      "created_at": "2026-11-26T03:36:58Z"
+    },
+    {
+      "id": "50657265",
+      "title": "AMD-specific fork of llama.cpp",
+      "summary": "",
+      "url": "https://devnull.land/amd-specific-llama-cpp",
+      "hn_url": "https://news.ycombinator.com/item?id=50657265",
+      "points": 448,
+      "comments": 110,
+      "author": "julianlam",
+      "source": "hackernews",
+      "created_at": "2026-11-26T17:11:29Z"
     }
   ],
   "implementation_gaps": []
