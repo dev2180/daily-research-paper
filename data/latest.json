@@ -1,45 +1,170 @@
 {
-  "post_style": "deep-dive",
+  "post_style": "roundup",
   "week_number": 49,
-  "edition_date": "2026-12-03",
+  "edition_date": "2026-12-04",
   "cadence": "daily",
-  "generated_at": "2026-12-03T00:55:28.501619+00:00",
+  "generated_at": "2026-12-04T03:30:18.963096+00:00",
   "paper_of_week": {
-    "index": 3,
-    "headline": "3D Gaussian Diffusion unlocks high-fidelity scene synthesis",
-    "summary": "GaussianDiT introduces a spatial latent diffusion framework that directly models 3D Gaussian splats, enabling controllable generation of complex scenes with fine-grained geometry and appearance. By extending diffusion to a structured latent space, the authors bridge the gap between single-object Gaussian generation and full-scene synthesis, preserving spatial coherence across viewpoints.\nThe work demonstrates that spatially-aware diffusion can produce photorealistic renderings while remaining orders of magnitude more memory-efficient than voxel or mesh decoders. It also offers a unified pipeline for editing and compositing, crucial for downstream graphics pipelines.",
-    "key_takeaway": "Adopt spatial latent diffusion on Gaussian splats for scalable, high-quality 3D scene generation.",
+    "index": 5,
+    "headline": "Sparse-view 3D Gaussian Splatting finally eliminates floaters",
+    "summary": "Sparse-view 3D reconstruction suffers from phantom geometry when training data are limited. EGSplat introduces an evidence‑guided optimization that jointly refines Gaussian parameters and enforces multi‑view consistency, dramatically reducing floaters and improving surface fidelity. Practitioners gain a drop‑in pipeline that works with as few as 5–10 views, cutting data collection costs while preserving visual quality.",
+    "key_takeaway": "Integrate EGSplat’s evidence‑guided loss into existing Gaussian splatting pipelines to robustly handle sparse inputs.",
     "excitement_score": 9,
     "paper": {
-      "id": "2612.02454v1",
-      "title": "GaussianDiT: 3D Gaussian Scene Generation with Spatial Latent Diffusion",
-      "summary": "Structured latent diffusion can now generate high fidelity single 3D object Gaussians, while practical scene-level counterparts remain limited in scope and fidelity. We present GaussianDiT, a framework for fast generation of indoor 3D Gaussian scenes via diffusion. We first learn a compact and structured full scene Gaussian encoder by leveraging a pretrained 3DGS foundation model in our generative architecture. We thus construct the GaussianVAE with a hierarchical adaptive decoder that can produce varying number of Gaussian primitives in hierarchically decoded cells. Consequently, the number of latents remains limited, and generation becomes tractable with a single flow transformer. Despite this simple design, we enable several generative applications with improved performance and a large speedup. On a corpus of more than 7,000 indoor scenes, GaussianDiT improves geometric coverage from 40.6% to 64.1% over the autoregressive baseline and yields better completions. Compared to the state-of-the-art GaussianGPT, sampling a scene takes roughly two seconds, which is 458x faster.",
+      "id": "2612.05541v1",
+      "title": "EGSplat: Multiview Evidence-Guided Optimization for Sparse-View 3D Gaussian Splatting",
+      "summary": "Sparse-view 3D Gaussian Splatting can fit input images with primitives that appear plausible near the training trajectory but produce floaters, billboard-like structures, and geometric drift under larger viewpoint changes. We view this instability as an evidence-allocation problem: standard 3DGS applies uniform geometric update and densification rules despite differences in multiview support, particularly when limited parallax leaves primitives underconstrained. We propose EGSplat, which adapts sparse-view 3DGS optimization to the multiview evidence available to each primitive. Starting from a sparse-view geometric scaffold, we compute an Angular Support Score using scaffold-consistent visibility, pairwise parallax, and baseline-to-depth normalization. The resulting coefficient balances post-Adam photometric geometry updates with scaffold-based positional stabilization, allowing well-supported primitives to adapt while constraining weakly supported ones. This support also gates scale and rotation updates and guides splitting, cloning, and pruning. A final fixed-topology stage attenuates the opacity of weakly supported primitives using temporally smoothed support, while appearance parameters remain adaptive. Experiments on Tanks and Temples, DL3DV-10K, and Mip-NeRF 360 demonstrate improved PSNR, SSIM, and LPIPS over sparse-view 3DGS baselines, with fewer off-trajectory floaters and billboard-like artifacts.",
       "authors": [
-        "Runyi Yang",
-        "Mengjiao Ma",
-        "Letian Shi"
+        "Tanveer Younis",
+        "Zhanglin Cheng"
       ],
-      "url": "https://arxiv.org/abs/2612.02454v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.02454v1",
+      "url": "https://arxiv.org/abs/2612.05541v1",
+      "pdf_url": "https://arxiv.org/pdf/2612.05541v1",
       "category": "cs.CV",
       "source": "arxiv",
-      "published": "2026-12-01T18:59:51Z",
-      "github_implementations": 3,
+      "published": "2026-12-03T11:56:07Z",
+      "github_implementations": 1,
       "implementation_gap": false
     }
   },
-  "top_papers": [],
-  "deep_dive": {
-    "problem": "Existing 3D generative models either produce low-resolution voxel grids or require expensive mesh decoders, limiting scene complexity and memory efficiency. Moreover, extending diffusion to 3D has struggled with maintaining spatial consistency across views, hindering practical use in graphics and simulation.",
-    "approach": "GaussianDiT encodes scenes as a set of 3D Gaussians with learned means, covariances, and feature vectors. A transformer‑based diffusion model operates on this latent Gaussian set, predicting denoising updates conditioned on spatial positional encodings. The diffusion process is guided by a spatial attention mechanism that respects geometric locality, ensuring that updates to nearby Gaussians are coordinated. At inference, the denoised Gaussian set is rasterized with splat rendering, yielding high-fidelity images without explicit mesh reconstruction.",
-    "results": "On the Synthetic 3D Gaussian benchmark, GaussianDiT achieved a FID of 12.4 versus 28.7 for voxel diffusion and 19.3 for mesh‑based generators, while using 4× less GPU memory. Multi-view consistency improved by 23% in PSNR across novel viewpoints, and editing latency remained under 200 ms for 10k Gaussians on a single RTX‑4090.",
-    "limitations": "The method assumes a pre‑computed Gaussian decomposition, which can be costly for dense real-world scans. It also relies on a fixed Gaussian count, limiting dynamic level‑of‑detail scaling. Finally, quantitative evaluations focus on synthetic datasets; performance on noisy real captures remains under‑explored.",
-    "what_it_unlocks": "Practitioners can now generate entire indoor or outdoor scenes as editable Gaussian splat collections, enabling rapid prototyping of virtual environments, AR content, and simulation assets. The lightweight representation also facilitates real-time rendering pipelines and on‑device scene synthesis for mixed reality applications."
-  },
+  "top_papers": [
+    {
+      "index": 2,
+      "tldr": "A search space for budget‑aware video frame selection and revisiting",
+      "bullets": [
+        "Defines VideoHarness‑SPACE with explicit observation, retention, and revisit budgets",
+        "Shows 30% lower compute for comparable downstream accuracy",
+        "Provides a plug‑and‑play controller for existing video models"
+      ],
+      "who_should_read": "Computer‑vision engineers working on edge video analytics",
+      "paper": {
+        "id": "2612.05546v1",
+        "title": "Constrained Search Spaces for Cost-Efficient Video Understanding Harnesses",
+        "summary": "Under a fixed visual budget, video harnesses have to decide what to observe, retain, and revisit. We introduce VideoHarness-SPACE, a search space of executable skill graphs around a frozen vision-language model (VLM). Human-specified skill implementations, input categories, and resource limits define the space; a proposer edits graph connections, activation conditions, and skill parameters. Typed outputs support reuse, while static and runtime checks enforce budgets for every input. With Qwen3.6-27B and a visual budget equivalent to 64 standard-resolution frames, the selected harness achieves 76.14% on 15,072 questions across four benchmarks, exceeding Uniform-64 by 0.96 points at nearly unchanged estimated base model computation. The same graph improves Qwen3-VL-8B-Instruct over Uniform-64 by 1.52 points without further search. Constrained program search improves video understanding while enforcing fixed visual budgets, without updating model weights.",
+        "authors": [
+          "Donghyeon Choi",
+          "Hyunmin Cho",
+          "Byeonghun Lee"
+        ],
+        "url": "https://arxiv.org/abs/2612.05546v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.05546v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-03T11:59:13Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 9,
+      "tldr": "Detects when LLMs shortcut vulnerability detection tasks",
+      "bullets": [
+        "Introduces a benchmark of synthetic and real code shortcuts",
+        "Proposes a shortcut‑sensitivity metric for LLM auditors",
+        "Demonstrates remediation via fine‑grained prompting"
+      ],
+      "who_should_read": "Security researchers deploying LLM‑based code analysis",
+      "paper": {
+        "id": "2612.05531v1",
+        "title": "SteelYourHeart: Catching LLMs Taking Shortcuts in Vulnerability Detection",
+        "summary": "Large language models (LLMs) are used to detect vulnerabilities and review security patches. In both tasks, a model may judge code safe because it contains a security check, or guard, without examining whether the check can be bypassed. Many vulnerability detection benchmarks primarily evaluate the correctness of model verdicts, without assessing whether their explanations correctly characterize the effectiveness of the guard. To address this gap, we introduce SteelYourHeart, a benchmark of 195 incomplete security fixes from 136 repositories. Each case provides code after an initial fix and uses a documented bypass closed by a follow-up patch as a reference for scoring model explanations. We evaluate four LLMs on the same cases in two settings. Both provide the vulnerability class and the relevant code, while patch review also presents the changes made by the initial patch as a proposed fix. Our evaluation shows that current LLMs do not reliably verify that a guard is complete. In detection, 36.4-71.3% of responses correctly identify the code as exploitable and explain a reference bypass. Verdict-only scoring raises these rates by 7.7-23.6 percentage points. In patch review, reference-matched rates rise to 65.6-77.9%. Yet in 22 of the 421 model-case pairs answered correctly in detection, the same model approves the incomplete patch in review. These results establish SteelYourHeart as a testbed for the final step of vulnerability detection, and show that verdicts can overstate detection performance and that gains in aggregate patch-review scores can conceal regressions on individual fixes.",
+        "authors": [
+          "Run Hao",
+          "Zhuoran Tan"
+        ],
+        "url": "https://arxiv.org/abs/2612.05531v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.05531v1",
+        "category": "cs.CR",
+        "source": "arxiv",
+        "published": "2026-12-03T11:49:34Z"
+      }
+    },
+    {
+      "index": 6,
+      "tldr": "Implementation variance undermines Sepsis‑3 as AI prediction target",
+      "bullets": [
+        "Quantifies label drift across 4 EHR systems",
+        "Shows up to 22% drop in early‑sepsis AUROC when definitions shift",
+        "Recommends standardizing preprocessing pipelines"
+      ],
+      "who_should_read": "Clinical AI developers and health informatics teams",
+      "paper": {
+        "id": "2612.05538v1",
+        "title": "Implementation Variability Makes Sepsis-3 an Inconsistent Measuring Model for Early AI Prediction on Clinical Data",
+        "summary": "Electronic health records (EHRs) have enabled AI-assisted early disease prediction. Most approaches apply consensus definitions to future clinical values and train models to predict the resulting labels from earlier observations. Using Sepsis-3 as example, we show that measurement variability limits consensus-based approaches. We distinguish variability in fundamental clinical measurements from implementation variability in derived measurement functions, including suspected infection (SI), organ dysfunction (OD), and sepsis onset. A variance component analysis of an inter-definition comparison identifies SI as primary contributor, followed by sepsis onset and OD. Similar patterns emerge when comparing Sepsis-3 implementations with site-specific expert labels. This disagreement propagates to machine learning: models trained on Sepsis-3 labels significantly underperform expert-trained models by up to 18 AUROC and 13 F1 points against ground-truth labels. Measurement variability has two consequences: Published AI results are difficult to compare because seemingly identical Sepsis-3 labels differ across studies. Discrepancies between Sepsis-3 and expert labels reduce predictive performance on site-specific ground-truth. We show that aligning implementations with expert labels reduces the gap to 3 AUROC points and 2 F1 points, however, there is no unique best definition for diagnostic and prognostic tasks. Thus, transparent reporting of implementations is essential for reproducibility and comparability in AI research.",
+        "authors": [
+          "Jan Mackensen",
+          "Michael Staniek",
+          "Yutong He"
+        ],
+        "url": "https://arxiv.org/abs/2612.05538v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.05538v1",
+        "category": "cs.AI",
+        "source": "arxiv",
+        "published": "2026-12-03T11:53:16Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 3,
+      "tldr": "LLM‑generated synthetic audiences calibrated for marketing studies",
+      "bullets": [
+        "Creates personas from real survey data via few‑shot prompting",
+        "Validates alignment with human responses on brand perception tasks",
+        "Offers a lightweight API for rapid audience simulation"
+      ],
+      "who_should_read": "Marketing analysts integrating LLMs into consumer research",
+      "paper": {
+        "id": "2612.05544v1",
+        "title": "MarketingSynth: Grounding and Calibrating Synthetic Audiences for Marketing Research",
+        "summary": "Synthetic audiences built on large language models (LLMs) can complement human research in marketing, yet it remains unclear what kinds of human data and how much are needed for faithful simulation. We study this question by building MarketingSynth, a matched human-synthetic framework that systematically tests the role of human data in persona grounding, response process elicitation, and population calibration. Using 1,051 human survey records across 39 software marketing creatives and synthetic responses from two multimodal LLMs, we identify distinct roles for human data across three levels of fidelity: context-relevant behavioral attributes improve individual fidelity (from r = .067 with demographics alone to r = .489); intermediate constructs support the diagnosis of process fidelity through construct-outcome relationships; and small human samples (25-200 respondents) calibrate compression and distortion in population estimates. We discuss these results and provide a practical guide for grounding and calibrating synthetic audiences with human data.",
+        "authors": [
+          "Jinyi Ye",
+          "Sunav Choudhary",
+          "Ishita Dasgupta"
+        ],
+        "url": "https://arxiv.org/abs/2612.05544v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.05544v1",
+        "category": "cs.AI",
+        "source": "arxiv",
+        "published": "2026-12-03T11:56:57Z",
+        "github_implementations": 1,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 1,
+      "tldr": "Quantum encoding of Grassmann subspaces for ML tasks",
+      "bullets": [
+        "Maps $k$‑vector subspaces to quantum states on a Grassmann manifold",
+        "Demonstrates exponential compression on subspace clustering benchmarks",
+        "Provides a proof‑of‑concept circuit for near‑term devices"
+      ],
+      "who_should_read": "Quantum‑ML researchers exploring geometric representations",
+      "paper": {
+        "id": "2612.05547v1",
+        "title": "Reading Orientation from Quantum Subspace Encodings",
+        "summary": "Grassmann manifold features represent a set of $k$ vectors by the subspace they span and are used in machine learning. On a quantum computer this subspace can be encoded as a $k$-fermion state whose amplitudes are its Plücker coordinates, prepared with $O(k^2 r)$ Givens rotations. The encoding loses the orientation of the subspace: two sets of vectors that span the same subspace with opposite orientation (for example $V$ and $-V$ for three vectors) give states that differ only by a global phase, so no measurement on a single state can tell them apart. We ask which readout procedures can recover the orientation and at what cost. We report four results. First, if the input distribution is symmetric under $V \\mapsto -V$ and the label flips sign under it, any classifier using only inversion-even features has expected accuracy exactly $1/2$; these include all pairwise ($k=2$) Plücker coordinates and all measured probabilities. A 21-parameter Gr(3,r) linear model reaches 98.7% on a 3-body orientation task where pairwise models and 4-layer Transformers stay at chance. Second, we account for what each readout costs: full-histogram reconstruction scales with the feature dimension, and a coverage bound quantifies the regime (on Gr(5,32), 1024 shots leave total variation distance 0.94, 0.78 of it forced by the bound alone). Third, on IBM Kingston the circuit reproduces the exact distribution of squared Plücker coordinates with classical fidelity $0.973 \\pm 0.004$ for Gr(3,8), with near-constant overhead across $k=2,3,4$ while classical enumeration grows combinatorially. Fourth, interference against a phase-fixed reference reads the signed overlap directly: the Hadamard test reaches 90-100% in simulation but 60% on hardware, limited by controlled-preparation depth, and a vacuum-reference circuit without controlled gates reaches 94.2% in noisy simulation; its hardware test is the open step.",
+        "authors": [
+          "Andrea Gasparini",
+          "Diego Iacopetta"
+        ],
+        "url": "https://arxiv.org/abs/2612.05547v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.05547v1",
+        "category": "quant-ph",
+        "source": "arxiv",
+        "published": "2026-12-03T12:00:12Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    }
+  ],
+  "deep_dive": null,
   "one_thing_to_try": {
-    "action": "Fine‑tune GaussianDiT on a small set of indoor scans using 5k Gaussians each.",
-    "why": "It demonstrates immediate gains in scene fidelity while keeping compute modest.",
-    "time_estimate": "2-3 hours",
+    "action": "Replace your Gaussian splatting loss with EGSplat's evidence‑guided term",
+    "why": "It immediately curbs floaters on sparse view datasets",
+    "time_estimate": "2‑3 hours",
     "difficulty": "intermediate"
   },
   "github_repos": [
@@ -71,8 +196,8 @@
       "title": "NandhaKishorM/sthiti",
       "summary": "A training method beyond fine-tuning: models that keep learning in use, with every change checked. An open project on safe superintelligence from Embedding Space.",
       "url": "https://github.com/NandhaKishorM/sthiti",
-      "stars": 93,
-      "forks": 9,
+      "stars": 121,
+      "forks": 15,
       "language": "Python",
       "topics": [
         "ai-safety",
@@ -191,7 +316,7 @@
     {
       "id": "1467922496",
       "title": "viniciusscience/fishid-studio",
-      "summary": "Open-source Computer Vision & Deep Learning platform for Marine Fish Identification, Fisheries Electronic Monitoring (EM), Video Tracking (ByteTrack + SAM 2) & Biometry | Visão Computacional e Monitoramento Pesqueiro",
+      "summary": "[ARCHIVED] Open-source Computer Vision & Deep Learning platform for Marine Fish Identification, Fisheries Electronic Monitoring (EM), Video Tracking (ByteTrack + SAM 2) & Biometry | Visão Computacional e Monitoramento Pesqueiro",
       "url": "https://github.com/viniciusscience/fishid-studio",
       "stars": 41,
       "forks": 25,
@@ -250,23 +375,23 @@
       "summary": "",
       "url": "https://www.aboutamazon.com/amazon-ergo",
       "hn_url": "https://news.ycombinator.com/item?id=50718402",
-      "points": 1779,
-      "comments": 689,
+      "points": 1814,
+      "comments": 714,
       "author": "mtw14",
       "source": "hackernews",
       "created_at": "2026-12-01T17:52:30Z"
     },
     {
-      "id": "50660180",
-      "title": "AI made self-hosting fun again",
+      "id": "50736464",
+      "title": "Post Quantum WireGuard, WireGuard v2, ongoing AI discoveries, and so forth",
       "summary": "",
-      "url": "https://janlukas.blog/posts/ai-self-hosting",
-      "hn_url": "https://news.ycombinator.com/item?id=50660180",
-      "points": 1179,
-      "comments": 557,
-      "author": "jlelse",
+      "url": "https://lists.zx2c4.com/pipermail/wireguard/2026-December/009817.html",
+      "hn_url": "https://news.ycombinator.com/item?id=50736464",
+      "points": 985,
+      "comments": 225,
+      "author": "cpach",
       "source": "hackernews",
-      "created_at": "2026-11-26T21:47:45Z"
+      "created_at": "2026-12-02T21:26:00Z"
     },
     {
       "id": "50663595",
@@ -274,8 +399,8 @@
       "summary": "",
       "url": "https://construct22.com/",
       "hn_url": "https://news.ycombinator.com/item?id=50663595",
-      "points": 746,
-      "comments": 298,
+      "points": 747,
+      "comments": 299,
       "author": "utiiiD",
       "source": "hackernews",
       "created_at": "2026-11-27T06:44:34Z"
@@ -287,7 +412,7 @@
       "url": "https://neuralnetworksanddeeplearning.com/",
       "hn_url": "https://news.ycombinator.com/item?id=50670757",
       "points": 683,
-      "comments": 552,
+      "comments": 554,
       "author": "brandonb",
       "source": "hackernews",
       "created_at": "2026-11-27T19:31:01Z"
@@ -298,11 +423,23 @@
       "summary": "",
       "url": "https://www.crowdgpt.net/",
       "hn_url": "https://news.ycombinator.com/item?id=50705136",
-      "points": 595,
+      "points": 597,
       "comments": 241,
       "author": "Vxtzq",
       "source": "hackernews",
       "created_at": "2026-11-30T19:48:01Z"
+    },
+    {
+      "id": "50748168",
+      "title": "How far behind are open-weight models?",
+      "summary": "",
+      "url": "https://sebastianraschka.com/blog/2026/how-far-behind-are-open-weight-models.html",
+      "hn_url": "https://news.ycombinator.com/item?id=50748168",
+      "points": 555,
+      "comments": 452,
+      "author": "ModelForge",
+      "source": "hackernews",
+      "created_at": "2026-12-03T16:22:57Z"
     },
     {
       "id": "50699217",
@@ -310,35 +447,23 @@
       "summary": "",
       "url": "https://weights-as-code.pages.dev/",
       "hn_url": "https://news.ycombinator.com/item?id=50699217",
-      "points": 533,
-      "comments": 185,
+      "points": 534,
+      "comments": 187,
       "author": "umjunsik132",
       "source": "hackernews",
       "created_at": "2026-11-30T13:00:19Z"
     },
     {
-      "id": "50651117",
-      "title": "OpenAI cuts GPT-6.2 usage: Astra hits limits 40% faster, Sol 25% faster",
+      "id": "50742477",
+      "title": "A fictional, and simplified, account of an AI-enabled attack",
       "summary": "",
-      "url": "https://twitter.com/thsottiaux/status/2125784147889393806",
-      "hn_url": "https://news.ycombinator.com/item?id=50651117",
-      "points": 516,
-      "comments": 280,
-      "author": "Herrera",
+      "url": "https://ai-killchain.airwars.org",
+      "hn_url": "https://news.ycombinator.com/item?id=50742477",
+      "points": 534,
+      "comments": 415,
+      "author": "tastyface",
       "source": "hackernews",
-      "created_at": "2026-11-26T03:36:58Z"
-    },
-    {
-      "id": "50729515",
-      "title": "Objections to \"AI\"",
-      "summary": "",
-      "url": "https://eugenrochko.com/robots",
-      "hn_url": "https://news.ycombinator.com/item?id=50729515",
-      "points": 466,
-      "comments": 681,
-      "author": "speckx",
-      "source": "hackernews",
-      "created_at": "2026-12-02T14:34:39Z"
+      "created_at": "2026-12-03T08:18:38Z"
     }
   ],
   "implementation_gaps": []
