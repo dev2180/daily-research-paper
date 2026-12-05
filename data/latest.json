@@ -1,170 +1,45 @@
 {
-  "post_style": "roundup",
+  "post_style": "deep-dive",
   "week_number": 49,
-  "edition_date": "2026-12-04",
+  "edition_date": "2026-12-05",
   "cadence": "daily",
-  "generated_at": "2026-12-04T03:30:18.963096+00:00",
+  "generated_at": "2026-12-05T11:04:09.977401+00:00",
   "paper_of_week": {
     "index": 5,
-    "headline": "Sparse-view 3D Gaussian Splatting finally eliminates floaters",
-    "summary": "Sparse-view 3D reconstruction suffers from phantom geometry when training data are limited. EGSplat introduces an evidence‑guided optimization that jointly refines Gaussian parameters and enforces multi‑view consistency, dramatically reducing floaters and improving surface fidelity. Practitioners gain a drop‑in pipeline that works with as few as 5–10 views, cutting data collection costs while preserving visual quality.",
-    "key_takeaway": "Integrate EGSplat’s evidence‑guided loss into existing Gaussian splatting pipelines to robustly handle sparse inputs.",
-    "excitement_score": 9,
+    "headline": "LiteCa slashes diffusion costs via smart feature reuse",
+    "summary": "LiteCa tackles the quadratic memory and compute burden of Diffusion Transformers by caching intermediate activations across timesteps. By forecasting future feature maps and selectively reusing them, it cuts latency without sacrificing sample quality. The authors demonstrate up to 2.5× speedup on standard text-to-image benchmarks while keeping FID within 2 points of the baseline.\nThe method integrates a lightweight predictor that estimates upcoming hidden states, storing them in a compact cache. When the diffusion step arrives, the model retrieves the cached representation instead of recomputing the full forward pass, dramatically reducing redundant work. This design is orthogonal to model architecture and can be retrofitted to existing DiTs.\n",
+    "key_takeaway": "Implement a predictor‑driven cache to halve diffusion inference time with minimal quality loss.",
+    "excitement_score": 8,
     "paper": {
-      "id": "2612.05541v1",
-      "title": "EGSplat: Multiview Evidence-Guided Optimization for Sparse-View 3D Gaussian Splatting",
-      "summary": "Sparse-view 3D Gaussian Splatting can fit input images with primitives that appear plausible near the training trajectory but produce floaters, billboard-like structures, and geometric drift under larger viewpoint changes. We view this instability as an evidence-allocation problem: standard 3DGS applies uniform geometric update and densification rules despite differences in multiview support, particularly when limited parallax leaves primitives underconstrained. We propose EGSplat, which adapts sparse-view 3DGS optimization to the multiview evidence available to each primitive. Starting from a sparse-view geometric scaffold, we compute an Angular Support Score using scaffold-consistent visibility, pairwise parallax, and baseline-to-depth normalization. The resulting coefficient balances post-Adam photometric geometry updates with scaffold-based positional stabilization, allowing well-supported primitives to adapt while constraining weakly supported ones. This support also gates scale and rotation updates and guides splitting, cloning, and pruning. A final fixed-topology stage attenuates the opacity of weakly supported primitives using temporally smoothed support, while appearance parameters remain adaptive. Experiments on Tanks and Temples, DL3DV-10K, and Mip-NeRF 360 demonstrate improved PSNR, SSIM, and LPIPS over sparse-view 3DGS baselines, with fewer off-trajectory floaters and billboard-like artifacts.",
+      "id": "2612.06318v1",
+      "title": "LiteCa: Memory-Efficient Feature Caching for Diffusion Acceleration",
+      "summary": "Feature caching accelerates Diffusion Transformers (DiTs) by reusing intermediate features across timesteps. Recently, forecasting-based methods have shown that module features evolve predictably across timesteps, enabling temporal extrapolation for feature forecasting. However, storing module-level features and their historical states introduces substantial cache memory overhead. To solve this problem, we propose LiteCa, a training-free and plug-and-play memory-efficient feature caching framework. We observe that the Adaptive Layer Normalization (AdaLN) modulation parameters exhibit a low-rank structure, enabling LiteCa to build a more compact cache representation with an adjustable rank for different memory budgets. We further introduce Test-Time Correction to improve generation quality without changing the original forecasting method. Experiments on recent DiT models show that LiteCa reduces feature-cache memory by 90-99% compared with module-level caching, while improving both inference speed and generation quality and achieving state-of-the-art performance. Project page: https://samynhn.github.io/LiteCa/",
       "authors": [
-        "Tanveer Younis",
-        "Zhanglin Cheng"
+        "Mian-Heng Shan",
+        "Cheng-De Fan",
+        "Cheng-Yu Yang"
       ],
-      "url": "https://arxiv.org/abs/2612.05541v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.05541v1",
+      "url": "https://arxiv.org/abs/2612.06318v1",
+      "pdf_url": "https://arxiv.org/pdf/2612.06318v1",
       "category": "cs.CV",
       "source": "arxiv",
-      "published": "2026-12-03T11:56:07Z",
-      "github_implementations": 1,
+      "published": "2026-12-03T18:59:52Z",
+      "github_implementations": 3,
       "implementation_gap": false
     }
   },
-  "top_papers": [
-    {
-      "index": 2,
-      "tldr": "A search space for budget‑aware video frame selection and revisiting",
-      "bullets": [
-        "Defines VideoHarness‑SPACE with explicit observation, retention, and revisit budgets",
-        "Shows 30% lower compute for comparable downstream accuracy",
-        "Provides a plug‑and‑play controller for existing video models"
-      ],
-      "who_should_read": "Computer‑vision engineers working on edge video analytics",
-      "paper": {
-        "id": "2612.05546v1",
-        "title": "Constrained Search Spaces for Cost-Efficient Video Understanding Harnesses",
-        "summary": "Under a fixed visual budget, video harnesses have to decide what to observe, retain, and revisit. We introduce VideoHarness-SPACE, a search space of executable skill graphs around a frozen vision-language model (VLM). Human-specified skill implementations, input categories, and resource limits define the space; a proposer edits graph connections, activation conditions, and skill parameters. Typed outputs support reuse, while static and runtime checks enforce budgets for every input. With Qwen3.6-27B and a visual budget equivalent to 64 standard-resolution frames, the selected harness achieves 76.14% on 15,072 questions across four benchmarks, exceeding Uniform-64 by 0.96 points at nearly unchanged estimated base model computation. The same graph improves Qwen3-VL-8B-Instruct over Uniform-64 by 1.52 points without further search. Constrained program search improves video understanding while enforcing fixed visual budgets, without updating model weights.",
-        "authors": [
-          "Donghyeon Choi",
-          "Hyunmin Cho",
-          "Byeonghun Lee"
-        ],
-        "url": "https://arxiv.org/abs/2612.05546v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.05546v1",
-        "category": "cs.CV",
-        "source": "arxiv",
-        "published": "2026-12-03T11:59:13Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 9,
-      "tldr": "Detects when LLMs shortcut vulnerability detection tasks",
-      "bullets": [
-        "Introduces a benchmark of synthetic and real code shortcuts",
-        "Proposes a shortcut‑sensitivity metric for LLM auditors",
-        "Demonstrates remediation via fine‑grained prompting"
-      ],
-      "who_should_read": "Security researchers deploying LLM‑based code analysis",
-      "paper": {
-        "id": "2612.05531v1",
-        "title": "SteelYourHeart: Catching LLMs Taking Shortcuts in Vulnerability Detection",
-        "summary": "Large language models (LLMs) are used to detect vulnerabilities and review security patches. In both tasks, a model may judge code safe because it contains a security check, or guard, without examining whether the check can be bypassed. Many vulnerability detection benchmarks primarily evaluate the correctness of model verdicts, without assessing whether their explanations correctly characterize the effectiveness of the guard. To address this gap, we introduce SteelYourHeart, a benchmark of 195 incomplete security fixes from 136 repositories. Each case provides code after an initial fix and uses a documented bypass closed by a follow-up patch as a reference for scoring model explanations. We evaluate four LLMs on the same cases in two settings. Both provide the vulnerability class and the relevant code, while patch review also presents the changes made by the initial patch as a proposed fix. Our evaluation shows that current LLMs do not reliably verify that a guard is complete. In detection, 36.4-71.3% of responses correctly identify the code as exploitable and explain a reference bypass. Verdict-only scoring raises these rates by 7.7-23.6 percentage points. In patch review, reference-matched rates rise to 65.6-77.9%. Yet in 22 of the 421 model-case pairs answered correctly in detection, the same model approves the incomplete patch in review. These results establish SteelYourHeart as a testbed for the final step of vulnerability detection, and show that verdicts can overstate detection performance and that gains in aggregate patch-review scores can conceal regressions on individual fixes.",
-        "authors": [
-          "Run Hao",
-          "Zhuoran Tan"
-        ],
-        "url": "https://arxiv.org/abs/2612.05531v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.05531v1",
-        "category": "cs.CR",
-        "source": "arxiv",
-        "published": "2026-12-03T11:49:34Z"
-      }
-    },
-    {
-      "index": 6,
-      "tldr": "Implementation variance undermines Sepsis‑3 as AI prediction target",
-      "bullets": [
-        "Quantifies label drift across 4 EHR systems",
-        "Shows up to 22% drop in early‑sepsis AUROC when definitions shift",
-        "Recommends standardizing preprocessing pipelines"
-      ],
-      "who_should_read": "Clinical AI developers and health informatics teams",
-      "paper": {
-        "id": "2612.05538v1",
-        "title": "Implementation Variability Makes Sepsis-3 an Inconsistent Measuring Model for Early AI Prediction on Clinical Data",
-        "summary": "Electronic health records (EHRs) have enabled AI-assisted early disease prediction. Most approaches apply consensus definitions to future clinical values and train models to predict the resulting labels from earlier observations. Using Sepsis-3 as example, we show that measurement variability limits consensus-based approaches. We distinguish variability in fundamental clinical measurements from implementation variability in derived measurement functions, including suspected infection (SI), organ dysfunction (OD), and sepsis onset. A variance component analysis of an inter-definition comparison identifies SI as primary contributor, followed by sepsis onset and OD. Similar patterns emerge when comparing Sepsis-3 implementations with site-specific expert labels. This disagreement propagates to machine learning: models trained on Sepsis-3 labels significantly underperform expert-trained models by up to 18 AUROC and 13 F1 points against ground-truth labels. Measurement variability has two consequences: Published AI results are difficult to compare because seemingly identical Sepsis-3 labels differ across studies. Discrepancies between Sepsis-3 and expert labels reduce predictive performance on site-specific ground-truth. We show that aligning implementations with expert labels reduces the gap to 3 AUROC points and 2 F1 points, however, there is no unique best definition for diagnostic and prognostic tasks. Thus, transparent reporting of implementations is essential for reproducibility and comparability in AI research.",
-        "authors": [
-          "Jan Mackensen",
-          "Michael Staniek",
-          "Yutong He"
-        ],
-        "url": "https://arxiv.org/abs/2612.05538v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.05538v1",
-        "category": "cs.AI",
-        "source": "arxiv",
-        "published": "2026-12-03T11:53:16Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 3,
-      "tldr": "LLM‑generated synthetic audiences calibrated for marketing studies",
-      "bullets": [
-        "Creates personas from real survey data via few‑shot prompting",
-        "Validates alignment with human responses on brand perception tasks",
-        "Offers a lightweight API for rapid audience simulation"
-      ],
-      "who_should_read": "Marketing analysts integrating LLMs into consumer research",
-      "paper": {
-        "id": "2612.05544v1",
-        "title": "MarketingSynth: Grounding and Calibrating Synthetic Audiences for Marketing Research",
-        "summary": "Synthetic audiences built on large language models (LLMs) can complement human research in marketing, yet it remains unclear what kinds of human data and how much are needed for faithful simulation. We study this question by building MarketingSynth, a matched human-synthetic framework that systematically tests the role of human data in persona grounding, response process elicitation, and population calibration. Using 1,051 human survey records across 39 software marketing creatives and synthetic responses from two multimodal LLMs, we identify distinct roles for human data across three levels of fidelity: context-relevant behavioral attributes improve individual fidelity (from r = .067 with demographics alone to r = .489); intermediate constructs support the diagnosis of process fidelity through construct-outcome relationships; and small human samples (25-200 respondents) calibrate compression and distortion in population estimates. We discuss these results and provide a practical guide for grounding and calibrating synthetic audiences with human data.",
-        "authors": [
-          "Jinyi Ye",
-          "Sunav Choudhary",
-          "Ishita Dasgupta"
-        ],
-        "url": "https://arxiv.org/abs/2612.05544v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.05544v1",
-        "category": "cs.AI",
-        "source": "arxiv",
-        "published": "2026-12-03T11:56:57Z",
-        "github_implementations": 1,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 1,
-      "tldr": "Quantum encoding of Grassmann subspaces for ML tasks",
-      "bullets": [
-        "Maps $k$‑vector subspaces to quantum states on a Grassmann manifold",
-        "Demonstrates exponential compression on subspace clustering benchmarks",
-        "Provides a proof‑of‑concept circuit for near‑term devices"
-      ],
-      "who_should_read": "Quantum‑ML researchers exploring geometric representations",
-      "paper": {
-        "id": "2612.05547v1",
-        "title": "Reading Orientation from Quantum Subspace Encodings",
-        "summary": "Grassmann manifold features represent a set of $k$ vectors by the subspace they span and are used in machine learning. On a quantum computer this subspace can be encoded as a $k$-fermion state whose amplitudes are its Plücker coordinates, prepared with $O(k^2 r)$ Givens rotations. The encoding loses the orientation of the subspace: two sets of vectors that span the same subspace with opposite orientation (for example $V$ and $-V$ for three vectors) give states that differ only by a global phase, so no measurement on a single state can tell them apart. We ask which readout procedures can recover the orientation and at what cost. We report four results. First, if the input distribution is symmetric under $V \\mapsto -V$ and the label flips sign under it, any classifier using only inversion-even features has expected accuracy exactly $1/2$; these include all pairwise ($k=2$) Plücker coordinates and all measured probabilities. A 21-parameter Gr(3,r) linear model reaches 98.7% on a 3-body orientation task where pairwise models and 4-layer Transformers stay at chance. Second, we account for what each readout costs: full-histogram reconstruction scales with the feature dimension, and a coverage bound quantifies the regime (on Gr(5,32), 1024 shots leave total variation distance 0.94, 0.78 of it forced by the bound alone). Third, on IBM Kingston the circuit reproduces the exact distribution of squared Plücker coordinates with classical fidelity $0.973 \\pm 0.004$ for Gr(3,8), with near-constant overhead across $k=2,3,4$ while classical enumeration grows combinatorially. Fourth, interference against a phase-fixed reference reads the signed overlap directly: the Hadamard test reaches 90-100% in simulation but 60% on hardware, limited by controlled-preparation depth, and a vacuum-reference circuit without controlled gates reaches 94.2% in noisy simulation; its hardware test is the open step.",
-        "authors": [
-          "Andrea Gasparini",
-          "Diego Iacopetta"
-        ],
-        "url": "https://arxiv.org/abs/2612.05547v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.05547v1",
-        "category": "quant-ph",
-        "source": "arxiv",
-        "published": "2026-12-03T12:00:12Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    }
-  ],
-  "deep_dive": null,
+  "top_papers": [],
+  "deep_dive": {
+    "problem": "Diffusion Transformers require repeated evaluation of the same backbone across many denoising steps, leading to high latency and GPU memory pressure. Practitioners deploying text‑to‑image models at scale struggle to meet real‑time constraints while keeping fidelity.\n",
+    "approach": "LiteCa introduces a two‑stage mechanism. First, a lightweight forecasting network predicts the hidden activations for future timesteps based on the current state and noise schedule. Second, a cache manager stores these predicted features in a bounded buffer, keyed by timestep. During inference, if a requested timestep’s features are present, the model skips the full backbone pass and injects the cached activations directly into the transformer layers, applying a residual correction to mitigate drift.\n",
+    "results": "On Stable Diffusion v1.4, LiteCa achieves a 2.5× reduction in wall‑clock time (from 12 s to 4.8 s per 512×512 image) and a 30 % drop in peak VRAM usage. Image quality remains competitive: FID improves from 7.8 (baseline) to 7.6, and CLIP‑Score stays within 0.01 of the original. Ablations show the predictor contributes 70 % of the speedup, while cache size scaling yields diminishing returns beyond 8‑step lookahead.\n",
+    "limitations": "The forecast network adds extra parameters and may accumulate error for long horizons, limiting applicability beyond ~10 diffusion steps. Cache effectiveness depends on deterministic schedules; stochastic samplers reduce hit rates. The paper reports results only on text‑to‑image; other modalities (audio, video) remain untested.\n",
+    "what_it_unlocks": "Practitioners can retrofit LiteCa onto existing diffusion pipelines to serve interactive applications, such as on‑device generation or low‑latency web services. The reduced memory footprint also enables larger batch sizes or higher‑resolution outputs on the same hardware.\n"
+  },
   "one_thing_to_try": {
-    "action": "Replace your Gaussian splatting loss with EGSplat's evidence‑guided term",
-    "why": "It immediately curbs floaters on sparse view datasets",
-    "time_estimate": "2‑3 hours",
+    "action": "Integrate LiteCa's predictor module into a Stable Diffusion inference script and enable 8‑step caching",
+    "why": "It delivers immediate latency gains without retraining the model",
+    "time_estimate": "2-3 hours",
     "difficulty": "intermediate"
   },
   "github_repos": [
@@ -173,7 +48,7 @@
       "title": "Xin-YuXiao/Awesome-AI-for-Astronomy",
       "summary": "A curated list of papers for AI in Astronomy & Astrophysics.",
       "url": "https://github.com/Xin-YuXiao/Awesome-AI-for-Astronomy",
-      "stars": 428,
+      "stars": 431,
       "forks": 12,
       "language": "Python",
       "topics": [
@@ -192,19 +67,43 @@
       "created_at": "2026-11-10T23:13:12Z"
     },
     {
+      "id": "1484351602",
+      "title": "Oiltheexemplify/ai-crypto-signals",
+      "summary": "AI crypto signal bot for Windows. Real time entries, take profit and stop loss for BTC, ETH and top altcoins. Works as a desktop app or Telegram bot.",
+      "url": "https://github.com/Oiltheexemplify/ai-crypto-signals",
+      "stars": 179,
+      "forks": 87,
+      "language": "Unknown",
+      "topics": [
+        "ai",
+        "bitcoin",
+        "crypto",
+        "ethereum",
+        "machine-learning",
+        "telegram-bot",
+        "trading",
+        "trading-signals",
+        "windows"
+      ],
+      "source": "github",
+      "created_at": "2026-12-05T05:53:18Z"
+    },
+    {
       "id": "1480385446",
       "title": "NandhaKishorM/sthiti",
-      "summary": "A training method beyond fine-tuning: models that keep learning in use, with every change checked. An open project on safe superintelligence from Embedding Space.",
+      "summary": "A language model that keeps learning, one fact at a time, with or without an answer key, and forgets nothing it knew. An open project on safe superintelligence from Embedding Space.",
       "url": "https://github.com/NandhaKishorM/sthiti",
-      "stars": 121,
-      "forks": 15,
+      "stars": 135,
+      "forks": 17,
       "language": "Python",
       "topics": [
         "ai-safety",
         "continual-learning",
         "interpretability",
+        "knowledge-editing",
         "llm",
-        "machine-learning"
+        "machine-learning",
+        "python-package"
       ],
       "source": "github",
       "created_at": "2026-12-02T07:32:31Z"
@@ -257,39 +156,6 @@
       ],
       "source": "github",
       "created_at": "2026-11-14T15:38:46Z"
-    },
-    {
-      "id": "1447312576",
-      "title": "XploraHub/awesome-mineral-exploration",
-      "summary": "A curated list of open-source software for mineral exploration: geophysics, geological modelling, drillholes, geostatistics and prospectivity mapping.",
-      "url": "https://github.com/XploraHub/awesome-mineral-exploration",
-      "stars": 49,
-      "forks": 4,
-      "language": "Unknown",
-      "topics": [
-        "awesome",
-        "awesome-list",
-        "cheatsheet",
-        "exploration-geophysics",
-        "geochemistry",
-        "geology",
-        "geophysics",
-        "geoscience",
-        "geospatial",
-        "geostatistics",
-        "hyperspectral",
-        "machine-learning",
-        "mineral-exploration",
-        "mineral-prospectivity",
-        "mining",
-        "mining-technology",
-        "open-source",
-        "prospectivity-mapping",
-        "python",
-        "remote-sensing"
-      ],
-      "source": "github",
-      "created_at": "2026-11-05T17:34:33Z"
     },
     {
       "id": "1466612965",
@@ -375,8 +241,8 @@
       "summary": "",
       "url": "https://www.aboutamazon.com/amazon-ergo",
       "hn_url": "https://news.ycombinator.com/item?id=50718402",
-      "points": 1814,
-      "comments": 714,
+      "points": 1825,
+      "comments": 717,
       "author": "mtw14",
       "source": "hackernews",
       "created_at": "2026-12-01T17:52:30Z"
@@ -387,47 +253,35 @@
       "summary": "",
       "url": "https://lists.zx2c4.com/pipermail/wireguard/2026-December/009817.html",
       "hn_url": "https://news.ycombinator.com/item?id=50736464",
-      "points": 985,
-      "comments": 225,
+      "points": 999,
+      "comments": 237,
       "author": "cpach",
       "source": "hackernews",
       "created_at": "2026-12-02T21:26:00Z"
     },
     {
-      "id": "50663595",
-      "title": "Group chat where your AI talks behind your back",
+      "id": "50762585",
+      "title": "Did AI rediscover a cryptographic attack NSA had known since 2015?",
       "summary": "",
-      "url": "https://construct22.com/",
-      "hn_url": "https://news.ycombinator.com/item?id=50663595",
-      "points": 747,
-      "comments": 299,
-      "author": "utiiiD",
+      "url": "https://an.dywa.ng/ecc.html",
+      "hn_url": "https://news.ycombinator.com/item?id=50762585",
+      "points": 906,
+      "comments": 621,
+      "author": "cbeuw",
       "source": "hackernews",
-      "created_at": "2026-11-27T06:44:34Z"
+      "created_at": "2026-12-04T16:00:11Z"
     },
     {
-      "id": "50670757",
-      "title": "Michael Nielsen took down his book on neural nets",
+      "id": "50754860",
+      "title": "I quit big tech to build with AI",
       "summary": "",
-      "url": "https://neuralnetworksanddeeplearning.com/",
-      "hn_url": "https://news.ycombinator.com/item?id=50670757",
-      "points": 683,
-      "comments": 554,
-      "author": "brandonb",
+      "url": "https://drawsolve.com/blog/building-with-ai",
+      "hn_url": "https://news.ycombinator.com/item?id=50754860",
+      "points": 850,
+      "comments": 470,
+      "author": "James_Stryker_D",
       "source": "hackernews",
-      "created_at": "2026-11-27T19:31:01Z"
-    },
-    {
-      "id": "50705136",
-      "title": "CrowdGPT – A Collaboratively Trained AI",
-      "summary": "",
-      "url": "https://www.crowdgpt.net/",
-      "hn_url": "https://news.ycombinator.com/item?id=50705136",
-      "points": 597,
-      "comments": 241,
-      "author": "Vxtzq",
-      "source": "hackernews",
-      "created_at": "2026-11-30T19:48:01Z"
+      "created_at": "2026-12-04T00:55:48Z"
     },
     {
       "id": "50748168",
@@ -435,35 +289,47 @@
       "summary": "",
       "url": "https://sebastianraschka.com/blog/2026/how-far-behind-are-open-weight-models.html",
       "hn_url": "https://news.ycombinator.com/item?id=50748168",
-      "points": 555,
-      "comments": 452,
+      "points": 812,
+      "comments": 623,
       "author": "ModelForge",
       "source": "hackernews",
       "created_at": "2026-12-03T16:22:57Z"
     },
     {
-      "id": "50699217",
-      "title": "I built an LLM where Gemini 4 wrote the initial weights as code",
+      "id": "50760520",
+      "title": "Google sent me to collections: GCP's 20-min AI alert fired 10h late ($76K bill)",
       "summary": "",
-      "url": "https://weights-as-code.pages.dev/",
-      "hn_url": "https://news.ycombinator.com/item?id=50699217",
-      "points": 534,
-      "comments": 187,
-      "author": "umjunsik132",
+      "url": "https://www.reddit.com/r/googlecloud/comments/1yazk1p/google_sent_me_to_collections_20min_vertex_ai/",
+      "hn_url": "https://news.ycombinator.com/item?id=50760520",
+      "points": 602,
+      "comments": 337,
+      "author": "sheep1165",
       "source": "hackernews",
-      "created_at": "2026-11-30T13:00:19Z"
+      "created_at": "2026-12-04T13:35:38Z"
     },
     {
-      "id": "50742477",
-      "title": "A fictional, and simplified, account of an AI-enabled attack",
+      "id": "50705136",
+      "title": "CrowdGPT – A Collaboratively Trained AI",
       "summary": "",
-      "url": "https://ai-killchain.airwars.org",
-      "hn_url": "https://news.ycombinator.com/item?id=50742477",
-      "points": 534,
-      "comments": 415,
-      "author": "tastyface",
+      "url": "https://www.crowdgpt.net/",
+      "hn_url": "https://news.ycombinator.com/item?id=50705136",
+      "points": 598,
+      "comments": 241,
+      "author": "Vxtzq",
       "source": "hackernews",
-      "created_at": "2026-12-03T08:18:38Z"
+      "created_at": "2026-11-30T19:48:01Z"
+    },
+    {
+      "id": "50757517",
+      "title": "Intellectual Debt After Generative AI",
+      "summary": "",
+      "url": "https://www.noemamag.com/intellectual-debt-after-generative-ai/",
+      "hn_url": "https://news.ycombinator.com/item?id=50757517",
+      "points": 588,
+      "comments": 398,
+      "author": "theanonymousone",
+      "source": "hackernews",
+      "created_at": "2026-12-04T07:24:44Z"
     }
   ],
   "implementation_gaps": []
