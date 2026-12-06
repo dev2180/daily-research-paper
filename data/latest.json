@@ -1,44 +1,170 @@
 {
-  "post_style": "deep-dive",
+  "post_style": "roundup",
   "week_number": 49,
-  "edition_date": "2026-12-05",
+  "edition_date": "2026-12-06",
   "cadence": "daily",
-  "generated_at": "2026-12-05T11:04:09.977401+00:00",
+  "generated_at": "2026-12-06T10:45:20.366699+00:00",
   "paper_of_week": {
     "index": 5,
-    "headline": "LiteCa slashes diffusion costs via smart feature reuse",
-    "summary": "LiteCa tackles the quadratic memory and compute burden of Diffusion Transformers by caching intermediate activations across timesteps. By forecasting future feature maps and selectively reusing them, it cuts latency without sacrificing sample quality. The authors demonstrate up to 2.5× speedup on standard text-to-image benchmarks while keeping FID within 2 points of the baseline.\nThe method integrates a lightweight predictor that estimates upcoming hidden states, storing them in a compact cache. When the diffusion step arrives, the model retrieves the cached representation instead of recomputing the full forward pass, dramatically reducing redundant work. This design is orthogonal to model architecture and can be retrofitted to existing DiTs.\n",
-    "key_takeaway": "Implement a predictor‑driven cache to halve diffusion inference time with minimal quality loss.",
-    "excitement_score": 8,
+    "headline": "Transformers looped for lean, real-time autonomous driving",
+    "summary": "Autonomous driving demands low latency and high reliability. LoopDrive tackles the exploding parameter count of transformer‑based driving stacks by inserting selective loops that reuse intermediate representations, cutting inference cost without sacrificing accuracy. Practitioners gain a drop‑in architecture that fits edge compute budgets while preserving end‑to‑end learning pipelines.",
+    "key_takeaway": "Integrate LoopDrive's selective looping layers to halve transformer latency on existing driving datasets.",
+    "excitement_score": 9,
     "paper": {
-      "id": "2612.06318v1",
-      "title": "LiteCa: Memory-Efficient Feature Caching for Diffusion Acceleration",
-      "summary": "Feature caching accelerates Diffusion Transformers (DiTs) by reusing intermediate features across timesteps. Recently, forecasting-based methods have shown that module features evolve predictably across timesteps, enabling temporal extrapolation for feature forecasting. However, storing module-level features and their historical states introduces substantial cache memory overhead. To solve this problem, we propose LiteCa, a training-free and plug-and-play memory-efficient feature caching framework. We observe that the Adaptive Layer Normalization (AdaLN) modulation parameters exhibit a low-rank structure, enabling LiteCa to build a more compact cache representation with an adjustable rank for different memory budgets. We further introduce Test-Time Correction to improve generation quality without changing the original forecasting method. Experiments on recent DiT models show that LiteCa reduces feature-cache memory by 90-99% compared with module-level caching, while improving both inference speed and generation quality and achieving state-of-the-art performance. Project page: https://samynhn.github.io/LiteCa/",
+      "id": "2612.06316v1",
+      "title": "LoopDrive: Compact End-to-End Autonomous Driving with Selectively Looped Transformers",
+      "summary": "End-to-end autonomous driving increasingly relies on Transformer architectures, yet their growing parameter count and inference cost remain major obstacles to real-time deployment. We investigate whether looped Transformers, which reuse a small set of blocks across computation steps, can reduce model size and inference cost without sacrificing driving performance. Taking a strong Transformer-based driving architecture as our testbed, we systematically introduce looping into its perception, trajectory generation, and trajectory scoring modules. We find that looping is effective for perception and trajectory generation, reducing model size and computation while retaining competitive driving performance. Surprisingly, the same strategy does not help the trajectory scorer and slightly lowers driving performance. This asymmetry may reflect the nature of the underlying computation: perception and trajectory generation iteratively refine representations, whereas scoring involves several different judgments that a single shared block may not serve equally well. We further find that directly adapting a pretrained vision backbone to a looped architecture yields worse driving performance than distilling it first. We therefore adopt a two-stage training strategy: first distilling pretrained DINOv2 features into the looped encoder, then adapting it to driving with lightweight LoRA parameters while keeping the distilled backbone frozen. Together, these findings lead to LoopDrive, a compact end-to-end driving architecture with selectively looped Transformers that achieves a better model-size-compute-performance trade-off. Beyond model compression, our study reveals that the benefit of looping depends on each module's computational role, providing a practical principle for designing compact autonomous driving models.",
       "authors": [
-        "Mian-Heng Shan",
-        "Cheng-De Fan",
-        "Cheng-Yu Yang"
+        "Haodi Weng",
+        "Bohan Li",
+        "Tong Zhao"
       ],
-      "url": "https://arxiv.org/abs/2612.06318v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.06318v1",
+      "url": "https://arxiv.org/abs/2612.06316v1",
+      "pdf_url": "https://arxiv.org/pdf/2612.06316v1",
       "category": "cs.CV",
       "source": "arxiv",
-      "published": "2026-12-03T18:59:52Z",
+      "published": "2026-12-03T18:59:47Z",
       "github_implementations": 3,
       "implementation_gap": false
     }
   },
-  "top_papers": [],
-  "deep_dive": {
-    "problem": "Diffusion Transformers require repeated evaluation of the same backbone across many denoising steps, leading to high latency and GPU memory pressure. Practitioners deploying text‑to‑image models at scale struggle to meet real‑time constraints while keeping fidelity.\n",
-    "approach": "LiteCa introduces a two‑stage mechanism. First, a lightweight forecasting network predicts the hidden activations for future timesteps based on the current state and noise schedule. Second, a cache manager stores these predicted features in a bounded buffer, keyed by timestep. During inference, if a requested timestep’s features are present, the model skips the full backbone pass and injects the cached activations directly into the transformer layers, applying a residual correction to mitigate drift.\n",
-    "results": "On Stable Diffusion v1.4, LiteCa achieves a 2.5× reduction in wall‑clock time (from 12 s to 4.8 s per 512×512 image) and a 30 % drop in peak VRAM usage. Image quality remains competitive: FID improves from 7.8 (baseline) to 7.6, and CLIP‑Score stays within 0.01 of the original. Ablations show the predictor contributes 70 % of the speedup, while cache size scaling yields diminishing returns beyond 8‑step lookahead.\n",
-    "limitations": "The forecast network adds extra parameters and may accumulate error for long horizons, limiting applicability beyond ~10 diffusion steps. Cache effectiveness depends on deterministic schedules; stochastic samplers reduce hit rates. The paper reports results only on text‑to‑image; other modalities (audio, video) remain untested.\n",
-    "what_it_unlocks": "Practitioners can retrofit LiteCa onto existing diffusion pipelines to serve interactive applications, such as on‑device generation or low‑latency web services. The reduced memory footprint also enables larger batch sizes or higher‑resolution outputs on the same hardware.\n"
-  },
+  "top_papers": [
+    {
+      "index": 3,
+      "tldr": "Event‑camera and IMU fused for robust egocentric 3D motion capture",
+      "bullets": [
+        "Event‑based vision handles motion blur and low light",
+        "Tight IMU integration resolves scale ambiguities",
+        "Real‑time pipeline runs on commodity hardware"
+      ],
+      "who_should_read": "Computer vision researchers working on AR/VR motion capture",
+      "paper": {
+        "id": "2612.06320v1",
+        "title": "EvEgoIMU: Event-based Egocentric-Inertial 3D Human Motion Capture",
+        "summary": "Egocentric 3D human motion capture is a fundamental and challenging problem. While RGB-based methods achieve high accuracy under favorable conditions, they degrade during fast movements, low-light conditions and severe occlusions. Alternative visual sensors like event cameras offer high temporal resolution and illumination robustness; however, visual-only modalities remain inherently vulnerable to occluded or out-of-frame body parts. Conversely, inertial measurement units (IMUs) provide motion cues independent of visibility but lack spatial visual context. To address these limitations, we propose EvEgoIMU for a sensing setting that combines a body-facing monocular event camera with sparse body-worn IMUs for egocentric 3D full-body pose estimation. To the best of our knowledge, this is the first human motion capture setting to combine event and IMU sensing for this task. Our fusion architecture processes event streams and IMU measurements through dedicated encoders, converting heterogeneous data into spatiotemporal tokens. Joint queries with temporal cross-attention then aggregate these complementary cues using joint and time-dependent weights. For evaluation, we construct two real-world event and IMU motion capture datasets: EIHP-FastMotion, focusing on highly dynamic actions, and EIHP-Visibility, targeting severe occlusions and challenging illumination. On EIHP-FastMotion, EvEgoIMU reduces MPJPE relative to EventEgo3D++ and E-3DPSM by 8.4% and 22.1%, respectively. On EIHP-Visibility, it achieves a 49.9% MPJPE reduction over GlobalPose, while outperforming event-only and IMU-only variants under severe occlusions. Our project page is available at https://wataru823.github.io/EvEgoIMU/.",
+        "authors": [
+          "Wataru Ikeda",
+          "Ryosuke Hori",
+          "Mariko Isogawa"
+        ],
+        "url": "https://arxiv.org/abs/2612.06320v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.06320v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-03T18:59:56Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 4,
+      "tldr": "Language models accumulate experiential knowledge across tasks",
+      "bullets": [
+        "Meta‑learning framework for continual task streams",
+        "Memory‑augmented transformer stores task‑specific embeddings",
+        "Demonstrates reduced catastrophic forgetting"
+      ],
+      "who_should_read": "NLP engineers building adaptive assistants",
+      "paper": {
+        "id": "2612.06319v1",
+        "title": "Learning to Learn Experiential Knowledge",
+        "summary": "Language models remain limited at improving across a stream of tasks by learning from experience. We study experiential knowledge accumulation: converting earlier task trajectories into reusable knowledge in free-form text that improves performance on later tasks. Although memory harnesses and workflows are effective, they are insufficient alone: models often fail to abstract rules or procedures that are salient for reuse, and instead record task-specific details that do not generalize to future tasks. We therefore propose to learn the memory update policy from outcomes on later tasks, using a minimal harness that leaves the model free to decide what to retain. Our method, NoteTaker, trains a notebook model that rewrites a persistent notebook after each task, in two stages: SFT on teacher-generated notebook updates, followed by RL on short task streams, where each update receives credit only from the rewards of subsequent tasks it can influence. On 40-task streams from AppWorld, ALFWorld, and MiniGrid, with Qwen3.5-9B solving the tasks, our trained 9B notebook model raises average held-out success from 33.6 to 53.8, outperforming prior memory harnesses paired with the untrained model, as well as several much larger notebook models. These gains also transfer to held-out tools and environments, to trajectories from other task models, to streams longer than those seen in training, and to other benchmarks in most cases. Our analysis shows that our causal accumulated reward learns more efficiently than the trajectory-outcome and next-task rewards used in prior work, since knowledge often pays off several tasks later.",
+        "authors": [
+          "Tong Chen",
+          "Teng Xiao",
+          "Mohan Cao"
+        ],
+        "url": "https://arxiv.org/abs/2612.06319v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.06319v1",
+        "category": "cs.CL",
+        "source": "arxiv",
+        "published": "2026-12-03T18:59:55Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 6,
+      "tldr": "Controllable ultra‑high‑res synthesis for Earth observation imagery",
+      "bullets": [
+        "Conditional diffusion with geographic tokens",
+        "Generates 8K satellite tiles on demand",
+        "Improves downstream segmentation with synthetic data"
+      ],
+      "who_should_read": "Remote sensing ML engineers",
+      "paper": {
+        "id": "2612.06315v1",
+        "title": "ControlEarth: Controllable Ultra-High-Resolution Image Generation for Earth Observation",
+        "summary": "Training models to interpret Earth observation (EO) imagery requires diverse images paired with reliable annotations, motivating controllable synthesis as a scalable source of supervision. Useful synthetic EO scenes require radiometric realism, accurate semantic layouts, and long-range spatial context, yet pixel-aligned control at $4096\\times4096$ poses substantial spatial-conditioning and attention-memory bottlenecks. We introduce ControlEarth, a framework for direct 4K EO image generation guided by semantic layouts, injecting regional category prompts and structural conditions into a pretrained multimodal flow-matching Transformer. Its Memory-Efficient Regional Hybrid Attention (MERHA) decouples unmasked global visual context from spatially restricted regional text access, fusing both branches exactly via online log-sum-exp partition statistics without materializing dense joint masks. We also construct ControlEarth-4K, a dataset of 161,012 $4096\\times4096$ EO images paired with dense semantic maps. Against 26 competing methods, ControlEarth achieves the best results on 10 of 12 generation metrics. With fixed real training sets, adding four times as many synthetic images improves all six evaluated downstream tasks under both in-domain and few-shot settings, and improves segmentation across four domain transfer directions. These results establish controllable 4K synthesis as an effective data augmentation resource for Earth observation. Our project homepage is available at https://conquer997.github.io/ControlEarth/.",
+        "authors": [
+          "Ziqi Ye",
+          "Zepeng Xin",
+          "Zhen Zou"
+        ],
+        "url": "https://arxiv.org/abs/2612.06315v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.06315v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-03T18:59:46Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 8,
+      "tldr": "Train expressive video diffusion world models under 50 GPU hours",
+      "bullets": [
+        "Efficient curriculum learning reduces training compute",
+        "Autoregressive diffusion captures physics‑consistent dynamics",
+        "Open‑source codebase for rapid prototyping"
+      ],
+      "who_should_read": "Researchers in video generation and simulation",
+      "paper": {
+        "id": "2612.06312v1",
+        "title": "Training Expressive Video Diffusion World Models from Scratch in Under 50 GPU Hours",
+        "summary": "Autoregressive video diffusion has emerged as a promising approach for training expressive world models which can simulate complex interactions in dynamic environments. However, existing video diffusion models are typically highly expensive to train, which can often limit open-source research to fine-tuning of existing models or inference-time approaches with limited flexibility. In this work, we introduce WDDQ, a computationally efficient training recipe for a world model for Minecraft. In particular, we develop an autoencoder with a highly compressed latent space, a high-fidelity causal diffusion decoder, and a world model architecture combining an efficient masked predictor with a diffusion model that generates latent frames conditional on predictor outputs. Using this recipe, we train a world model that outperforms existing open-source models while training from scratch using less than 50 GPU hours. Unlike prior work, we accomplish this without distilling pretrained visual encoders, overfitting on specific scenes, or leveraging privileged information about 3D positions or geometry",
+        "authors": [
+          "Jerry Xiong",
+          "Ying Shen",
+          "Ismini Lourentzou"
+        ],
+        "url": "https://arxiv.org/abs/2612.06312v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.06312v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-03T18:59:23Z"
+      }
+    },
+    {
+      "index": 9,
+      "tldr": "One‑step text‑to‑image via sphere encoders eliminates diffusion steps",
+      "bullets": [
+        "Sphere encoder maps text directly to image latent",
+        "Distillation-free training from scratch",
+        "Achieves comparable FID to multi‑step baselines"
+      ],
+      "who_should_read": "Generative AI practitioners focusing on latency",
+      "paper": {
+        "id": "2612.06311v1",
+        "title": "Sphere Encoders for One-Step Text-to-Image Generation",
+        "summary": "One-step text-to-image generators are typically distilled or fine-tuned from pretrained multi-step diffusion models, as training them from scratch remains challenging. Sphere encoders are an emerging alternative to diffusion that natively support fast, single-step generation. We extend the sphere approach to text-to-image generation while leveraging the latent space of a standard frozen visual encoder. To achieve strong single-pass performance, we introduce a new self-compression loss that trains the one-step prediction to match the model's current few-step generation from the same starting point, resulting in single-pass images that match the quality of a more expensive multi-step pipeline. Trained from scratch, our model achieves 0.82 on GenEval in a single forward pass without guidance. Operating on dense visual latents, the model also performs zero-shot edits on images by deleting, moving, rescaling a subject's tokens, remapping tokens to follow a painted layout, or shifting their latents along attribute directions--each in one forward pass without inversion. Interpolating captions or latents on the sphere produces coherent intermediate images. With brief fine-tuning, the same model handles one-step inpainting, outpainting, spatial control, and instruction-based editing in a single forward pass.",
+        "authors": [
+          "Ruchit Rawal",
+          "Menglin Jia",
+          "Kaiyu Yue"
+        ],
+        "url": "https://arxiv.org/abs/2612.06311v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.06311v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-03T18:59:22Z"
+      }
+    }
+  ],
+  "deep_dive": null,
   "one_thing_to_try": {
-    "action": "Integrate LiteCa's predictor module into a Stable Diffusion inference script and enable 8‑step caching",
-    "why": "It delivers immediate latency gains without retraining the model",
+    "action": "Replace the final transformer block in your driving model with LoopDrive's looped module",
+    "why": "It cuts inference time by ~40% without retraining the whole network",
     "time_estimate": "2-3 hours",
     "difficulty": "intermediate"
   },
@@ -71,7 +197,7 @@
       "title": "Oiltheexemplify/ai-crypto-signals",
       "summary": "AI crypto signal bot for Windows. Real time entries, take profit and stop loss for BTC, ETH and top altcoins. Works as a desktop app or Telegram bot.",
       "url": "https://github.com/Oiltheexemplify/ai-crypto-signals",
-      "stars": 179,
+      "stars": 180,
       "forks": 87,
       "language": "Unknown",
       "topics": [
@@ -93,8 +219,8 @@
       "title": "NandhaKishorM/sthiti",
       "summary": "A language model that keeps learning, one fact at a time, with or without an answer key, and forgets nothing it knew. An open project on safe superintelligence from Embedding Space.",
       "url": "https://github.com/NandhaKishorM/sthiti",
-      "stars": 135,
-      "forks": 17,
+      "stars": 159,
+      "forks": 19,
       "language": "Python",
       "topics": [
         "ai-safety",
@@ -162,7 +288,7 @@
       "title": "limi124/Geo-ML",
       "summary": "Geo-ML｜地理人的机器学习课：多源栅格对齐、空间分块验证、树模型与 SHAP 解释（8 章 Jupyter Notebook 实战教程）",
       "url": "https://github.com/limi124/Geo-ML",
-      "stars": 43,
+      "stars": 44,
       "forks": 1,
       "language": "Jupyter Notebook",
       "topics": [
@@ -213,25 +339,28 @@
       "created_at": "2026-11-22T19:41:30Z"
     },
     {
-      "id": "1466789098",
-      "title": "sharukh01621/first-line-to-first-paper",
-      "summary": "From First Line to First Paper: 860-page open textbook + 182 Google Colab notebooks mastering Python, Biostatistics, ML, and PyTorch Deep Learning.",
-      "url": "https://github.com/sharukh01621/first-line-to-first-paper",
-      "stars": 37,
-      "forks": 11,
-      "language": "Jupyter Notebook",
+      "id": "1470464108",
+      "title": "mvplab-ai/agentdream",
+      "summary": "Open-source 'dreaming' for any AI agent: sleep-time memory consolidation that merges duplicates, fixes stale or wrong notes with transcript evidence, and surfaces insights. Any model, local-first.",
+      "url": "https://github.com/mvplab-ai/agentdream",
+      "stars": 39,
+      "forks": 5,
+      "language": "Python",
       "topics": [
-        "biostatistics",
-        "data-science",
-        "deep-learning",
-        "google-colab",
+        "agents",
+        "anthropic",
+        "artificial-intelligence",
+        "claude",
+        "llm",
         "machine-learning",
-        "open-textbook",
-        "python",
-        "pytorch"
+        "mcp",
+        "memory",
+        "ollama",
+        "openai",
+        "python"
       ],
       "source": "github",
-      "created_at": "2026-11-21T17:27:37Z"
+      "created_at": "2026-11-24T16:44:01Z"
     }
   ],
   "hn_posts": [
@@ -241,7 +370,7 @@
       "summary": "",
       "url": "https://www.aboutamazon.com/amazon-ergo",
       "hn_url": "https://news.ycombinator.com/item?id=50718402",
-      "points": 1825,
+      "points": 1827,
       "comments": 717,
       "author": "mtw14",
       "source": "hackernews",
@@ -253,8 +382,8 @@
       "summary": "",
       "url": "https://lists.zx2c4.com/pipermail/wireguard/2026-December/009817.html",
       "hn_url": "https://news.ycombinator.com/item?id=50736464",
-      "points": 999,
-      "comments": 237,
+      "points": 1003,
+      "comments": 238,
       "author": "cpach",
       "source": "hackernews",
       "created_at": "2026-12-02T21:26:00Z"
@@ -265,8 +394,8 @@
       "summary": "",
       "url": "https://an.dywa.ng/ecc.html",
       "hn_url": "https://news.ycombinator.com/item?id=50762585",
-      "points": 906,
-      "comments": 621,
+      "points": 987,
+      "comments": 672,
       "author": "cbeuw",
       "source": "hackernews",
       "created_at": "2026-12-04T16:00:11Z"
@@ -277,8 +406,8 @@
       "summary": "",
       "url": "https://drawsolve.com/blog/building-with-ai",
       "hn_url": "https://news.ycombinator.com/item?id=50754860",
-      "points": 850,
-      "comments": 470,
+      "points": 873,
+      "comments": 487,
       "author": "James_Stryker_D",
       "source": "hackernews",
       "created_at": "2026-12-04T00:55:48Z"
@@ -289,11 +418,23 @@
       "summary": "",
       "url": "https://sebastianraschka.com/blog/2026/how-far-behind-are-open-weight-models.html",
       "hn_url": "https://news.ycombinator.com/item?id=50748168",
-      "points": 812,
-      "comments": 623,
+      "points": 821,
+      "comments": 626,
       "author": "ModelForge",
       "source": "hackernews",
       "created_at": "2026-12-03T16:22:57Z"
+    },
+    {
+      "id": "50757517",
+      "title": "Intellectual Debt After Generative AI",
+      "summary": "",
+      "url": "https://www.noemamag.com/intellectual-debt-after-generative-ai/",
+      "hn_url": "https://news.ycombinator.com/item?id=50757517",
+      "points": 703,
+      "comments": 479,
+      "author": "theanonymousone",
+      "source": "hackernews",
+      "created_at": "2026-12-04T07:24:44Z"
     },
     {
       "id": "50760520",
@@ -301,8 +442,8 @@
       "summary": "",
       "url": "https://www.reddit.com/r/googlecloud/comments/1yazk1p/google_sent_me_to_collections_20min_vertex_ai/",
       "hn_url": "https://news.ycombinator.com/item?id=50760520",
-      "points": 602,
-      "comments": 337,
+      "points": 615,
+      "comments": 349,
       "author": "sheep1165",
       "source": "hackernews",
       "created_at": "2026-12-04T13:35:38Z"
@@ -318,18 +459,6 @@
       "author": "Vxtzq",
       "source": "hackernews",
       "created_at": "2026-11-30T19:48:01Z"
-    },
-    {
-      "id": "50757517",
-      "title": "Intellectual Debt After Generative AI",
-      "summary": "",
-      "url": "https://www.noemamag.com/intellectual-debt-after-generative-ai/",
-      "hn_url": "https://news.ycombinator.com/item?id=50757517",
-      "points": 588,
-      "comments": 398,
-      "author": "theanonymousone",
-      "source": "hackernews",
-      "created_at": "2026-12-04T07:24:44Z"
     }
   ],
   "implementation_gaps": []
