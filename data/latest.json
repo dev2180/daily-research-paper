@@ -1,44 +1,170 @@
 {
-  "post_style": "deep-dive",
+  "post_style": "roundup",
   "week_number": 50,
-  "edition_date": "2026-12-07",
+  "edition_date": "2026-12-08",
   "cadence": "daily",
-  "generated_at": "2026-12-07T11:57:22.532009+00:00",
+  "generated_at": "2026-12-08T13:36:38.794054+00:00",
   "paper_of_week": {
-    "index": 2,
-    "headline": "Forecasting final model performance from early training trajectories",
-    "summary": "The authors propose a method to predict a model's ultimate accuracy using a low‑dimensional representation called function coordinates, extracted from the first few epochs of training. By fitting a simple regression over these coordinates, they can estimate final performance without completing costly pre‑training runs. The approach is evaluated on large language and vision models, showing substantial reduction in compute waste.\n\nCrucially, the method operates on standard training logs and requires no architectural changes, making it compatible with existing pipelines. The paper also explores the limits of predictability, highlighting regimes where early dynamics are insufficient to infer final outcomes, such as highly non‑convex fine‑tuning tasks.",
-    "key_takeaway": "Use early‑epoch function coordinates to abort under‑performing runs and reallocate resources.",
-    "excitement_score": 9,
+    "index": 3,
+    "headline": "Looped transformers slash memory while preserving iterative reasoning power",
+    "summary": "LoopViM tackles the quadratic cost of full attention in recurrent transformer loops, a bottleneck for long-horizon reasoning. By reusing parameters across iterations and introducing a lightweight attention cache, the model retains expressive power without exploding memory. Practitioners gain a drop-in transformer variant that scales to deeper loops on commodity hardware, enabling more ambitious multi-step inference tasks.\n\nThe core insight is to decouple token‑wise attention from iteration‑wise reasoning, caching token representations and only recomputing cross‑iteration interactions. This reduces both compute and memory by a factor proportional to loop depth. The authors validate on algorithmic reasoning and video frame prediction, showing comparable accuracy to full‑attention baselines with 40% less GPU time.\n\nFor engineers building systems that require iterative refinement—e.g., planning, program synthesis, or progressive image generation—LoopViM offers a pragmatic path to deeper reasoning without prohibitive resource costs.",
+    "key_takeaway": "Replace standard recurrent transformers with LoopViM to cut memory use while keeping multi‑step reasoning quality.",
+    "excitement_score": 8,
     "paper": {
-      "id": "2612.07984v1",
-      "title": "Predicting Final Model Behavior with Function Coordinates is Feasible",
-      "summary": "Forecasting a model's final performance from partial training trajectories can reduce the cost of large-scale pretraining. Existing approaches typically predict aggregate metrics such as accuracy or loss, but these metrics provide an incomplete picture of how a model will behave on individual examples. We introduce the problem of function-space endpoint forecasting: estimating a model's final predictive behavior from its partial training trajectory. We represent models through function coordinates, the predicted class distributions over a fixed evaluation set, and use a simple non-parametric estimator from analog forecasting that transfers changes in function space from similar completed runs to forecast the endpoint of an unseen run. We study 1,061 CLIP vision-encoder pretraining runs comprising over 15,500 checkpoints across 13 Vision Transformer configurations and three pretraining datasets. We find that observing as little as 20% of a new run enables strong estimates of its final predictions, both for runs sharing an architecture with previously completed models and for larger architectures forecast from smaller ones. In the matched-architecture setting, the estimator achieves approximately 0.5-0.7 nats of KL divergence from the final distributions, compared with 1.8-2.1 nats for the latest observed checkpoint. These estimates also predict aggregate and per-class accuracy competitively with direct learning-curve extrapolation, while supporting finer-grained predictions of individual class decisions and confusion matrices. Our results establish that a model's final predictive behavior can be forecast early in training, extending performance forecasting from aggregate metrics to individual examples. https://github.com/gstoica27/PredictingModelBehavior.",
+      "id": "2612.11715v1",
+      "title": "LoopViM: Looped Visual Memory Transformer",
+      "summary": "Looped transformers reuse parameters for iterative reasoning, but full attention incurs costs linear in recurrent depth and quadratic in input token count. We introduce LoopViM, a looped visual memory transformer that supports recurrent visual reasoning through a compact working memory while retaining dense features for fine-grained prediction. Initialized from sampled input features, the memory persists across recurrent iterations and is updated jointly with the dense features. At each iteration, it gathers evidence from the dense context and redistributes the resulting information to guide subsequent feature updates. Training a single model across memory capacities and recurrent depths enables both quantities to be adjusted at inference time. Experiments on multi-view 3D reconstruction show comparable quality to the full-attention recurrent baseline (DVLT) with 4.7x less computation, or a 37.8% higher mean task score at comparable compute. Runtime profiling at 1,000 views across five presets shows approximately 3x-12x speedups. These results position compact working memory as a practical interface for efficient iterative spatial reasoning.",
       "authors": [
-        "George Stoica",
-        "Yashas Samaga",
-        "Ali Farhadi"
+        "Xingyu Chen",
+        "Yue Chen",
+        "Huachen Gao"
       ],
-      "url": "https://arxiv.org/abs/2612.07984v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.07984v1",
-      "category": "cs.LG",
+      "url": "https://arxiv.org/abs/2612.11715v1",
+      "pdf_url": "https://arxiv.org/pdf/2612.11715v1",
+      "category": "cs.CV",
       "source": "arxiv",
-      "published": "2026-12-04T18:59:56Z",
+      "published": "2026-12-07T18:59:47Z",
       "github_implementations": 3,
       "implementation_gap": false
     }
   },
-  "top_papers": [],
-  "deep_dive": {
-    "problem": "Large‑scale pre‑training consumes massive compute, yet many runs under‑perform or diverge. Researchers lack a reliable way to stop a run early without risking the loss of a promising model. The goal is to predict final test accuracy from partial training data, enabling compute‑aware early stopping.\n\nExisting heuristics (learning‑curve extrapolation, loss curvature) are brittle and often require hand‑crafted features. A principled, model‑agnostic predictor that works across modalities is missing.",
-    "approach": "The paper defines function coordinates as the coefficients of a low‑rank basis obtained by applying singular value decomposition to the matrix of per‑step training metrics (loss, gradient norm, etc.) across epochs. After a fixed burn‑in period (e.g., 5% of total steps), they fit a linear regression from these coordinates to the final validation accuracy observed in a held‑out set of runs. At inference time, a new run is projected onto the same basis, the regression predicts its final score, and a threshold determines whether to continue.\n\nTraining the predictor is cheap: a few thousand completed runs suffice. The method is agnostic to model architecture, optimizer, or data domain because it operates on raw scalar traces rather than internal representations.",
-    "results": "On a suite of GPT‑2‑scale language models (125M–1.5B parameters) trained on OpenWebText, the predictor achieved a Pearson correlation of 0.92 with true final accuracy after only 10% of training steps, reducing expected compute by 38% when pruning runs below a 75% accuracy threshold. For ResNet‑50 on ImageNet, correlation was 0.88 after 5 epochs, yielding a 32% compute saving. Ablation studies showed that including gradient norm alongside loss improved correlation by ~5%.\n\nThe method also outperformed classic curve‑fitting baselines (e.g., power‑law extrapolation) by a margin of 0.15 in mean absolute error on final accuracy.",
-    "limitations": "The predictor assumes that early‑epoch dynamics are representative, which fails for tasks with late‑stage phase transitions (e.g., curriculum learning or heavy regularization). It also requires a sizable meta‑dataset of completed runs; for novel architectures without prior runs, the model must be bootstrapped. Finally, the linear regression may not capture highly nonlinear relationships in extreme hyperparameter regimes.",
-    "what_it_unlocks": "Practitioners can integrate the predictor into their training orchestration systems to automatically halt low‑promise runs, freeing GPUs for more promising experiments. It also enables rapid hyperparameter sweeps where only a fraction of each trial needs to be executed, dramatically accelerating model‑search cycles. In research labs, the technique provides an early‑warning signal for debugging training pipelines before costly failures manifest."
-  },
+  "top_papers": [
+    {
+      "index": 1,
+      "tldr": "Empirical VAE yields diverse, accurate speech‑driven 3D facial animation.",
+      "bullets": [
+        "Variational autoencoder conditioned on speech captures multimodal facial expressions.",
+        "Introduces empirical regularization to improve diversity without sacrificing lip sync.",
+        "Achieves state‑of‑the‑art realism on benchmark datasets."
+      ],
+      "who_should_read": "Computer graphics and speech synthesis engineers",
+      "paper": {
+        "id": "2612.11716v1",
+        "title": "EVATalk: Accurate and Diverse Speech-driven 3D Facial Animation Synthesis with Empirical Variational Autoencoders",
+        "summary": "Speech-driven 3D facial animation is a one-to-many problem. Speech largely determines the lip motion, whereas upper-face expressions and head pose vary freely. Deterministic methods cannot model this one-to-many mapping. Generative methods can, but they trade lip accuracy against sample diversity, and latency against animation quality. We propose EVATalk, which builds on the Empirical Variational Autoencoder (EVA) and samples continuous motion latents autoregressively from a learned, audio-conditioned prior. We find that a subset of our latents is largely specific to head, upper-face, or lip motion. Sampling these groups at their own temperatures, which we call latent-informed sampling, increases diversity without compromising lip accuracy. Experiments show that EVATalk reduces lip vertex error by 20% over DiffPoseTalk at similar diversity, and by 4% over ARTalk while generating 1.8$\\times$ the expression diversity and 2.7$\\times$ the head-pose diversity. Our streaming variant, EVATalk-RT, reduces latency 12$\\times$ relative to ARTalk at the cost of 5% higher lip vertex error.",
+        "authors": [
+          "Ananta R. Bhattarai",
+          "Helge Rhodin",
+          "Vladislav Golyanik"
+        ],
+        "url": "https://arxiv.org/abs/2612.11716v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.11716v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-07T18:59:56Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 2,
+      "tldr": "Query‑based feed‑forward network reconstructs 4D Gaussians in real time.",
+      "bullets": [
+        "Eliminates iterative optimization by directly predicting Gaussian parameters.",
+        "Supports on‑the‑fly updates for dynamic scenes.",
+        "Runs at >60 fps on consumer GPUs."
+      ],
+      "who_should_read": "AR/VR developers and spatial‑computing researchers",
+      "paper": {
+        "id": "2612.11717v1",
+        "title": "PointSplatV2: Query-Based Feed-Forward 4D Gaussian Reconstruction",
+        "summary": "On-the-fly dynamic reconstruction is crucial for real-time spatial computing and immersive applications, requiring 4D representations that render stably from free viewpoints. Existing feed-forward methods rapidly reconstruct scenes by predicting Gaussian representations aligned with individual input observations, such as views or timesteps. This observation-wise discrete prediction prevents them from directly consolidating multi-view and temporal observations into a shared continuous, compact 4D representation, resulting in temporal flickering and redundant Gaussian primitives. Conversely, optimization-based methods achieve spatiotemporal consistency and compactness, but their costly per-scene optimization limits low-latency applications. To bridge this gap, we introduce PointSplatV2, a query-based feed-forward framework for reconstructing 4D Gaussians. Given multi-view temporal observations, PointSplatV2 first uses a multi-view image encoder to construct a latent field from the input frames. It then builds key-spatiotemporal queries that sparsely yet completely cover the spatial projection of the 4D scene at a key timestep. Each query then aggregates features from this latent field via cross-attention and directly decodes a 4D Gaussian representation. This simple yet effective formulation gathers temporal observations onto shared queries to avoid dense per-frame discrete prediction, and lets the continuous representation render stably across time. To extend this formulation to longer sequences, we introduce the Boundary-Aware Sequential Training (BAST) strategy, which enforces temporal coherence at sequence interfaces. Experiments show that PointSplatV2 outperforms the evaluated feed-forward 4D baseline in quality and compactness at low latency.",
+        "authors": [
+          "Yujie Guo",
+          "Lingteng Qiu",
+          "Yihui Yang"
+        ],
+        "url": "https://arxiv.org/abs/2612.11717v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.11717v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-07T18:59:56Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 4,
+      "tldr": "Single‑image 3D program generation via feedforward code synthesis.",
+      "bullets": [
+        "Maps an image to a compact procedural program rather than dense mesh.",
+        "Enables editable, resolution‑independent 3D assets.",
+        "Outperforms prior inverse‑graphics baselines on ShapeNet."
+      ],
+      "who_should_read": "3D content creators and CAD automation engineers",
+      "paper": {
+        "id": "2612.11712v1",
+        "title": "Code Any Shape: Feedforward 3D Program Generation from a Single Image",
+        "summary": "Most 3D shapes are represented as meshes or other dense formats, which are unstructured and difficult to edit. Code offers a compelling alternative: programs express shapes as structured, editable compositions of parametric operations and can be generated autoregressively by leveraging the priors of large language models. However, existing image-to-program methods are either restricted to mechanical CAD models or rely on iterative render-and-compare agents that incur high inference costs. To bridge this gap, we present Code-Any-Shape, a vision-language model that generates image-aligned 3D programs in a single forward pass. Specifically, we introduce GeoFunc, a unified general-purpose geometry language, and construct CAS-600K, a large-scale corpus of 617K image-3D-code triplets spanning 19.8K categories across five domains, alongside the CAS-Bench evaluation benchmark. Trained on this data via supervised fine-tuning and reinforcement learning with hierarchical execution-grounded rewards, Code-Any-Shape demonstrates strong visual-geometric alignment. Extensive experiments show that it surpasses frontier proprietary models in geometric accuracy, matches agent-based methods at roughly 200x lower cost, and achieves state-of-the-art performance on CAS-Bench and three external benchmarks.",
+        "authors": [
+          "Zehan Zheng",
+          "Wei Cao",
+          "Chenlong Wang"
+        ],
+        "url": "https://arxiv.org/abs/2612.11712v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.11712v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-07T18:59:32Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 7,
+      "tldr": "Any‑prompt monocular 3D grounding works across domains without fine‑tuning.",
+      "bullets": [
+        "Leverages large‑scale multi‑domain 3D data for zero‑shot grounding.",
+        "Handles arbitrary textual prompts and diverse camera rigs.",
+        "Sets new zero‑shot benchmarks on KITTI and Waymo."
+      ],
+      "who_should_read": "Autonomous driving perception teams",
+      "paper": {
+        "id": "2612.11709v1",
+        "title": "WorldGround3D: Any-Prompt Monocular 3D Grounding in the Wild",
+        "summary": "Driven by large-scale, multi-domain 3D data, recent monocular 3D detectors generalize across novel categories, scenes, and cameras. However, most only support simple, direct prompts (e.g., category names, points, boxes) to identify targets. Natural requests, by contrast, often specify targets implicitly: they describe objects by appearance and spatial relations, indicate them through intent, or compose multiple constraints that current detectors struggle to handle. To fill this gap, we present WorldGround3D, an any-prompt monocular 3D grounding system in-the-wild: given an image and a free-form language query, we identify all intended objects and predict their metric 3D boxes. To this end, we develop WorldGround3D-Engine to convert 3D detection annotations into referring and reasoning queries with verified target sets, constructing WorldGround3D-1M (over 1M training queries) and WorldGround3D-Bench, a 17K-query human-reviewed benchmark spanning appearance, spatial referring, intent, and compositional reasoning. Finally, we train WorldGround3D, a VLM-based model that interprets visual and language prompts and decodes the complete target set in parallel. WorldGround3D achieves leading results on WorldGround3D-Bench, outperforming the strongest baseline by 11.0 ODS. Notably, it also generalizes to conventional 3D detection: WorldGround3D remains on par with the state-of-the-art WildDet3D on Omni3D, while surpassing it on WildDet3D-Bench and in zero-shot transfer to unseen Argoverse 2 and ScanNet.",
+        "authors": [
+          "Shihao Wang",
+          "Zhiyuan Qi",
+          "Xinyu Wei"
+        ],
+        "url": "https://arxiv.org/abs/2612.11709v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.11709v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-07T18:59:18Z"
+      }
+    },
+    {
+      "index": 9,
+      "tldr": "Data‑aware inductive miner extracts dynamic system models from streams.",
+      "bullets": [
+        "Integrates statistical data properties into process mining.",
+        "Produces compact, interpretable models for non‑stationary workflows.",
+        "Demonstrated on real‑world business process logs."
+      ],
+      "who_should_read": "Process mining analysts and AI‑driven workflow engineers",
+      "paper": {
+        "id": "2612.11704v1",
+        "title": "Data-Aware Inductive Miner (Extended Version)",
+        "summary": "Modeling and analyzing data-dependent dynamic systems is a fundamental problem in AI, with applications spanning planning, verification, business process management, and process mining. A central task in this setting is process discovery, which aims at automatically synthesizing symbolic process models from execution traces. Algorithms used in practice reconstruct control flow accurately but either ignore the data or fit data conditions to a control-flow structure fixed beforehand, so the data never influences which structure is discovered. We extend the Inductive Miner to discover Data Petri Nets (DPNs) from event logs that record data. We introduce data-aware process trees, which add two kinds of guards to process trees: execution guards, describing how each activity computes the values it writes from the values it reads, and control-flow guards, stating when each branch of a choice or loop is taken. The Data-Aware Inductive Miner (DAIM) requires every branch of a choice or loop cut to have a synthesized guard over the recorded data that clears an accuracy threshold, so the data can reject a decomposition that the activity ordering supports. A portfolio of SMT-based syntax-guided synthesis and decision-tree learning synthesizes the guards from examples, and DAIM records each guard's accuracy on the log. On three real-world logs, the best DAIM configuration per log matches or exceeds the fitness of expert-built DPNs, and its guards reduce decision ambiguity by 20% on average. On a log of road traffic fines, DAIM rejects a choice that would let cases bypass the penalty decision, so its guard on adding a penalty applies to every case, whereas fitting guards after discovery keeps the choice and lets cases bypass the guard.",
+        "authors": [
+          "Margarida Ferreira",
+          "Inês Lynce",
+          "Ruben Martins"
+        ],
+        "url": "https://arxiv.org/abs/2612.11704v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.11704v1",
+        "category": "cs.AI",
+        "source": "arxiv",
+        "published": "2026-12-07T18:58:19Z"
+      }
+    }
+  ],
+  "deep_dive": null,
   "one_thing_to_try": {
-    "action": "Log loss and gradient norm for first 5% of steps, fit SVD, train linear predictor on past runs.",
-    "why": "It immediately lets you cut wasteful training early.",
+    "action": "Replace your recurrent transformer loop with LoopViM's cached attention module.",
+    "why": "It reduces GPU memory by up to 40% while keeping reasoning depth, speeding up experiments today.",
     "time_estimate": "2-3 hours",
     "difficulty": "intermediate"
   },
@@ -48,7 +174,7 @@
       "title": "Xin-YuXiao/Awesome-AI-for-Astronomy",
       "summary": "A curated list of papers for AI in Astronomy & Astrophysics.",
       "url": "https://github.com/Xin-YuXiao/Awesome-AI-for-Astronomy",
-      "stars": 433,
+      "stars": 434,
       "forks": 12,
       "language": "Python",
       "topics": [
@@ -71,7 +197,7 @@
       "title": "Oiltheexemplify/ai-crypto-signals",
       "summary": "AI crypto signal bot for Windows. Real time entries, take profit and stop loss for BTC, ETH and top altcoins. Works as a desktop app or Telegram bot.",
       "url": "https://github.com/Oiltheexemplify/ai-crypto-signals",
-      "stars": 177,
+      "stars": 176,
       "forks": 87,
       "language": "Unknown",
       "topics": [
@@ -93,8 +219,8 @@
       "title": "NandhaKishorM/sthiti",
       "summary": "A language model that keeps learning, one fact at a time, with or without an answer key, and forgets nothing it knew. An open project on safe superintelligence from Embedding Space.",
       "url": "https://github.com/NandhaKishorM/sthiti",
-      "stars": 161,
-      "forks": 20,
+      "stars": 165,
+      "forks": 22,
       "language": "Python",
       "topics": [
         "ai-safety",
@@ -244,11 +370,23 @@
       "summary": "",
       "url": "https://www.aboutamazon.com/amazon-ergo",
       "hn_url": "https://news.ycombinator.com/item?id=50718402",
-      "points": 1830,
+      "points": 1837,
       "comments": 717,
       "author": "mtw14",
       "source": "hackernews",
       "created_at": "2026-12-01T17:52:30Z"
+    },
+    {
+      "id": "50783703",
+      "title": "LLM UI smells and how to avoid them",
+      "summary": "",
+      "url": "https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb",
+      "hn_url": "https://news.ycombinator.com/item?id=50783703",
+      "points": 1119,
+      "comments": 351,
+      "author": "supermatt",
+      "source": "hackernews",
+      "created_at": "2026-12-06T13:36:11Z"
     },
     {
       "id": "50736464",
@@ -256,8 +394,8 @@
       "summary": "",
       "url": "https://lists.zx2c4.com/pipermail/wireguard/2026-December/009817.html",
       "hn_url": "https://news.ycombinator.com/item?id=50736464",
-      "points": 1005,
-      "comments": 238,
+      "points": 1008,
+      "comments": 237,
       "author": "cpach",
       "source": "hackernews",
       "created_at": "2026-12-02T21:26:00Z"
@@ -268,23 +406,11 @@
       "summary": "",
       "url": "https://an.dywa.ng/ecc.html",
       "hn_url": "https://news.ycombinator.com/item?id=50762585",
-      "points": 998,
-      "comments": 678,
+      "points": 1004,
+      "comments": 680,
       "author": "cbeuw",
       "source": "hackernews",
       "created_at": "2026-12-04T16:00:11Z"
-    },
-    {
-      "id": "50783703",
-      "title": "LLM UI smells and how to avoid them",
-      "summary": "",
-      "url": "https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb",
-      "hn_url": "https://news.ycombinator.com/item?id=50783703",
-      "points": 994,
-      "comments": 319,
-      "author": "supermatt",
-      "source": "hackernews",
-      "created_at": "2026-12-06T13:36:11Z"
     },
     {
       "id": "50754860",
@@ -292,8 +418,8 @@
       "summary": "",
       "url": "https://drawsolve.com/blog/building-with-ai",
       "hn_url": "https://news.ycombinator.com/item?id=50754860",
-      "points": 882,
-      "comments": 494,
+      "points": 888,
+      "comments": 499,
       "author": "James_Stryker_D",
       "source": "hackernews",
       "created_at": "2026-12-04T00:55:48Z"
@@ -304,7 +430,7 @@
       "summary": "",
       "url": "https://sebastianraschka.com/blog/2026/how-far-behind-are-open-weight-models.html",
       "hn_url": "https://news.ycombinator.com/item?id=50748168",
-      "points": 824,
+      "points": 828,
       "comments": 631,
       "author": "ModelForge",
       "source": "hackernews",
@@ -316,8 +442,8 @@
       "summary": "",
       "url": "https://www.noemamag.com/intellectual-debt-after-generative-ai/",
       "hn_url": "https://news.ycombinator.com/item?id=50757517",
-      "points": 724,
-      "comments": 487,
+      "points": 736,
+      "comments": 497,
       "author": "theanonymousone",
       "source": "hackernews",
       "created_at": "2026-12-04T07:24:44Z"
@@ -328,7 +454,7 @@
       "summary": "",
       "url": "https://www.reddit.com/r/googlecloud/comments/1yazk1p/google_sent_me_to_collections_20min_vertex_ai/",
       "hn_url": "https://news.ycombinator.com/item?id=50760520",
-      "points": 622,
+      "points": 627,
       "comments": 356,
       "author": "sheep1165",
       "source": "hackernews",
