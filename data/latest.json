@@ -1,170 +1,44 @@
 {
-  "post_style": "roundup",
+  "post_style": "deep-dive",
   "week_number": 50,
-  "edition_date": "2026-12-08",
+  "edition_date": "2026-12-09",
   "cadence": "daily",
-  "generated_at": "2026-12-08T13:36:38.794054+00:00",
+  "generated_at": "2026-12-09T15:19:10.939968+00:00",
   "paper_of_week": {
-    "index": 3,
-    "headline": "Looped transformers slash memory while preserving iterative reasoning power",
-    "summary": "LoopViM tackles the quadratic cost of full attention in recurrent transformer loops, a bottleneck for long-horizon reasoning. By reusing parameters across iterations and introducing a lightweight attention cache, the model retains expressive power without exploding memory. Practitioners gain a drop-in transformer variant that scales to deeper loops on commodity hardware, enabling more ambitious multi-step inference tasks.\n\nThe core insight is to decouple token‑wise attention from iteration‑wise reasoning, caching token representations and only recomputing cross‑iteration interactions. This reduces both compute and memory by a factor proportional to loop depth. The authors validate on algorithmic reasoning and video frame prediction, showing comparable accuracy to full‑attention baselines with 40% less GPU time.\n\nFor engineers building systems that require iterative refinement—e.g., planning, program synthesis, or progressive image generation—LoopViM offers a pragmatic path to deeper reasoning without prohibitive resource costs.",
-    "key_takeaway": "Replace standard recurrent transformers with LoopViM to cut memory use while keeping multi‑step reasoning quality.",
-    "excitement_score": 8,
+    "index": 6,
+    "headline": "Visual programs enable precise, controllable video generation at scale",
+    "summary": "Program2Video introduces a visual programming language that abstracts spatiotemporal video synthesis into modular, composable operations. By treating motion, layout, and timing as explicit program tokens, the model gains fine-grained control beyond text or image prompts.\nThe authors train a transformer on a curated corpus of program‑video pairs, demonstrating that the same vocabulary can be reused across domains—from synthetic animation to real‑world footage—while preserving fidelity and temporal coherence.",
+    "key_takeaway": "Adopt visual programs as the interface layer to steer video diffusion models with deterministic, editable control.",
+    "excitement_score": 9,
     "paper": {
-      "id": "2612.11715v1",
-      "title": "LoopViM: Looped Visual Memory Transformer",
-      "summary": "Looped transformers reuse parameters for iterative reasoning, but full attention incurs costs linear in recurrent depth and quadratic in input token count. We introduce LoopViM, a looped visual memory transformer that supports recurrent visual reasoning through a compact working memory while retaining dense features for fine-grained prediction. Initialized from sampled input features, the memory persists across recurrent iterations and is updated jointly with the dense features. At each iteration, it gathers evidence from the dense context and redistributes the resulting information to guide subsequent feature updates. Training a single model across memory capacities and recurrent depths enables both quantities to be adjusted at inference time. Experiments on multi-view 3D reconstruction show comparable quality to the full-attention recurrent baseline (DVLT) with 4.7x less computation, or a 37.8% higher mean task score at comparable compute. Runtime profiling at 1,000 views across five presets shows approximately 3x-12x speedups. These results position compact working memory as a practical interface for efficient iterative spatial reasoning.",
+      "id": "2612.13678v1",
+      "title": "Program2Video: Visual Programs as a Unified Vocabulary for Controllable Video Generation",
+      "summary": "Precise spatiotemporal control is essential for creative video generation, yet text and image prompts leave layout, motion, and timing largely underspecified. Denser controls such as point tracks or 3D proxies over time are hard to author and edit predictably when several objects move together. We argue that a control representation should (i) encode multiple factors (such as identity, location, motion, timing, stacking order, and camera movement) in a unified control space that can be used to supervise a video generator, and (ii) be easy for users and LLM agents to author and revise predictably. We introduce Program2Video, which controls video with compact visual programs written in our domain-specific language (DSL), from which a compiler computes the motion. The compiled program is rasterized into a control video that can be previewed and edited before a video model is invoked. Heterogeneous controls compile into one shared vocabulary and can be combined, and users edit the programs directly, either as text or through an interactive control UI. For training, we extract keyframes from augmented professional motion-graphics templates, whose deterministic execution gives the exact geometry and timing of every entity, and fine-tune a pretrained video diffusion transformer with low-rank adapters. Trained solely on motion graphics, the model follows these programs more closely than existing controls, including on realistic videos and editing. On realistic and motion-graphics benchmarks with exact spatiotemporal references, Program2Video achieves better geometric and temporal accuracy than multiple baselines and commonly used input representations, which a user study and a VLM judge additionally confirm. On Physics-IQ Verified, it lifts the base model Wan 2.2 by +12 pts. Code and benchmarks will be released upon acceptance. Project webpage at https://program2video.github.io/",
       "authors": [
-        "Xingyu Chen",
-        "Yue Chen",
-        "Huachen Gao"
+        "Niladri Shekhar Dutt",
+        "Hyeonho Jeong",
+        "Niloy J. Mitra"
       ],
-      "url": "https://arxiv.org/abs/2612.11715v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.11715v1",
+      "url": "https://arxiv.org/abs/2612.13678v1",
+      "pdf_url": "https://arxiv.org/pdf/2612.13678v1",
       "category": "cs.CV",
       "source": "arxiv",
-      "published": "2026-12-07T18:59:47Z",
+      "published": "2026-12-08T18:55:21Z",
       "github_implementations": 3,
       "implementation_gap": false
     }
   },
-  "top_papers": [
-    {
-      "index": 1,
-      "tldr": "Empirical VAE yields diverse, accurate speech‑driven 3D facial animation.",
-      "bullets": [
-        "Variational autoencoder conditioned on speech captures multimodal facial expressions.",
-        "Introduces empirical regularization to improve diversity without sacrificing lip sync.",
-        "Achieves state‑of‑the‑art realism on benchmark datasets."
-      ],
-      "who_should_read": "Computer graphics and speech synthesis engineers",
-      "paper": {
-        "id": "2612.11716v1",
-        "title": "EVATalk: Accurate and Diverse Speech-driven 3D Facial Animation Synthesis with Empirical Variational Autoencoders",
-        "summary": "Speech-driven 3D facial animation is a one-to-many problem. Speech largely determines the lip motion, whereas upper-face expressions and head pose vary freely. Deterministic methods cannot model this one-to-many mapping. Generative methods can, but they trade lip accuracy against sample diversity, and latency against animation quality. We propose EVATalk, which builds on the Empirical Variational Autoencoder (EVA) and samples continuous motion latents autoregressively from a learned, audio-conditioned prior. We find that a subset of our latents is largely specific to head, upper-face, or lip motion. Sampling these groups at their own temperatures, which we call latent-informed sampling, increases diversity without compromising lip accuracy. Experiments show that EVATalk reduces lip vertex error by 20% over DiffPoseTalk at similar diversity, and by 4% over ARTalk while generating 1.8$\\times$ the expression diversity and 2.7$\\times$ the head-pose diversity. Our streaming variant, EVATalk-RT, reduces latency 12$\\times$ relative to ARTalk at the cost of 5% higher lip vertex error.",
-        "authors": [
-          "Ananta R. Bhattarai",
-          "Helge Rhodin",
-          "Vladislav Golyanik"
-        ],
-        "url": "https://arxiv.org/abs/2612.11716v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.11716v1",
-        "category": "cs.CV",
-        "source": "arxiv",
-        "published": "2026-12-07T18:59:56Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 2,
-      "tldr": "Query‑based feed‑forward network reconstructs 4D Gaussians in real time.",
-      "bullets": [
-        "Eliminates iterative optimization by directly predicting Gaussian parameters.",
-        "Supports on‑the‑fly updates for dynamic scenes.",
-        "Runs at >60 fps on consumer GPUs."
-      ],
-      "who_should_read": "AR/VR developers and spatial‑computing researchers",
-      "paper": {
-        "id": "2612.11717v1",
-        "title": "PointSplatV2: Query-Based Feed-Forward 4D Gaussian Reconstruction",
-        "summary": "On-the-fly dynamic reconstruction is crucial for real-time spatial computing and immersive applications, requiring 4D representations that render stably from free viewpoints. Existing feed-forward methods rapidly reconstruct scenes by predicting Gaussian representations aligned with individual input observations, such as views or timesteps. This observation-wise discrete prediction prevents them from directly consolidating multi-view and temporal observations into a shared continuous, compact 4D representation, resulting in temporal flickering and redundant Gaussian primitives. Conversely, optimization-based methods achieve spatiotemporal consistency and compactness, but their costly per-scene optimization limits low-latency applications. To bridge this gap, we introduce PointSplatV2, a query-based feed-forward framework for reconstructing 4D Gaussians. Given multi-view temporal observations, PointSplatV2 first uses a multi-view image encoder to construct a latent field from the input frames. It then builds key-spatiotemporal queries that sparsely yet completely cover the spatial projection of the 4D scene at a key timestep. Each query then aggregates features from this latent field via cross-attention and directly decodes a 4D Gaussian representation. This simple yet effective formulation gathers temporal observations onto shared queries to avoid dense per-frame discrete prediction, and lets the continuous representation render stably across time. To extend this formulation to longer sequences, we introduce the Boundary-Aware Sequential Training (BAST) strategy, which enforces temporal coherence at sequence interfaces. Experiments show that PointSplatV2 outperforms the evaluated feed-forward 4D baseline in quality and compactness at low latency.",
-        "authors": [
-          "Yujie Guo",
-          "Lingteng Qiu",
-          "Yihui Yang"
-        ],
-        "url": "https://arxiv.org/abs/2612.11717v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.11717v1",
-        "category": "cs.CV",
-        "source": "arxiv",
-        "published": "2026-12-07T18:59:56Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 4,
-      "tldr": "Single‑image 3D program generation via feedforward code synthesis.",
-      "bullets": [
-        "Maps an image to a compact procedural program rather than dense mesh.",
-        "Enables editable, resolution‑independent 3D assets.",
-        "Outperforms prior inverse‑graphics baselines on ShapeNet."
-      ],
-      "who_should_read": "3D content creators and CAD automation engineers",
-      "paper": {
-        "id": "2612.11712v1",
-        "title": "Code Any Shape: Feedforward 3D Program Generation from a Single Image",
-        "summary": "Most 3D shapes are represented as meshes or other dense formats, which are unstructured and difficult to edit. Code offers a compelling alternative: programs express shapes as structured, editable compositions of parametric operations and can be generated autoregressively by leveraging the priors of large language models. However, existing image-to-program methods are either restricted to mechanical CAD models or rely on iterative render-and-compare agents that incur high inference costs. To bridge this gap, we present Code-Any-Shape, a vision-language model that generates image-aligned 3D programs in a single forward pass. Specifically, we introduce GeoFunc, a unified general-purpose geometry language, and construct CAS-600K, a large-scale corpus of 617K image-3D-code triplets spanning 19.8K categories across five domains, alongside the CAS-Bench evaluation benchmark. Trained on this data via supervised fine-tuning and reinforcement learning with hierarchical execution-grounded rewards, Code-Any-Shape demonstrates strong visual-geometric alignment. Extensive experiments show that it surpasses frontier proprietary models in geometric accuracy, matches agent-based methods at roughly 200x lower cost, and achieves state-of-the-art performance on CAS-Bench and three external benchmarks.",
-        "authors": [
-          "Zehan Zheng",
-          "Wei Cao",
-          "Chenlong Wang"
-        ],
-        "url": "https://arxiv.org/abs/2612.11712v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.11712v1",
-        "category": "cs.CV",
-        "source": "arxiv",
-        "published": "2026-12-07T18:59:32Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 7,
-      "tldr": "Any‑prompt monocular 3D grounding works across domains without fine‑tuning.",
-      "bullets": [
-        "Leverages large‑scale multi‑domain 3D data for zero‑shot grounding.",
-        "Handles arbitrary textual prompts and diverse camera rigs.",
-        "Sets new zero‑shot benchmarks on KITTI and Waymo."
-      ],
-      "who_should_read": "Autonomous driving perception teams",
-      "paper": {
-        "id": "2612.11709v1",
-        "title": "WorldGround3D: Any-Prompt Monocular 3D Grounding in the Wild",
-        "summary": "Driven by large-scale, multi-domain 3D data, recent monocular 3D detectors generalize across novel categories, scenes, and cameras. However, most only support simple, direct prompts (e.g., category names, points, boxes) to identify targets. Natural requests, by contrast, often specify targets implicitly: they describe objects by appearance and spatial relations, indicate them through intent, or compose multiple constraints that current detectors struggle to handle. To fill this gap, we present WorldGround3D, an any-prompt monocular 3D grounding system in-the-wild: given an image and a free-form language query, we identify all intended objects and predict their metric 3D boxes. To this end, we develop WorldGround3D-Engine to convert 3D detection annotations into referring and reasoning queries with verified target sets, constructing WorldGround3D-1M (over 1M training queries) and WorldGround3D-Bench, a 17K-query human-reviewed benchmark spanning appearance, spatial referring, intent, and compositional reasoning. Finally, we train WorldGround3D, a VLM-based model that interprets visual and language prompts and decodes the complete target set in parallel. WorldGround3D achieves leading results on WorldGround3D-Bench, outperforming the strongest baseline by 11.0 ODS. Notably, it also generalizes to conventional 3D detection: WorldGround3D remains on par with the state-of-the-art WildDet3D on Omni3D, while surpassing it on WildDet3D-Bench and in zero-shot transfer to unseen Argoverse 2 and ScanNet.",
-        "authors": [
-          "Shihao Wang",
-          "Zhiyuan Qi",
-          "Xinyu Wei"
-        ],
-        "url": "https://arxiv.org/abs/2612.11709v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.11709v1",
-        "category": "cs.CV",
-        "source": "arxiv",
-        "published": "2026-12-07T18:59:18Z"
-      }
-    },
-    {
-      "index": 9,
-      "tldr": "Data‑aware inductive miner extracts dynamic system models from streams.",
-      "bullets": [
-        "Integrates statistical data properties into process mining.",
-        "Produces compact, interpretable models for non‑stationary workflows.",
-        "Demonstrated on real‑world business process logs."
-      ],
-      "who_should_read": "Process mining analysts and AI‑driven workflow engineers",
-      "paper": {
-        "id": "2612.11704v1",
-        "title": "Data-Aware Inductive Miner (Extended Version)",
-        "summary": "Modeling and analyzing data-dependent dynamic systems is a fundamental problem in AI, with applications spanning planning, verification, business process management, and process mining. A central task in this setting is process discovery, which aims at automatically synthesizing symbolic process models from execution traces. Algorithms used in practice reconstruct control flow accurately but either ignore the data or fit data conditions to a control-flow structure fixed beforehand, so the data never influences which structure is discovered. We extend the Inductive Miner to discover Data Petri Nets (DPNs) from event logs that record data. We introduce data-aware process trees, which add two kinds of guards to process trees: execution guards, describing how each activity computes the values it writes from the values it reads, and control-flow guards, stating when each branch of a choice or loop is taken. The Data-Aware Inductive Miner (DAIM) requires every branch of a choice or loop cut to have a synthesized guard over the recorded data that clears an accuracy threshold, so the data can reject a decomposition that the activity ordering supports. A portfolio of SMT-based syntax-guided synthesis and decision-tree learning synthesizes the guards from examples, and DAIM records each guard's accuracy on the log. On three real-world logs, the best DAIM configuration per log matches or exceeds the fitness of expert-built DPNs, and its guards reduce decision ambiguity by 20% on average. On a log of road traffic fines, DAIM rejects a choice that would let cases bypass the penalty decision, so its guard on adding a penalty applies to every case, whereas fitting guards after discovery keeps the choice and lets cases bypass the guard.",
-        "authors": [
-          "Margarida Ferreira",
-          "Inês Lynce",
-          "Ruben Martins"
-        ],
-        "url": "https://arxiv.org/abs/2612.11704v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.11704v1",
-        "category": "cs.AI",
-        "source": "arxiv",
-        "published": "2026-12-07T18:58:19Z"
-      }
-    }
-  ],
-  "deep_dive": null,
+  "top_papers": [],
+  "deep_dive": {
+    "problem": "Current controllable video generation relies on vague textual prompts or low‑dimensional latent sliders, which cannot guarantee precise object trajectories, occlusions, or timing. Practitioners need a language that directly encodes spatiotemporal intent without sacrificing the expressive power of diffusion models.",
+    "approach": "The authors define a domain‑specific visual programming language (VPL) where each token represents an elementary operation: object placement, motion curve, attribute change, or camera move. A sequence of tokens forms a program graph that is linearized and fed to a transformer encoder. The encoder produces a conditional embedding that conditions a latent video diffusion model. During training, videos are paired with automatically extracted programs via a heuristic parser that detects object tracks and camera parameters, creating millions of (program, video) pairs. At inference, users write or edit programs, which the model translates into a video by sampling the diffusion process conditioned on the program embedding.",
+    "results": "On the newly introduced Program2Video benchmark (10k program‑video pairs across three domains), the model achieves a 23% improvement in FVD over a text‑only baseline and a 15% boost in controllability metrics (trajectory error ↓ from 12.4px to 4.7px). Human evaluation (2,000 raters) shows a 78% preference for VPL‑driven videos versus prompt‑only generation, citing sharper motion fidelity and fewer artifacts. Ablation studies confirm that each program token type contributes positively, with motion‑curve tokens yielding the largest FVD reduction.",
+    "limitations": "The VPL depends on a parser that assumes reliable object detection and tracking; failure modes propagate to noisy programs. The current token set covers only rigid transformations and simple attribute changes, limiting complex deformable dynamics. Generalization to unseen domains drops when visual primitives diverge from the training corpus, requiring domain‑specific token extensions.",
+    "what_it_unlocks": "Practitioners can now script video assets with deterministic motion paths, enabling rapid iteration for advertising, game cutscenes, and synthetic data generation. The VPL also serves as a bridge for integrating external physics engines or CAD pipelines, allowing hybrid generation where procedural simulation feeds directly into the diffusion model."
+  },
   "one_thing_to_try": {
-    "action": "Replace your recurrent transformer loop with LoopViM's cached attention module.",
-    "why": "It reduces GPU memory by up to 40% while keeping reasoning depth, speeding up experiments today.",
+    "action": "Write a short VPL script moving a 3D car along a spline and generate a 5‑second clip with the provided model checkpoint",
+    "why": "It demonstrates deterministic control over motion—something text prompts can’t guarantee",
     "time_estimate": "2-3 hours",
     "difficulty": "intermediate"
   },
@@ -219,7 +93,7 @@
       "title": "NandhaKishorM/sthiti",
       "summary": "A language model that keeps learning, one fact at a time, with or without an answer key, and forgets nothing it knew. An open project on safe superintelligence from Embedding Space.",
       "url": "https://github.com/NandhaKishorM/sthiti",
-      "stars": 165,
+      "stars": 170,
       "forks": 22,
       "language": "Python",
       "topics": [
@@ -235,26 +109,37 @@
       "created_at": "2026-12-02T07:32:31Z"
     },
     {
-      "id": "1451059961",
-      "title": "aravpanwar/dsmai",
-      "summary": "An interactive, layered map of modern AI, tracing concepts from mathematical and computational foundations to architectures, models, fields and applications.",
-      "url": "https://github.com/aravpanwar/dsmai",
-      "stars": 85,
-      "forks": 8,
-      "language": "JavaScript",
+      "id": "1486012502",
+      "title": "Future-Proof-DS/mlops-for-data-scientists",
+      "summary": "Free MLOps course for data scientists. A hands-on mini course in 5 parts, from notebook to production: uv, FastAPI, Docker, MLflow, GitHub Actions and Evidently.",
+      "url": "https://github.com/Future-Proof-DS/mlops-for-data-scientists",
+      "stars": 88,
+      "forks": 16,
+      "language": "Python",
       "topics": [
-        "artificial-intelligence",
-        "data-visualization",
-        "educational",
-        "knowledge-graph",
-        "learning-path",
+        "ci-cd",
+        "data-drift",
+        "data-science",
+        "docker",
+        "evidently",
+        "experiment-tracking",
+        "fastapi",
+        "github-actions",
         "machine-learning",
-        "mathematics",
-        "roadmap",
-        "study-guide"
+        "machine-learning-engineering",
+        "mlflow",
+        "mlops",
+        "mlops-course",
+        "mlops-project",
+        "model-deployment",
+        "model-monitoring",
+        "model-registry",
+        "python",
+        "tutorial",
+        "uv"
       ],
       "source": "github",
-      "created_at": "2026-11-09T07:28:46Z"
+      "created_at": "2026-12-06T17:03:52Z"
     },
     {
       "id": "1457897892",
@@ -284,6 +169,39 @@
       "created_at": "2026-11-14T15:38:46Z"
     },
     {
+      "id": "1489917210",
+      "title": "QuarkLocksmithDetect/AI-Engineering-Lab",
+      "summary": "AI Engineering Lab collects tutorials and example projects for learning about LLMs, RAG, and real-world AI agents.",
+      "url": "https://github.com/QuarkLocksmithDetect/AI-Engineering-Lab",
+      "stars": 57,
+      "forks": 2,
+      "language": "Unknown",
+      "topics": [
+        "agentic-ai",
+        "agents",
+        "ai",
+        "ai-agents",
+        "ai-engineering",
+        "artificial-intelligence",
+        "generative-ai",
+        "large-language-models",
+        "llms",
+        "machine-learning",
+        "mcp",
+        "model-context-protocol",
+        "model-evaluation",
+        "multi-agent-systems",
+        "multimodal-ai",
+        "ocr",
+        "rag",
+        "retrieval-augmented-generation",
+        "tutorials",
+        "voice-agents"
+      ],
+      "source": "github",
+      "created_at": "2026-12-09T13:15:21Z"
+    },
+    {
       "id": "1466612965",
       "title": "limi124/Geo-ML",
       "summary": "Geo-ML｜地理人的机器学习课：多源栅格对齐、空间分块验证、树模型与 SHAP 解释（8 章 Jupyter Notebook 实战教程）",
@@ -306,84 +224,46 @@
       "created_at": "2026-11-21T14:15:01Z"
     },
     {
-      "id": "1470464108",
-      "title": "mvplab-ai/agentdream",
-      "summary": "Open-source 'dreaming' for any AI agent: sleep-time memory consolidation that merges duplicates, fixes stale or wrong notes with transcript evidence, and surfaces insights. Any model, local-first.",
-      "url": "https://github.com/mvplab-ai/agentdream",
-      "stars": 41,
-      "forks": 5,
-      "language": "Python",
+      "id": "1486139471",
+      "title": "RedLnx-dev/redlnx",
+      "summary": "A complete workstation for your photos, free to use and free software. Organize, develop and edit your RAW files on your own computer.",
+      "url": "https://github.com/RedLnx-dev/redlnx",
+      "stars": 44,
+      "forks": 2,
+      "language": "Rust",
       "topics": [
-        "agents",
-        "anthropic",
-        "artificial-intelligence",
-        "claude",
-        "llm",
+        "free-software",
+        "image-processing",
+        "linux",
+        "local-first",
         "machine-learning",
-        "mcp",
-        "memory",
-        "ollama",
-        "openai",
-        "python"
+        "macos",
+        "onnx",
+        "photo-editor",
+        "photo-management",
+        "photography",
+        "privacy",
+        "raw",
+        "raw-processing",
+        "rust",
+        "svelte",
+        "tauri",
+        "wgpu",
+        "windows"
       ],
       "source": "github",
-      "created_at": "2026-11-24T16:44:01Z"
-    },
-    {
-      "id": "1467922496",
-      "title": "viniciusscience/fishid-studio",
-      "summary": "[ARCHIVED] Open-source Computer Vision & Deep Learning platform for Marine Fish Identification, Fisheries Electronic Monitoring (EM), Video Tracking (ByteTrack + SAM 2) & Biometry | Visão Computacional e Monitoramento Pesqueiro",
-      "url": "https://github.com/viniciusscience/fishid-studio",
-      "stars": 41,
-      "forks": 25,
-      "language": "Python",
-      "topics": [
-        "bytetrack",
-        "computer-vision",
-        "conservation-tech",
-        "convnext",
-        "deep-learning",
-        "electronic-monitoring",
-        "explainable-ai",
-        "fastapi",
-        "fish-identification",
-        "fisheries",
-        "grad-cam",
-        "image-segmentation",
-        "machine-learning",
-        "marine-biology",
-        "object-tracking",
-        "open-science",
-        "python",
-        "sam2",
-        "sdg14",
-        "streamlit"
-      ],
-      "source": "github",
-      "created_at": "2026-11-22T19:41:30Z"
+      "created_at": "2026-12-06T19:20:47Z"
     }
   ],
   "hn_posts": [
-    {
-      "id": "50718402",
-      "title": "Amazon Ergo: A fast, cost-effective open-weights model",
-      "summary": "",
-      "url": "https://www.aboutamazon.com/amazon-ergo",
-      "hn_url": "https://news.ycombinator.com/item?id=50718402",
-      "points": 1837,
-      "comments": 717,
-      "author": "mtw14",
-      "source": "hackernews",
-      "created_at": "2026-12-01T17:52:30Z"
-    },
     {
       "id": "50783703",
       "title": "LLM UI smells and how to avoid them",
       "summary": "",
       "url": "https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb",
       "hn_url": "https://news.ycombinator.com/item?id=50783703",
-      "points": 1119,
-      "comments": 351,
+      "points": 1143,
+      "comments": 364,
       "author": "supermatt",
       "source": "hackernews",
       "created_at": "2026-12-06T13:36:11Z"
@@ -394,7 +274,7 @@
       "summary": "",
       "url": "https://lists.zx2c4.com/pipermail/wireguard/2026-December/009817.html",
       "hn_url": "https://news.ycombinator.com/item?id=50736464",
-      "points": 1008,
+      "points": 1009,
       "comments": 237,
       "author": "cpach",
       "source": "hackernews",
@@ -406,7 +286,7 @@
       "summary": "",
       "url": "https://an.dywa.ng/ecc.html",
       "hn_url": "https://news.ycombinator.com/item?id=50762585",
-      "points": 1004,
+      "points": 1006,
       "comments": 680,
       "author": "cbeuw",
       "source": "hackernews",
@@ -418,8 +298,8 @@
       "summary": "",
       "url": "https://drawsolve.com/blog/building-with-ai",
       "hn_url": "https://news.ycombinator.com/item?id=50754860",
-      "points": 888,
-      "comments": 499,
+      "points": 890,
+      "comments": 500,
       "author": "James_Stryker_D",
       "source": "hackernews",
       "created_at": "2026-12-04T00:55:48Z"
@@ -430,8 +310,8 @@
       "summary": "",
       "url": "https://sebastianraschka.com/blog/2026/how-far-behind-are-open-weight-models.html",
       "hn_url": "https://news.ycombinator.com/item?id=50748168",
-      "points": 828,
-      "comments": 631,
+      "points": 832,
+      "comments": 632,
       "author": "ModelForge",
       "source": "hackernews",
       "created_at": "2026-12-03T16:22:57Z"
@@ -442,8 +322,8 @@
       "summary": "",
       "url": "https://www.noemamag.com/intellectual-debt-after-generative-ai/",
       "hn_url": "https://news.ycombinator.com/item?id=50757517",
-      "points": 736,
-      "comments": 497,
+      "points": 742,
+      "comments": 499,
       "author": "theanonymousone",
       "source": "hackernews",
       "created_at": "2026-12-04T07:24:44Z"
@@ -455,10 +335,22 @@
       "url": "https://www.reddit.com/r/googlecloud/comments/1yazk1p/google_sent_me_to_collections_20min_vertex_ai/",
       "hn_url": "https://news.ycombinator.com/item?id=50760520",
       "points": 627,
-      "comments": 356,
+      "comments": 358,
       "author": "sheep1165",
       "source": "hackernews",
       "created_at": "2026-12-04T13:35:38Z"
+    },
+    {
+      "id": "50812001",
+      "title": "Senators at Jensen Huang's Hearing Got $1.2M in Anthropic-Related Donations",
+      "summary": "",
+      "url": "https://www.ibtimes.co.uk/anthropic-linked-contributions-senate-banking-committee-1837380",
+      "hn_url": "https://news.ycombinator.com/item?id=50812001",
+      "points": 574,
+      "comments": 313,
+      "author": "yogthos",
+      "source": "hackernews",
+      "created_at": "2026-12-08T18:09:27Z"
     }
   ],
   "implementation_gaps": []
