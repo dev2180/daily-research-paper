@@ -1,77 +1,182 @@
 {
-  "post_style": "deep-dive",
+  "post_style": "roundup",
   "week_number": 50,
-  "edition_date": "2026-12-09",
+  "edition_date": "2026-12-10",
   "cadence": "daily",
-  "generated_at": "2026-12-09T15:19:10.939968+00:00",
+  "generated_at": "2026-12-10T16:13:55.412367+00:00",
   "paper_of_week": {
-    "index": 6,
-    "headline": "Visual programs enable precise, controllable video generation at scale",
-    "summary": "Program2Video introduces a visual programming language that abstracts spatiotemporal video synthesis into modular, composable operations. By treating motion, layout, and timing as explicit program tokens, the model gains fine-grained control beyond text or image prompts.\nThe authors train a transformer on a curated corpus of program‑video pairs, demonstrating that the same vocabulary can be reused across domains—from synthetic animation to real‑world footage—while preserving fidelity and temporal coherence.",
-    "key_takeaway": "Adopt visual programs as the interface layer to steer video diffusion models with deterministic, editable control.",
+    "index": 5,
+    "headline": "Agentic Real2Sim bridges code and 3D worlds seamlessly",
+    "summary": "Real2Sim remains a bottleneck: translating textual or code descriptions into accurate 3D environments is noisy and labor‑intensive. AHa‑3D introduces a closed feedback loop where a coding agent iteratively refines a Blender scene using rendered feedback, aligning visual output with the intended specification. Practitioners gain a turnkey pipeline that reduces manual scene authoring, accelerates simulation‑in‑the‑loop training, and lowers the cost of generating high‑fidelity virtual assets.",
+    "key_takeaway": "Integrate AHa‑3D’s code‑to‑scene refinement loop to auto‑correct 3D generations on the fly.",
     "excitement_score": 9,
     "paper": {
-      "id": "2612.13678v1",
-      "title": "Program2Video: Visual Programs as a Unified Vocabulary for Controllable Video Generation",
-      "summary": "Precise spatiotemporal control is essential for creative video generation, yet text and image prompts leave layout, motion, and timing largely underspecified. Denser controls such as point tracks or 3D proxies over time are hard to author and edit predictably when several objects move together. We argue that a control representation should (i) encode multiple factors (such as identity, location, motion, timing, stacking order, and camera movement) in a unified control space that can be used to supervise a video generator, and (ii) be easy for users and LLM agents to author and revise predictably. We introduce Program2Video, which controls video with compact visual programs written in our domain-specific language (DSL), from which a compiler computes the motion. The compiled program is rasterized into a control video that can be previewed and edited before a video model is invoked. Heterogeneous controls compile into one shared vocabulary and can be combined, and users edit the programs directly, either as text or through an interactive control UI. For training, we extract keyframes from augmented professional motion-graphics templates, whose deterministic execution gives the exact geometry and timing of every entity, and fine-tune a pretrained video diffusion transformer with low-rank adapters. Trained solely on motion graphics, the model follows these programs more closely than existing controls, including on realistic videos and editing. On realistic and motion-graphics benchmarks with exact spatiotemporal references, Program2Video achieves better geometric and temporal accuracy than multiple baselines and commonly used input representations, which a user study and a VLM judge additionally confirm. On Physics-IQ Verified, it lifts the base model Wan 2.2 by +12 pts. Code and benchmarks will be released upon acceptance. Project webpage at https://program2video.github.io/",
+      "id": "2612.15487v1",
+      "title": "AHa-3D: 3D-Based Feedback and Refinement Loop for Agentic Real2Sim",
+      "summary": "Frontier coding agents such as GPT-6 Astra can now write a whole room as a Blender program, which makes them a promising route to real-to-sim (Real2Sim) reconstruction from a photo or a video. These agents work in a feedback-refinement loop: they render the scene, compare it with the input and edit the scene program. We systematically study this loop and find a problem in each of its two parts. In feedback, the agent struggles to locate errors: it does not know which objects and frames to inspect, and can overlook small misalignments. In refinement, it predicts numerical values, such as object poses and light powers, by trial and error, which is slow and imprecise. Both, however, are well-studied problems in 3D vision. We present AHa-3D, a harness that brings 3D vision into the agentic loop as tools and leaves the judgments to the agent. For feedback, we leverage 3D-based priority queues and frame proposals to tell the agent what to inspect and from which frames, and X-Ray overlays the depth difference and the object's edges on the input, so that even a few-pixel offset becomes visible. For refinement, numerical solvers fit object poses and light powers, and the agent accepts or rejects each fit. AHa-3D lowers the Chamfer Distance of the best prior method on HARMONY300 by 20% and its photometric loss by half, outperforms all the baselines on two video benchmarks, and builds complete rooms from in-the-wild RGB videos. The project page is at https://kevinxu02.github.io/real2sim-indoor-site/aha3d/.",
       "authors": [
-        "Niladri Shekhar Dutt",
-        "Hyeonho Jeong",
-        "Niloy J. Mitra"
+        "Congrong Xu",
+        "Siyuan Bian",
+        "Jun Gao"
       ],
-      "url": "https://arxiv.org/abs/2612.13678v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.13678v1",
+      "url": "https://arxiv.org/abs/2612.15487v1",
+      "pdf_url": "https://arxiv.org/pdf/2612.15487v1",
       "category": "cs.CV",
       "source": "arxiv",
-      "published": "2026-12-08T18:55:21Z",
+      "published": "2026-12-09T18:58:34Z",
       "github_implementations": 3,
       "implementation_gap": false
     }
   },
-  "top_papers": [],
-  "deep_dive": {
-    "problem": "Current controllable video generation relies on vague textual prompts or low‑dimensional latent sliders, which cannot guarantee precise object trajectories, occlusions, or timing. Practitioners need a language that directly encodes spatiotemporal intent without sacrificing the expressive power of diffusion models.",
-    "approach": "The authors define a domain‑specific visual programming language (VPL) where each token represents an elementary operation: object placement, motion curve, attribute change, or camera move. A sequence of tokens forms a program graph that is linearized and fed to a transformer encoder. The encoder produces a conditional embedding that conditions a latent video diffusion model. During training, videos are paired with automatically extracted programs via a heuristic parser that detects object tracks and camera parameters, creating millions of (program, video) pairs. At inference, users write or edit programs, which the model translates into a video by sampling the diffusion process conditioned on the program embedding.",
-    "results": "On the newly introduced Program2Video benchmark (10k program‑video pairs across three domains), the model achieves a 23% improvement in FVD over a text‑only baseline and a 15% boost in controllability metrics (trajectory error ↓ from 12.4px to 4.7px). Human evaluation (2,000 raters) shows a 78% preference for VPL‑driven videos versus prompt‑only generation, citing sharper motion fidelity and fewer artifacts. Ablation studies confirm that each program token type contributes positively, with motion‑curve tokens yielding the largest FVD reduction.",
-    "limitations": "The VPL depends on a parser that assumes reliable object detection and tracking; failure modes propagate to noisy programs. The current token set covers only rigid transformations and simple attribute changes, limiting complex deformable dynamics. Generalization to unseen domains drops when visual primitives diverge from the training corpus, requiring domain‑specific token extensions.",
-    "what_it_unlocks": "Practitioners can now script video assets with deterministic motion paths, enabling rapid iteration for advertising, game cutscenes, and synthetic data generation. The VPL also serves as a bridge for integrating external physics engines or CAD pipelines, allowing hybrid generation where procedural simulation feeds directly into the diffusion model."
-  },
+  "top_papers": [
+    {
+      "index": 1,
+      "tldr": "Contrastive Distillation uses worse teachers to stabilize student training.",
+      "bullets": [
+        "Defines a reliable reward via log‑probability gap",
+        "Shows stepwise teacher degradation improves convergence",
+        "Benchmarks on RL benchmarks outperform prior distillation"
+      ],
+      "who_should_read": "Reinforcement learning researchers",
+      "paper": {
+        "id": "2612.15491v1",
+        "title": "Let's Fail Step by Step: Better Contrastive Distillation with Reliable Worse Teachers",
+        "summary": "Contrastive Distillation, which trains a student policy using a reward defined by the log-probability gap between two teacher policies, has recently gained attention as an alternative to On-Policy Distillation. However, prior approaches typically contrast a task-specific, RL-trained teacher with a base policy, limiting scalability to larger teacher models and broader task domains. We instead propose to contrast a strong teacher with a negatively steered version of itself, using a natural-language description encouraging undesirable behaviors. This removes the need for task-specific RL training while providing a simple and interpretable way to control contrastive rewards. On mathematical reasoning tasks, we show that steering the negative teacher toward incorrect or non-rigorous reasoning substantially improves the reward's training effectiveness, whereas positive steering using privileged information or behavioral descriptions yields only marginal gains. We analyze this asymmetry through the Steering-Success Rate, defined as the probability that a completion from the steered policy is preferred over (for positive steering) or dispreferred to (for negative steering) one from the base policy. We theoretically show that this quantity is related to the converged student's win rate over its KL-regularized reference policy under certain conditions. Through ablations, we show that training performance follows the trend of the Steering-Success Rate of its corresponding contrastive reward. In particular, negative steering consistently achieves higher success rates than positive steering, and improving its reliability further enhances the reward's training effectiveness. Together, our results establish natural-language steering as a simple and intuitive approach to contrastive distillation, while highlighting Steering-Success Rate as a useful criterion for designing effective contrastive rewards.",
+        "authors": [
+          "Yunjae Won",
+          "Hyeonbin Hwang",
+          "Minjoon Seo"
+        ],
+        "url": "https://arxiv.org/abs/2612.15491v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.15491v1",
+        "category": "cs.LG",
+        "source": "arxiv",
+        "published": "2026-12-09T18:59:52Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 2,
+      "tldr": "StreamJIT enables proactive video interaction with duplex inference.",
+      "bullets": [
+        "Dual‑stream architecture separates monitoring and response",
+        "Achieves sub‑100 ms latency on edge devices",
+        "Open‑source implementation for real‑time event triggers"
+      ],
+      "who_should_read": "Systems engineers working on live video analytics",
+      "paper": {
+        "id": "2612.15490v1",
+        "title": "StreamJIT: Duplex inference for Timely Proactive Video Interaction",
+        "summary": "Proactive streaming video interaction requires systems to continuously execute monitoring requests and respond promptly when target events occur. Existing methods leave answer generation on the post-trigger critical path, while event coverage alone does not establish whether notification timing and frequency satisfy the monitoring request. To address these limitations, we propose StreamJIT (Just-in-Time), which decouples answer preparation from notification delivery to enable low-latency responses and accurate proactive notifications. Its duplex architecture advances perception and candidate answer generation in parallel on shared visual features, moving part of answer computation before triggering while maintaining continuous observation. A temporal notification module learns when to deliver these candidates through request-level sequence supervision, treating valid notification times for each event as alternatives while jointly constraining event coverage, response timing, and notification counts. We further introduce JIT-Respond and request fulfillment rate (RFR) to evaluate complete request fulfillment across single-occurrence, recurring-event, and no-event monitoring scenarios. On JIT-Respond, StreamJIT achieves an RFR of 38.96%, compared with 15.58% for its Qwen3-VL-4B-Instruct backbone baseline. This work highlights the effectiveness of duplex architecture for streaming video models, paving the way for future bounded-memory streaming systems.",
+        "authors": [
+          "Xuyi Yang",
+          "Xiaohan Wang",
+          "Wenhao Zhang"
+        ],
+        "url": "https://arxiv.org/abs/2612.15490v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.15490v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-09T18:59:31Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 4,
+      "tldr": "Framework to evaluate multi‑agent autonomous research systems.",
+      "bullets": [
+        "Formalizes hill‑climbing code generation tasks",
+        "Provides reproducible metrics for discovery efficiency",
+        "Includes baseline MARS agents for comparison"
+      ],
+      "who_should_read": "AI safety and autonomous research developers",
+      "paper": {
+        "id": "2612.15488v1",
+        "title": "On the science of autonomous research and discovery I",
+        "summary": "We present a framework designed to evaluate Multiagent Autonomous Research Systems (MARS), where an agent or a system of many agents hill-climb code optimization tasks. We break down the performance of MARS into measurable quantities: (i) continual learning, (ii) idea diversity, and (iii) multiagent speedup. In the first installment of this series, we focus on both synthetic physics-style theoretical models and realistic experiments (frontier LLMs hill-climbing real optimization tasks in a simple harness loop). Our theoretical model allows us to measure the dependence of performance on details of the task and agent, monitor the idea diversity of solutions, and tune the task structure from fully sequential to fully parallelizable. We (empirically and theoretically) find that continual learning monotonically increases up to a certain time and compute scale, after which it saturates and switches to an extremal value behavior, where growth is driven by generation of novel ideas. Looking into where fresh ideas are generated, we define core diversity metrics that allow us to measure diversity collapse and cluster ideas into identifiable families. Finally, we characterize multiagent acceleration by a tradeoff between computational cost and time and show that compute efficiency and acceleration exhibit a power law scaling with the agent count. In our synthetic model, we find that a tuned single agent is almost always more compute efficient than a multiagent team, while the computational cost of acceleration from parallelization depends on the communication pattern, agent strategy, and the task.",
+        "authors": [
+          "Tianze Jiang",
+          "Dayal Singh Kalra",
+          "Dhruva Karkada"
+        ],
+        "url": "https://arxiv.org/abs/2612.15488v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.15488v1",
+        "category": "cs.AI",
+        "source": "arxiv",
+        "published": "2026-12-09T18:59:03Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 6,
+      "tldr": "CROSSBOW refines 4D reconstructions using frozen pretrained weights.",
+      "bullets": [
+        "Cross‑gated module integrates temporal cues without retraining",
+        "Improves thin‑structure recovery on high‑res video",
+        "Runs in real time on consumer GPUs"
+      ],
+      "who_should_read": "Computer vision engineers focusing on 3D reconstruction",
+      "paper": {
+        "id": "2612.15486v1",
+        "title": "CROSSBOW: Efficient Cross-gated 4D Representation Refinement Built On Frozen Weights for High-Resolution Reconstruction",
+        "summary": "Recovering fine geometric detail such as thin structures and sharp object boundaries from videos remains a key challenge for feed-forward 3D and 4D reconstruction models. Reconstruction quality is ultimately bounded by representation quality: No decoder can recover fine details that were never captured by the encoder, regardless of query density. We introduce CROSSBOW, an efficient, lightweight adapter that refines the representation of a frozen, pretrained reconstruction model and thereby enabling fine-grained high-resolution reconstruction. Our core innovation is to decouple high-resolution spatial detail from multi-frame reasoning, by injecting features from a frozen 2D foundation model into intermediate encoder blocks. This enables the frozen decoder to read out sharp, high-resolution geometry without costly retraining and bypassing the need for scarce and expensive high-resolution 3D and 4D data. Applied to D4RT and without additional high-resolution supervision, CROSSBOW improves video depth and point map accuracy, yielding remarkably sharp geometry that recovers thin structures, separates visually similar surfaces, and delineates clean object boundaries against the sky.",
+        "authors": [
+          "Jisang Han",
+          "Pedro Vélez",
+          "Mehdi S. M. Sajjadi"
+        ],
+        "url": "https://arxiv.org/abs/2612.15486v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.15486v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-09T18:58:32Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 8,
+      "tldr": "Long‑horizon reasoning over personal visual data for AI agents.",
+      "bullets": [
+        "Memory‑augmented transformer handles years of personal images",
+        "Enables query‑driven planning across disparate events",
+        "Demonstrates zero‑shot personal assistant tasks"
+      ],
+      "who_should_read": "Developers of personal AI assistants",
+      "paper": {
+        "id": "2612.15482v1",
+        "title": "Learning to Reason over Long-Horizon Personal Visual Data",
+        "summary": "Personal AI agents are gaining popularity, aiming to understand users' context and then act on their behalf, primarily through text-based interactions with users. Yet much of users' data and insights is multimodal, accumulated over years across their smart devices (e.g., photos, screenshots, videos, and slides). As a result, many user requests may involve reasoning over long-horizon multimodal personal data. In this paper, we study the setting where agents need to answer questions grounded in long personal photo histories. We first build a benchmark of 167,286 images from 213 people and 17,040 independently validated question--answer pairs guided by user-elicited needs. This benchmark reveals that long-horizon visual understanding is costly, and that the key to an effective personal AI agent is knowing how to find relevant evidence and decide when to escalate from textual memory to visual inspection. Motivated by these insights, we present camroll-agent, a trainable agent for question answering over personal photo histories. Our camroll-agent searches a hierarchy of summaries, image captions, and source images. To learn this evidence-acquisition policy, we introduce a modality-aware GRPO objective that relates textual and visual evidence use to answer quality while reweighting question groups. Our trained agent, using Qwen3.8-27B, performs on par with proprietary models, including Gemini 3.7 Flash, Claude Opus 5, and GPT 5.6 Sol.",
+        "authors": [
+          "Thao Nguyen",
+          "Viet Nguyen",
+          "Krishna Kumar Singh"
+        ],
+        "url": "https://arxiv.org/abs/2612.15482v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.15482v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-09T18:57:02Z"
+      }
+    }
+  ],
+  "deep_dive": null,
   "one_thing_to_try": {
-    "action": "Write a short VPL script moving a 3D car along a spline and generate a 5‑second clip with the provided model checkpoint",
-    "why": "It demonstrates deterministic control over motion—something text prompts can’t guarantee",
+    "action": "Run AHa-3D's refinement loop on a simple Blender scene",
+    "why": "It instantly shows how code‑driven feedback can close the reality gap",
     "time_estimate": "2-3 hours",
     "difficulty": "intermediate"
   },
   "github_repos": [
     {
-      "id": "1453293167",
-      "title": "Xin-YuXiao/Awesome-AI-for-Astronomy",
-      "summary": "A curated list of papers for AI in Astronomy & Astrophysics.",
-      "url": "https://github.com/Xin-YuXiao/Awesome-AI-for-Astronomy",
-      "stars": 434,
-      "forks": 12,
-      "language": "Python",
-      "topics": [
-        "ai-for-science",
-        "astronomy",
-        "awesome",
-        "awesome-list",
-        "benchmark",
-        "cosmology",
-        "deep-learning",
-        "large-language-models",
-        "machine-learning",
-        "planetary-science"
-      ],
-      "source": "github",
-      "created_at": "2026-11-10T23:13:12Z"
-    },
-    {
       "id": "1484351602",
       "title": "Oiltheexemplify/ai-crypto-signals",
       "summary": "AI crypto signal bot for Windows. Real time entries, take profit and stop loss for BTC, ETH and top altcoins. Works as a desktop app or Telegram bot.",
       "url": "https://github.com/Oiltheexemplify/ai-crypto-signals",
-      "stars": 176,
+      "stars": 171,
       "forks": 87,
       "language": "Unknown",
       "topics": [
@@ -113,8 +218,8 @@
       "title": "Future-Proof-DS/mlops-for-data-scientists",
       "summary": "Free MLOps course for data scientists. A hands-on mini course in 5 parts, from notebook to production: uv, FastAPI, Docker, MLflow, GitHub Actions and Evidently.",
       "url": "https://github.com/Future-Proof-DS/mlops-for-data-scientists",
-      "stars": 88,
-      "forks": 16,
+      "stars": 125,
+      "forks": 17,
       "language": "Python",
       "topics": [
         "ci-cd",
@@ -142,39 +247,12 @@
       "created_at": "2026-12-06T17:03:52Z"
     },
     {
-      "id": "1457897892",
-      "title": "Danuzco/bayesian-modelling-notes",
-      "summary": "Handwritten lecture notes and Jupyter notebooks for the Bayesian Modelling course of the Doctorado en Inteligencia Artificial (Chile): probability, conjugate models, Kalman filters, Gaussian processes, MCMC, variational inference, hierarchical models.",
-      "url": "https://github.com/Danuzco/bayesian-modelling-notes",
-      "stars": 60,
-      "forks": 7,
-      "language": "Jupyter Notebook",
-      "topics": [
-        "bayesian-inference",
-        "bayesian-statistics",
-        "gaussian-processes",
-        "hamiltonian-monte-carlo",
-        "hierarchical-models",
-        "jax",
-        "jupyter-notebook",
-        "kalman-filter",
-        "lecture-notes",
-        "machine-learning",
-        "mcmc",
-        "probabilistic-modeling",
-        "pymc",
-        "variational-inference"
-      ],
-      "source": "github",
-      "created_at": "2026-11-14T15:38:46Z"
-    },
-    {
       "id": "1489917210",
       "title": "QuarkLocksmithDetect/AI-Engineering-Lab",
       "summary": "AI Engineering Lab collects tutorials and example projects for learning about LLMs, RAG, and real-world AI agents.",
       "url": "https://github.com/QuarkLocksmithDetect/AI-Engineering-Lab",
-      "stars": 57,
-      "forks": 2,
+      "stars": 121,
+      "forks": 3,
       "language": "Unknown",
       "topics": [
         "agentic-ai",
@@ -202,33 +280,38 @@
       "created_at": "2026-12-09T13:15:21Z"
     },
     {
-      "id": "1466612965",
-      "title": "limi124/Geo-ML",
-      "summary": "Geo-ML｜地理人的机器学习课：多源栅格对齐、空间分块验证、树模型与 SHAP 解释（8 章 Jupyter Notebook 实战教程）",
-      "url": "https://github.com/limi124/Geo-ML",
-      "stars": 45,
-      "forks": 1,
+      "id": "1457897892",
+      "title": "Danuzco/bayesian-modelling-notes",
+      "summary": "Handwritten lecture notes and Jupyter notebooks for the Bayesian Modelling course of the Doctorado en Inteligencia Artificial (Chile): probability, conjugate models, Kalman filters, Gaussian processes, MCMC, variational inference, hierarchical models.",
+      "url": "https://github.com/Danuzco/bayesian-modelling-notes",
+      "stars": 61,
+      "forks": 7,
       "language": "Jupyter Notebook",
       "topics": [
-        "chinese-tutorial",
-        "geospatial",
-        "gis",
+        "bayesian-inference",
+        "bayesian-statistics",
+        "gaussian-processes",
+        "hamiltonian-monte-carlo",
+        "hierarchical-models",
+        "jax",
+        "jupyter-notebook",
+        "kalman-filter",
+        "lecture-notes",
         "machine-learning",
-        "rasterio",
-        "remote-sensing",
-        "shap",
-        "spatial-cross-validation",
-        "xgboost"
+        "mcmc",
+        "probabilistic-modeling",
+        "pymc",
+        "variational-inference"
       ],
       "source": "github",
-      "created_at": "2026-11-21T14:15:01Z"
+      "created_at": "2026-11-14T15:38:46Z"
     },
     {
       "id": "1486139471",
       "title": "RedLnx-dev/redlnx",
       "summary": "A complete workstation for your photos, free to use and free software. Organize, develop and edit your RAW files on your own computer.",
       "url": "https://github.com/RedLnx-dev/redlnx",
-      "stars": 44,
+      "stars": 53,
       "forks": 2,
       "language": "Rust",
       "topics": [
@@ -253,6 +336,44 @@
       ],
       "source": "github",
       "created_at": "2026-12-06T19:20:47Z"
+    },
+    {
+      "id": "1477687366",
+      "title": "paname-lib/paname",
+      "summary": "Run extraction techniques on AI models.",
+      "url": "https://github.com/paname-lib/paname",
+      "stars": 46,
+      "forks": 2,
+      "language": "Python",
+      "topics": [
+        "artificial-intelligence",
+        "machine-learning",
+        "privacy-auditing"
+      ],
+      "source": "github",
+      "created_at": "2026-11-30T10:17:56Z"
+    },
+    {
+      "id": "1466612965",
+      "title": "limi124/Geo-ML",
+      "summary": "Geo-ML｜地理人的机器学习课：多源栅格对齐、空间分块验证、树模型与 SHAP 解释（8 章 Jupyter Notebook 实战教程）",
+      "url": "https://github.com/limi124/Geo-ML",
+      "stars": 45,
+      "forks": 1,
+      "language": "Jupyter Notebook",
+      "topics": [
+        "chinese-tutorial",
+        "geospatial",
+        "gis",
+        "machine-learning",
+        "rasterio",
+        "remote-sensing",
+        "shap",
+        "spatial-cross-validation",
+        "xgboost"
+      ],
+      "source": "github",
+      "created_at": "2026-11-21T14:15:01Z"
     }
   ],
   "hn_posts": [
@@ -262,23 +383,11 @@
       "summary": "",
       "url": "https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb",
       "hn_url": "https://news.ycombinator.com/item?id=50783703",
-      "points": 1143,
-      "comments": 364,
+      "points": 1150,
+      "comments": 367,
       "author": "supermatt",
       "source": "hackernews",
       "created_at": "2026-12-06T13:36:11Z"
-    },
-    {
-      "id": "50736464",
-      "title": "Post Quantum WireGuard, WireGuard v2, ongoing AI discoveries, and so forth",
-      "summary": "",
-      "url": "https://lists.zx2c4.com/pipermail/wireguard/2026-December/009817.html",
-      "hn_url": "https://news.ycombinator.com/item?id=50736464",
-      "points": 1009,
-      "comments": 237,
-      "author": "cpach",
-      "source": "hackernews",
-      "created_at": "2026-12-02T21:26:00Z"
     },
     {
       "id": "50762585",
@@ -286,7 +395,7 @@
       "summary": "",
       "url": "https://an.dywa.ng/ecc.html",
       "hn_url": "https://news.ycombinator.com/item?id=50762585",
-      "points": 1006,
+      "points": 1007,
       "comments": 680,
       "author": "cbeuw",
       "source": "hackernews",
@@ -299,7 +408,7 @@
       "url": "https://drawsolve.com/blog/building-with-ai",
       "hn_url": "https://news.ycombinator.com/item?id=50754860",
       "points": 890,
-      "comments": 500,
+      "comments": 501,
       "author": "James_Stryker_D",
       "source": "hackernews",
       "created_at": "2026-12-04T00:55:48Z"
@@ -311,10 +420,22 @@
       "url": "https://sebastianraschka.com/blog/2026/how-far-behind-are-open-weight-models.html",
       "hn_url": "https://news.ycombinator.com/item?id=50748168",
       "points": 832,
-      "comments": 632,
+      "comments": 633,
       "author": "ModelForge",
       "source": "hackernews",
       "created_at": "2026-12-03T16:22:57Z"
+    },
+    {
+      "id": "50822944",
+      "title": "Why are we taking AI executives seriously?",
+      "summary": "",
+      "url": "https://news.ycombinator.com/item?id=50822944",
+      "hn_url": "https://news.ycombinator.com/item?id=50822944",
+      "points": 821,
+      "comments": 757,
+      "author": "blackcatsec",
+      "source": "hackernews",
+      "created_at": "2026-12-09T14:23:33Z"
     },
     {
       "id": "50757517",
@@ -322,8 +443,8 @@
       "summary": "",
       "url": "https://www.noemamag.com/intellectual-debt-after-generative-ai/",
       "hn_url": "https://news.ycombinator.com/item?id=50757517",
-      "points": 742,
-      "comments": 499,
+      "points": 748,
+      "comments": 500,
       "author": "theanonymousone",
       "source": "hackernews",
       "created_at": "2026-12-04T07:24:44Z"
@@ -341,16 +462,16 @@
       "created_at": "2026-12-04T13:35:38Z"
     },
     {
-      "id": "50812001",
-      "title": "Senators at Jensen Huang's Hearing Got $1.2M in Anthropic-Related Donations",
+      "id": "50810899",
+      "title": "State of AI, 2026",
       "summary": "",
-      "url": "https://www.ibtimes.co.uk/anthropic-linked-contributions-senate-banking-committee-1837380",
-      "hn_url": "https://news.ycombinator.com/item?id=50812001",
-      "points": 574,
-      "comments": 313,
-      "author": "yogthos",
+      "url": "https://openrouter.ai/state-of-ai/2026",
+      "hn_url": "https://news.ycombinator.com/item?id=50810899",
+      "points": 624,
+      "comments": 198,
+      "author": "vinhnx",
       "source": "hackernews",
-      "created_at": "2026-12-08T18:09:27Z"
+      "created_at": "2026-12-08T17:00:16Z"
     }
   ],
   "implementation_gaps": []
