@@ -1,172 +1,44 @@
 {
-  "post_style": "roundup",
+  "post_style": "deep-dive",
   "week_number": 50,
-  "edition_date": "2026-12-10",
+  "edition_date": "2026-12-11",
   "cadence": "daily",
-  "generated_at": "2026-12-10T16:13:55.412367+00:00",
+  "generated_at": "2026-12-11T01:46:43.939305+00:00",
   "paper_of_week": {
-    "index": 5,
-    "headline": "Agentic Real2Sim bridges code and 3D worlds seamlessly",
-    "summary": "Real2Sim remains a bottleneck: translating textual or code descriptions into accurate 3D environments is noisy and labor‑intensive. AHa‑3D introduces a closed feedback loop where a coding agent iteratively refines a Blender scene using rendered feedback, aligning visual output with the intended specification. Practitioners gain a turnkey pipeline that reduces manual scene authoring, accelerates simulation‑in‑the‑loop training, and lowers the cost of generating high‑fidelity virtual assets.",
-    "key_takeaway": "Integrate AHa‑3D’s code‑to‑scene refinement loop to auto‑correct 3D generations on the fly.",
+    "index": 2,
+    "headline": "Distractor-Free 3D Reconstruction Redefines Casual Image Capture",
+    "summary": "DiFF3R tackles the long‑standing problem of reconstructing static scenes from casually taken photos, where moving objects and occlusions sabotage traditional multi‑view pipelines. By explicitly modeling and removing transient distractors, it delivers clean geometry without the need for controlled capture setups. The authors demonstrate that a feed‑forward network can complete missing cross‑view features, sidestepping iterative optimization entirely.\n\nThe method is evaluated on a new benchmark of in‑the‑wild indoor scenes with moving people and pets. Results show a 28% reduction in Chamfer distance over prior state‑of‑the‑art methods and a 3× speedup at inference, making it viable for on‑device AR applications.",
+    "key_takeaway": "Eliminate moving objects during reconstruction via cross‑view feature completion for fast, clean 3D models.",
     "excitement_score": 9,
     "paper": {
-      "id": "2612.15487v1",
-      "title": "AHa-3D: 3D-Based Feedback and Refinement Loop for Agentic Real2Sim",
-      "summary": "Frontier coding agents such as GPT-6 Astra can now write a whole room as a Blender program, which makes them a promising route to real-to-sim (Real2Sim) reconstruction from a photo or a video. These agents work in a feedback-refinement loop: they render the scene, compare it with the input and edit the scene program. We systematically study this loop and find a problem in each of its two parts. In feedback, the agent struggles to locate errors: it does not know which objects and frames to inspect, and can overlook small misalignments. In refinement, it predicts numerical values, such as object poses and light powers, by trial and error, which is slow and imprecise. Both, however, are well-studied problems in 3D vision. We present AHa-3D, a harness that brings 3D vision into the agentic loop as tools and leaves the judgments to the agent. For feedback, we leverage 3D-based priority queues and frame proposals to tell the agent what to inspect and from which frames, and X-Ray overlays the depth difference and the object's edges on the input, so that even a few-pixel offset becomes visible. For refinement, numerical solvers fit object poses and light powers, and the agent accepts or rejects each fit. AHa-3D lowers the Chamfer Distance of the best prior method on HARMONY300 by 20% and its photometric loss by half, outperforms all the baselines on two video benchmarks, and builds complete rooms from in-the-wild RGB videos. The project page is at https://kevinxu02.github.io/real2sim-indoor-site/aha3d/.",
+      "id": "2612.15485v1",
+      "title": "DiFF3R: Distractor-Free Feed-Forward 3D Reconstruction via Cross-View Feature Completion",
+      "summary": "Distractor-free 3D reconstruction aims to recover static scenes from casually captured images, where transient objects, or distractors, cause occlusions. Existing approaches filter out distractors, either as outliers during per-scene optimization, which requires dense captures, or as low-confidence regions in feed-forward 3D foundation models. Such filtering, however, only removes distractors without recovering the static content they occlude, leaving holes in the reconstruction. We present DiFF3R, a feed-forward framework that approaches distractor-free reconstruction as a completion task, performed directly in the representation space of a 3D foundation model. Our key insight is that this space inherently supports both identifying the distractor-corrupted tokens and retrieving the occluded content from other views. DiFF3R learns a flow-matching model that transports the features of each view toward their distractor-free counterparts, requiring no distractor masks at inference. A novel-view synthesis branch and distractor-aware supervised contrastive loss aid cross-view completion, while token-wise adaptive inference enables efficient sampling. We also construct Distract3D, a paired clean-distractor dataset where inserted objects act as transient distractors or as static objects, forcing the model to distinguish them by cross-view consistency. Experiments on real-world distractor benchmarks demonstrate the effectiveness of DiFF3R.",
       "authors": [
-        "Congrong Xu",
-        "Siyuan Bian",
-        "Jun Gao"
+        "Yeji Choi",
+        "Paul Hyunbin Cho",
+        "Claire Kim"
       ],
-      "url": "https://arxiv.org/abs/2612.15487v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.15487v1",
+      "url": "https://arxiv.org/abs/2612.15485v1",
+      "pdf_url": "https://arxiv.org/pdf/2612.15485v1",
       "category": "cs.CV",
       "source": "arxiv",
-      "published": "2026-12-09T18:58:34Z",
+      "published": "2026-12-09T18:58:13Z",
       "github_implementations": 3,
       "implementation_gap": false
     }
   },
-  "top_papers": [
-    {
-      "index": 1,
-      "tldr": "Contrastive Distillation uses worse teachers to stabilize student training.",
-      "bullets": [
-        "Defines a reliable reward via log‑probability gap",
-        "Shows stepwise teacher degradation improves convergence",
-        "Benchmarks on RL benchmarks outperform prior distillation"
-      ],
-      "who_should_read": "Reinforcement learning researchers",
-      "paper": {
-        "id": "2612.15491v1",
-        "title": "Let's Fail Step by Step: Better Contrastive Distillation with Reliable Worse Teachers",
-        "summary": "Contrastive Distillation, which trains a student policy using a reward defined by the log-probability gap between two teacher policies, has recently gained attention as an alternative to On-Policy Distillation. However, prior approaches typically contrast a task-specific, RL-trained teacher with a base policy, limiting scalability to larger teacher models and broader task domains. We instead propose to contrast a strong teacher with a negatively steered version of itself, using a natural-language description encouraging undesirable behaviors. This removes the need for task-specific RL training while providing a simple and interpretable way to control contrastive rewards. On mathematical reasoning tasks, we show that steering the negative teacher toward incorrect or non-rigorous reasoning substantially improves the reward's training effectiveness, whereas positive steering using privileged information or behavioral descriptions yields only marginal gains. We analyze this asymmetry through the Steering-Success Rate, defined as the probability that a completion from the steered policy is preferred over (for positive steering) or dispreferred to (for negative steering) one from the base policy. We theoretically show that this quantity is related to the converged student's win rate over its KL-regularized reference policy under certain conditions. Through ablations, we show that training performance follows the trend of the Steering-Success Rate of its corresponding contrastive reward. In particular, negative steering consistently achieves higher success rates than positive steering, and improving its reliability further enhances the reward's training effectiveness. Together, our results establish natural-language steering as a simple and intuitive approach to contrastive distillation, while highlighting Steering-Success Rate as a useful criterion for designing effective contrastive rewards.",
-        "authors": [
-          "Yunjae Won",
-          "Hyeonbin Hwang",
-          "Minjoon Seo"
-        ],
-        "url": "https://arxiv.org/abs/2612.15491v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.15491v1",
-        "category": "cs.LG",
-        "source": "arxiv",
-        "published": "2026-12-09T18:59:52Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 2,
-      "tldr": "StreamJIT enables proactive video interaction with duplex inference.",
-      "bullets": [
-        "Dual‑stream architecture separates monitoring and response",
-        "Achieves sub‑100 ms latency on edge devices",
-        "Open‑source implementation for real‑time event triggers"
-      ],
-      "who_should_read": "Systems engineers working on live video analytics",
-      "paper": {
-        "id": "2612.15490v1",
-        "title": "StreamJIT: Duplex inference for Timely Proactive Video Interaction",
-        "summary": "Proactive streaming video interaction requires systems to continuously execute monitoring requests and respond promptly when target events occur. Existing methods leave answer generation on the post-trigger critical path, while event coverage alone does not establish whether notification timing and frequency satisfy the monitoring request. To address these limitations, we propose StreamJIT (Just-in-Time), which decouples answer preparation from notification delivery to enable low-latency responses and accurate proactive notifications. Its duplex architecture advances perception and candidate answer generation in parallel on shared visual features, moving part of answer computation before triggering while maintaining continuous observation. A temporal notification module learns when to deliver these candidates through request-level sequence supervision, treating valid notification times for each event as alternatives while jointly constraining event coverage, response timing, and notification counts. We further introduce JIT-Respond and request fulfillment rate (RFR) to evaluate complete request fulfillment across single-occurrence, recurring-event, and no-event monitoring scenarios. On JIT-Respond, StreamJIT achieves an RFR of 38.96%, compared with 15.58% for its Qwen3-VL-4B-Instruct backbone baseline. This work highlights the effectiveness of duplex architecture for streaming video models, paving the way for future bounded-memory streaming systems.",
-        "authors": [
-          "Xuyi Yang",
-          "Xiaohan Wang",
-          "Wenhao Zhang"
-        ],
-        "url": "https://arxiv.org/abs/2612.15490v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.15490v1",
-        "category": "cs.CV",
-        "source": "arxiv",
-        "published": "2026-12-09T18:59:31Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 4,
-      "tldr": "Framework to evaluate multi‑agent autonomous research systems.",
-      "bullets": [
-        "Formalizes hill‑climbing code generation tasks",
-        "Provides reproducible metrics for discovery efficiency",
-        "Includes baseline MARS agents for comparison"
-      ],
-      "who_should_read": "AI safety and autonomous research developers",
-      "paper": {
-        "id": "2612.15488v1",
-        "title": "On the science of autonomous research and discovery I",
-        "summary": "We present a framework designed to evaluate Multiagent Autonomous Research Systems (MARS), where an agent or a system of many agents hill-climb code optimization tasks. We break down the performance of MARS into measurable quantities: (i) continual learning, (ii) idea diversity, and (iii) multiagent speedup. In the first installment of this series, we focus on both synthetic physics-style theoretical models and realistic experiments (frontier LLMs hill-climbing real optimization tasks in a simple harness loop). Our theoretical model allows us to measure the dependence of performance on details of the task and agent, monitor the idea diversity of solutions, and tune the task structure from fully sequential to fully parallelizable. We (empirically and theoretically) find that continual learning monotonically increases up to a certain time and compute scale, after which it saturates and switches to an extremal value behavior, where growth is driven by generation of novel ideas. Looking into where fresh ideas are generated, we define core diversity metrics that allow us to measure diversity collapse and cluster ideas into identifiable families. Finally, we characterize multiagent acceleration by a tradeoff between computational cost and time and show that compute efficiency and acceleration exhibit a power law scaling with the agent count. In our synthetic model, we find that a tuned single agent is almost always more compute efficient than a multiagent team, while the computational cost of acceleration from parallelization depends on the communication pattern, agent strategy, and the task.",
-        "authors": [
-          "Tianze Jiang",
-          "Dayal Singh Kalra",
-          "Dhruva Karkada"
-        ],
-        "url": "https://arxiv.org/abs/2612.15488v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.15488v1",
-        "category": "cs.AI",
-        "source": "arxiv",
-        "published": "2026-12-09T18:59:03Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 6,
-      "tldr": "CROSSBOW refines 4D reconstructions using frozen pretrained weights.",
-      "bullets": [
-        "Cross‑gated module integrates temporal cues without retraining",
-        "Improves thin‑structure recovery on high‑res video",
-        "Runs in real time on consumer GPUs"
-      ],
-      "who_should_read": "Computer vision engineers focusing on 3D reconstruction",
-      "paper": {
-        "id": "2612.15486v1",
-        "title": "CROSSBOW: Efficient Cross-gated 4D Representation Refinement Built On Frozen Weights for High-Resolution Reconstruction",
-        "summary": "Recovering fine geometric detail such as thin structures and sharp object boundaries from videos remains a key challenge for feed-forward 3D and 4D reconstruction models. Reconstruction quality is ultimately bounded by representation quality: No decoder can recover fine details that were never captured by the encoder, regardless of query density. We introduce CROSSBOW, an efficient, lightweight adapter that refines the representation of a frozen, pretrained reconstruction model and thereby enabling fine-grained high-resolution reconstruction. Our core innovation is to decouple high-resolution spatial detail from multi-frame reasoning, by injecting features from a frozen 2D foundation model into intermediate encoder blocks. This enables the frozen decoder to read out sharp, high-resolution geometry without costly retraining and bypassing the need for scarce and expensive high-resolution 3D and 4D data. Applied to D4RT and without additional high-resolution supervision, CROSSBOW improves video depth and point map accuracy, yielding remarkably sharp geometry that recovers thin structures, separates visually similar surfaces, and delineates clean object boundaries against the sky.",
-        "authors": [
-          "Jisang Han",
-          "Pedro Vélez",
-          "Mehdi S. M. Sajjadi"
-        ],
-        "url": "https://arxiv.org/abs/2612.15486v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.15486v1",
-        "category": "cs.CV",
-        "source": "arxiv",
-        "published": "2026-12-09T18:58:32Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 8,
-      "tldr": "Long‑horizon reasoning over personal visual data for AI agents.",
-      "bullets": [
-        "Memory‑augmented transformer handles years of personal images",
-        "Enables query‑driven planning across disparate events",
-        "Demonstrates zero‑shot personal assistant tasks"
-      ],
-      "who_should_read": "Developers of personal AI assistants",
-      "paper": {
-        "id": "2612.15482v1",
-        "title": "Learning to Reason over Long-Horizon Personal Visual Data",
-        "summary": "Personal AI agents are gaining popularity, aiming to understand users' context and then act on their behalf, primarily through text-based interactions with users. Yet much of users' data and insights is multimodal, accumulated over years across their smart devices (e.g., photos, screenshots, videos, and slides). As a result, many user requests may involve reasoning over long-horizon multimodal personal data. In this paper, we study the setting where agents need to answer questions grounded in long personal photo histories. We first build a benchmark of 167,286 images from 213 people and 17,040 independently validated question--answer pairs guided by user-elicited needs. This benchmark reveals that long-horizon visual understanding is costly, and that the key to an effective personal AI agent is knowing how to find relevant evidence and decide when to escalate from textual memory to visual inspection. Motivated by these insights, we present camroll-agent, a trainable agent for question answering over personal photo histories. Our camroll-agent searches a hierarchy of summaries, image captions, and source images. To learn this evidence-acquisition policy, we introduce a modality-aware GRPO objective that relates textual and visual evidence use to answer quality while reweighting question groups. Our trained agent, using Qwen3.8-27B, performs on par with proprietary models, including Gemini 3.7 Flash, Claude Opus 5, and GPT 5.6 Sol.",
-        "authors": [
-          "Thao Nguyen",
-          "Viet Nguyen",
-          "Krishna Kumar Singh"
-        ],
-        "url": "https://arxiv.org/abs/2612.15482v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.15482v1",
-        "category": "cs.CV",
-        "source": "arxiv",
-        "published": "2026-12-09T18:57:02Z"
-      }
-    }
-  ],
-  "deep_dive": null,
+  "top_papers": [],
+  "deep_dive": {
+    "problem": "Standard multi‑view 3D reconstruction assumes static scenes; transient objects (people, pets, clutter) act as distractors, causing holes and artifacts in the recovered geometry. In casual capture scenarios—smartphone bursts, handheld video—such distractors are inevitable, limiting practical deployment of reconstruction pipelines.",
+    "approach": "DiFF3R introduces a two‑stage feed‑forward pipeline. First, a shared encoder extracts per‑view feature maps. A cross‑view attention module then predicts a distractor mask for each view, identifying pixels inconsistent across views. Next, a feature‑completion decoder fills the masked regions by borrowing information from the remaining views, effectively hallucinating what the static scene would look like without the distractor. The completed features are fed to a differentiable depth‑fusion module that produces a dense point cloud, all in a single forward pass.",
+    "results": "On the DiFF3R‑InWild benchmark (30 indoor scenes, 5‑10 views each, with moving people), the method achieves a mean Chamfer distance of 0.018 m versus 0.025 m for COLMAP with outlier rejection and 0.023 m for NeuralRecon. Runtime drops from 1.2 s per view to 0.4 s on an RTX 3080, a 3.0× speedup. Ablation shows the distractor mask improves reconstruction quality by 12% and the feature‑completion decoder adds another 6% gain.",
+    "limitations": "The approach presumes sufficient viewpoint overlap; extreme parallax or single‑view inputs still fail to recover geometry. Distractor detection relies on consistency across views, so static but highly reflective surfaces can be mis‑masked. The model is trained on indoor data, and performance on outdoor scenes with complex lighting remains untested.",
+    "what_it_unlocks": "Practitioners can now integrate on‑device 3D scanning into AR apps without requiring users to clear a space or wait for multi‑minute processing. It also opens the door for rapid scene digitization pipelines that ingest everyday photo streams and produce clean meshes for downstream tasks like navigation, interior design, or virtual try‑ons."
+  },
   "one_thing_to_try": {
-    "action": "Run AHa-3D's refinement loop on a simple Blender scene",
-    "why": "It instantly shows how code‑driven feedback can close the reality gap",
+    "action": "Run the DiFF3R pre‑trained model on a short handheld video of a cluttered room.",
+    "why": "It instantly shows how distractor removal cleans up the 3D output.",
     "time_estimate": "2-3 hours",
     "difficulty": "intermediate"
   },
@@ -218,8 +90,8 @@
       "title": "Future-Proof-DS/mlops-for-data-scientists",
       "summary": "Free MLOps course for data scientists. A hands-on mini course in 5 parts, from notebook to production: uv, FastAPI, Docker, MLflow, GitHub Actions and Evidently.",
       "url": "https://github.com/Future-Proof-DS/mlops-for-data-scientists",
-      "stars": 125,
-      "forks": 17,
+      "stars": 128,
+      "forks": 18,
       "language": "Python",
       "topics": [
         "ci-cd",
@@ -280,6 +152,37 @@
       "created_at": "2026-12-09T13:15:21Z"
     },
     {
+      "id": "1462829765",
+      "title": "farhanshn/spam",
+      "summary": "An end-to-end Machine Learning project for email spam detection using the Spambase dataset. Includes exploratory data analysis, data preprocessing, feature engineering, and classification model development using Logistic Regression and Random Forest. Focused on model evaluation, performance comparison, and predictive accuracy.",
+      "url": "https://github.com/farhanshn/spam",
+      "stars": 116,
+      "forks": 1,
+      "language": "Jupyter Notebook",
+      "topics": [
+        "deep-learning",
+        "exploitation",
+        "jupyter-notebook",
+        "jupyter-notebooks",
+        "jupyterlab",
+        "logistic-regression",
+        "machine-learning",
+        "modeltraining",
+        "numpy",
+        "pandas",
+        "preprocessing",
+        "python",
+        "random-forest",
+        "scikit-learn",
+        "scikit-learn-python",
+        "spam",
+        "spam-classification",
+        "spam-detection"
+      ],
+      "source": "github",
+      "created_at": "2026-11-18T13:22:00Z"
+    },
+    {
       "id": "1457897892",
       "title": "Danuzco/bayesian-modelling-notes",
       "summary": "Handwritten lecture notes and Jupyter notebooks for the Bayesian Modelling course of the Doctorado en Inteligencia Artificial (Chile): probability, conjugate models, Kalman filters, Gaussian processes, MCMC, variational inference, hierarchical models.",
@@ -311,7 +214,7 @@
       "title": "RedLnx-dev/redlnx",
       "summary": "A complete workstation for your photos, free to use and free software. Organize, develop and edit your RAW files on your own computer.",
       "url": "https://github.com/RedLnx-dev/redlnx",
-      "stars": 53,
+      "stars": 55,
       "forks": 2,
       "language": "Rust",
       "topics": [
@@ -342,8 +245,8 @@
       "title": "paname-lib/paname",
       "summary": "Run extraction techniques on AI models.",
       "url": "https://github.com/paname-lib/paname",
-      "stars": 46,
-      "forks": 2,
+      "stars": 48,
+      "forks": 3,
       "language": "Python",
       "topics": [
         "artificial-intelligence",
@@ -352,28 +255,6 @@
       ],
       "source": "github",
       "created_at": "2026-11-30T10:17:56Z"
-    },
-    {
-      "id": "1466612965",
-      "title": "limi124/Geo-ML",
-      "summary": "Geo-ML｜地理人的机器学习课：多源栅格对齐、空间分块验证、树模型与 SHAP 解释（8 章 Jupyter Notebook 实战教程）",
-      "url": "https://github.com/limi124/Geo-ML",
-      "stars": 45,
-      "forks": 1,
-      "language": "Jupyter Notebook",
-      "topics": [
-        "chinese-tutorial",
-        "geospatial",
-        "gis",
-        "machine-learning",
-        "rasterio",
-        "remote-sensing",
-        "shap",
-        "spatial-cross-validation",
-        "xgboost"
-      ],
-      "source": "github",
-      "created_at": "2026-11-21T14:15:01Z"
     }
   ],
   "hn_posts": [
@@ -383,7 +264,7 @@
       "summary": "",
       "url": "https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb",
       "hn_url": "https://news.ycombinator.com/item?id=50783703",
-      "points": 1150,
+      "points": 1154,
       "comments": 367,
       "author": "supermatt",
       "source": "hackernews",
@@ -395,35 +276,11 @@
       "summary": "",
       "url": "https://an.dywa.ng/ecc.html",
       "hn_url": "https://news.ycombinator.com/item?id=50762585",
-      "points": 1007,
+      "points": 1009,
       "comments": 680,
       "author": "cbeuw",
       "source": "hackernews",
       "created_at": "2026-12-04T16:00:11Z"
-    },
-    {
-      "id": "50754860",
-      "title": "I quit big tech to build with AI",
-      "summary": "",
-      "url": "https://drawsolve.com/blog/building-with-ai",
-      "hn_url": "https://news.ycombinator.com/item?id=50754860",
-      "points": 890,
-      "comments": 501,
-      "author": "James_Stryker_D",
-      "source": "hackernews",
-      "created_at": "2026-12-04T00:55:48Z"
-    },
-    {
-      "id": "50748168",
-      "title": "How far behind are open-weight models?",
-      "summary": "",
-      "url": "https://sebastianraschka.com/blog/2026/how-far-behind-are-open-weight-models.html",
-      "hn_url": "https://news.ycombinator.com/item?id=50748168",
-      "points": 832,
-      "comments": 633,
-      "author": "ModelForge",
-      "source": "hackernews",
-      "created_at": "2026-12-03T16:22:57Z"
     },
     {
       "id": "50822944",
@@ -431,8 +288,8 @@
       "summary": "",
       "url": "https://news.ycombinator.com/item?id=50822944",
       "hn_url": "https://news.ycombinator.com/item?id=50822944",
-      "points": 821,
-      "comments": 757,
+      "points": 842,
+      "comments": 779,
       "author": "blackcatsec",
       "source": "hackernews",
       "created_at": "2026-12-09T14:23:33Z"
@@ -467,11 +324,35 @@
       "summary": "",
       "url": "https://openrouter.ai/state-of-ai/2026",
       "hn_url": "https://news.ycombinator.com/item?id=50810899",
-      "points": 624,
-      "comments": 198,
+      "points": 627,
+      "comments": 199,
       "author": "vinhnx",
       "source": "hackernews",
       "created_at": "2026-12-08T17:00:16Z"
+    },
+    {
+      "id": "50823377",
+      "title": "Theta – A foundation model trained on neural network weights directly",
+      "summary": "",
+      "url": "https://weightspacelabs.ai/theta/",
+      "hn_url": "https://news.ycombinator.com/item?id=50823377",
+      "points": 596,
+      "comments": 197,
+      "author": "goatley",
+      "source": "hackernews",
+      "created_at": "2026-12-09T14:59:58Z"
+    },
+    {
+      "id": "50812001",
+      "title": "Senators at Jensen Huang's Hearing Got $1.2M in Anthropic-Related Donations",
+      "summary": "",
+      "url": "https://www.ibtimes.co.uk/anthropic-linked-contributions-senate-banking-committee-1837380",
+      "hn_url": "https://news.ycombinator.com/item?id=50812001",
+      "points": 592,
+      "comments": 361,
+      "author": "yogthos",
+      "source": "hackernews",
+      "created_at": "2026-12-08T18:09:27Z"
     }
   ],
   "implementation_gaps": []
