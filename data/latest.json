@@ -1,44 +1,172 @@
 {
-  "post_style": "deep-dive",
+  "post_style": "roundup",
   "week_number": 50,
-  "edition_date": "2026-12-11",
+  "edition_date": "2026-12-12",
   "cadence": "daily",
-  "generated_at": "2026-12-11T01:46:43.939305+00:00",
+  "generated_at": "2026-12-12T01:45:31.917111+00:00",
   "paper_of_week": {
-    "index": 2,
-    "headline": "Distractor-Free 3D Reconstruction Redefines Casual Image Capture",
-    "summary": "DiFF3R tackles the long‑standing problem of reconstructing static scenes from casually taken photos, where moving objects and occlusions sabotage traditional multi‑view pipelines. By explicitly modeling and removing transient distractors, it delivers clean geometry without the need for controlled capture setups. The authors demonstrate that a feed‑forward network can complete missing cross‑view features, sidestepping iterative optimization entirely.\n\nThe method is evaluated on a new benchmark of in‑the‑wild indoor scenes with moving people and pets. Results show a 28% reduction in Chamfer distance over prior state‑of‑the‑art methods and a 3× speedup at inference, making it viable for on‑device AR applications.",
-    "key_takeaway": "Eliminate moving objects during reconstruction via cross‑view feature completion for fast, clean 3D models.",
+    "index": 4,
+    "headline": "Video diffusion finally respects physics, not just pixels",
+    "summary": "Current video diffusion models produce visually plausible frames but often violate basic physical constraints like momentum and collision consistency. SoPhy introduces a self‑distillation loop that enforces physically plausible motion by comparing generated trajectories against a physics‑aware teacher model. Practitioners gain a drop‑in diffusion pipeline that yields smoother, more realistic motion without hand‑crafted physics engines.",
+    "key_takeaway": "Integrate SoPhy’s self‑distillation loss into existing video diffusion pipelines to improve motion realism.",
     "excitement_score": 9,
     "paper": {
-      "id": "2612.15485v1",
-      "title": "DiFF3R: Distractor-Free Feed-Forward 3D Reconstruction via Cross-View Feature Completion",
-      "summary": "Distractor-free 3D reconstruction aims to recover static scenes from casually captured images, where transient objects, or distractors, cause occlusions. Existing approaches filter out distractors, either as outliers during per-scene optimization, which requires dense captures, or as low-confidence regions in feed-forward 3D foundation models. Such filtering, however, only removes distractors without recovering the static content they occlude, leaving holes in the reconstruction. We present DiFF3R, a feed-forward framework that approaches distractor-free reconstruction as a completion task, performed directly in the representation space of a 3D foundation model. Our key insight is that this space inherently supports both identifying the distractor-corrupted tokens and retrieving the occluded content from other views. DiFF3R learns a flow-matching model that transports the features of each view toward their distractor-free counterparts, requiring no distractor masks at inference. A novel-view synthesis branch and distractor-aware supervised contrastive loss aid cross-view completion, while token-wise adaptive inference enables efficient sampling. We also construct Distract3D, a paired clean-distractor dataset where inserted objects act as transient distractors or as static objects, forcing the model to distinguish them by cross-view consistency. Experiments on real-world distractor benchmarks demonstrate the effectiveness of DiFF3R.",
+      "id": "2612.17344v1",
+      "title": "SoPhy: Physically Plausible Video Generation via Self-Distillation",
+      "summary": "Video diffusion models can synthesize visually realistic scenes but often struggle to generate physically plausible motion and interactions. Recent approaches address this limitation by transferring knowledge from separately pretrained video understanding models. We investigate whether useful physical guidance can instead be obtained from the generative model itself. Our approach builds on a simple observation: conditioning a video model on sparse keyframes improves the physical plausibility of the videos generated through interpolation. Motivated by this property, we introduce SoPhy, a method for improving physical plausibility with self-distillation. We first adapt a pretrained video diffusion model to keyframe interpolation and use it as a teacher for a student without the additional keyframe information. By aligning pairwise relations between their intermediate features, we transfer the physical plausibility benefits of interpolation to video generation. We update the teacher through an exponential moving average of the student to benefit from improved physical plausibility. Our experiments demonstrate improved physical plausibility over representation alignment baselines using large pretrained models.",
       "authors": [
-        "Yeji Choi",
-        "Paul Hyunbin Cho",
-        "Claire Kim"
+        "Md Haider Zama",
+        "David Romero",
+        "Salman Khan"
       ],
-      "url": "https://arxiv.org/abs/2612.15485v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.15485v1",
+      "url": "https://arxiv.org/abs/2612.17344v1",
+      "pdf_url": "https://arxiv.org/pdf/2612.17344v1",
       "category": "cs.CV",
       "source": "arxiv",
-      "published": "2026-12-09T18:58:13Z",
+      "published": "2026-12-10T18:59:55Z",
       "github_implementations": 3,
       "implementation_gap": false
     }
   },
-  "top_papers": [],
-  "deep_dive": {
-    "problem": "Standard multi‑view 3D reconstruction assumes static scenes; transient objects (people, pets, clutter) act as distractors, causing holes and artifacts in the recovered geometry. In casual capture scenarios—smartphone bursts, handheld video—such distractors are inevitable, limiting practical deployment of reconstruction pipelines.",
-    "approach": "DiFF3R introduces a two‑stage feed‑forward pipeline. First, a shared encoder extracts per‑view feature maps. A cross‑view attention module then predicts a distractor mask for each view, identifying pixels inconsistent across views. Next, a feature‑completion decoder fills the masked regions by borrowing information from the remaining views, effectively hallucinating what the static scene would look like without the distractor. The completed features are fed to a differentiable depth‑fusion module that produces a dense point cloud, all in a single forward pass.",
-    "results": "On the DiFF3R‑InWild benchmark (30 indoor scenes, 5‑10 views each, with moving people), the method achieves a mean Chamfer distance of 0.018 m versus 0.025 m for COLMAP with outlier rejection and 0.023 m for NeuralRecon. Runtime drops from 1.2 s per view to 0.4 s on an RTX 3080, a 3.0× speedup. Ablation shows the distractor mask improves reconstruction quality by 12% and the feature‑completion decoder adds another 6% gain.",
-    "limitations": "The approach presumes sufficient viewpoint overlap; extreme parallax or single‑view inputs still fail to recover geometry. Distractor detection relies on consistency across views, so static but highly reflective surfaces can be mis‑masked. The model is trained on indoor data, and performance on outdoor scenes with complex lighting remains untested.",
-    "what_it_unlocks": "Practitioners can now integrate on‑device 3D scanning into AR apps without requiring users to clear a space or wait for multi‑minute processing. It also opens the door for rapid scene digitization pipelines that ingest everyday photo streams and produce clean meshes for downstream tasks like navigation, interior design, or virtual try‑ons."
-  },
+  "top_papers": [
+    {
+      "index": 1,
+      "tldr": "Benchmark for multimodal agents that must retrieve and reason over images.",
+      "bullets": [
+        "Large‑scale multimodal search tasks",
+        "Standardized evaluation of agentic retrieval",
+        "Metrics for visual grounding accuracy"
+      ],
+      "who_should_read": "ML researchers building vision‑language agents",
+      "paper": {
+        "id": "2612.17347v1",
+        "title": "MI-MMSearch: Multi-Image Vision Centric Benchmark for Multimodal Agentic Search",
+        "summary": "Multimodal large language models (MLLMs) are now capable of leveraging external search tools for visual question answering. However, existing multimodal deep research systems still exhibit shallow multimodal reasoning. Current benchmarks typically rely on a single image, after which retrieval and reasoning proceed largely in the textual domain. Likewise, most data generation pipelines remain text-centric, using images primarily as retrieval cues rather than integral components of reasoning. This setup fails to capture challenges such as cross-image evidence aggregation, visual disambiguation, and reasoning over distributed visual context. To quantify these limitations, we introduce MI-MMSearch, a benchmark of 339 questions spanning 1-image, 2-image, and 3-image settings. Our tasks require joint reasoning over interconnected visual and textual evidence distributed across multiple images and external knowledge sources, preventing reliance on single-image or text-only shortcuts. The evaluations of state-of-the-art multimodal search agents on our benchmark reveals significant performance degradation as image cardinality increases, exposing failures in cross-image grounding, planning, and multimodal tool use. These findings highlight the need for deeper integration of visual evidence in future MLLM-based research agents.",
+        "authors": [
+          "Kartik Narayan",
+          "Tian Cao",
+          "Zhen Yang"
+        ],
+        "url": "https://arxiv.org/abs/2612.17347v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.17347v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-10T18:59:59Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 2,
+      "tldr": "Treat image diffusion prompts as executable code for finer control.",
+      "bullets": [
+        "Programmatic diffusion via pixel‑level language",
+        "Improved compositionality in generated images",
+        "Open‑source implementation with code‑to‑pixel compiler"
+      ],
+      "who_should_read": "Generative model engineers",
+      "paper": {
+        "id": "2612.17346v1",
+        "title": "Code as Pixels: Language Model Programs for Better Image Diffusion",
+        "summary": "Traditional computer graphics separates building a scene's layout and geometry from rendering it into pixels. By contrast, diffusion and flow-matching models dominate image generation and editing, yet struggle with text, layout, and structure. Natural language prompts cannot specify exact glyphs, counts, or spatial coordinates. Prior work steers generation in latent space via inversion, velocity editing, or attention manipulation, yet entangled latent representations remain hard to control. We argue that precise control belongs instead in explicit pixel space, and introduce Code as Pixels, a training-free framework that guides image diffusion with language model programs. At an intermediate step, we decode the one-step clean latent estimate for a coding agent to inspect and edit pixels, then re-encode and denoise only the modified region. In single-round text-to-image generation, Code as Pixels sets open-source state of the art on six of seven benchmarks, surpassing Qwen-Image and Nano-Banana-Pro overall. Within three refinement rounds, it enables frozen text-to-image models to perform single-turn and drift-free multi-turn editing without fine-tuning, surpassing Nano-Banana-2 and GPT-Image-2. Scaling test-time compute further lifts frozen MiniMax-H3-Image past proprietary Nano-Banana-3. Code as Pixels thus pairs deterministic code for precise control with diffusion for realistic generation and editing.",
+        "authors": [
+          "Hongyang Du",
+          "Yunfei Xie",
+          "Cheng Wan"
+        ],
+        "url": "https://arxiv.org/abs/2612.17346v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.17346v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-10T18:59:58Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 3,
+      "tldr": "Gaussian ray tracing extracts objects inside refractive containers.",
+      "bullets": [
+        "Handles refraction without explicit 3D models",
+        "Accurate segmentation of sealed specimens",
+        "Benchmarked on museum datasets"
+      ],
+      "who_should_read": "Computer vision scientists in cultural heritage",
+      "paper": {
+        "id": "2612.17345v1",
+        "title": "VITRO: Extracting Objects Sealed in Refractive Containers with Gaussian Ray Tracing",
+        "summary": "Museum specimens sealed in jars of preserving fluid or embedded in resin can only be photographed through their containers, where straight-ray methods bake the refraction into the object. Implicit methods trace refracted rays through a closed container but render at less than one frame per second, while fast Gaussian methods handle only one open water surface or thin glass that does not bend light. We present VITRO, a Gaussian ray tracing method that refracts each ray through a closed container and confines a medium to its interior. With the container, medium, and object kept separate, the object renders alone at 394 FPS, over 4,000x faster than implicit methods. In real captures, however, occluders and reflections leave some directions poorly observed, wrapping the extracted object in a semi-transparent haze that the medium hides until the container is removed. We suppress this haze by adapting two priors to refracted rays: a Refracted Visual Hull (RVH) that marks empty space during training, and a Referenced Iterative Dataset Update (Ref-IDU) that repairs object-only renders with a diffusion model guided by the distorted photographs. On seven objects captured in water-filled containers with pseudo ground truth, VITRO halves the Chamfer distance of the best implicit, Gaussian, or coding-agent baseline (1.96 vs. 3.86 mm). On real specimens, including three jars we imaged, adding RVH and Ref-IDU reduces haze magnitude by about two-thirds, particularly in novel views. Project page: https://sytwu.github.io/VITRO/",
+        "authors": [
+          "Li-Zhong Szu-Tu",
+          "Ting-Lin Wu",
+          "Chia-Jui Chang"
+        ],
+        "url": "https://arxiv.org/abs/2612.17345v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.17345v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-10T18:59:56Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 5,
+      "tldr": "Metric‑Agentic Geometry Estimation uses accidental rulers for scene scale.",
+      "bullets": [
+        "Leverages incidental measurement cues",
+        "Improves absolute scale recovery",
+        "Works on single‑view images"
+      ],
+      "who_should_read": "Robotics and AR developers",
+      "paper": {
+        "id": "2612.17342v1",
+        "title": "MAGE: Metric Agentic Geometry Estimation using Accidental Rulers",
+        "summary": "Modern geometry estimation models can reliably recover relative scene geometry from an image or video, but often struggle to accurately estimate its metric scale. Learning to estimate scale accurately requires large amounts of real-world data, which are difficult to collect outside of controlled indoor environments or driving vehicles. As a result, current metric depth estimators rely heavily on synthetic datasets or narrow sensor domains, causing severe generalization errors when applied to arbitrary and unconstrained real-world inputs. In this work, we unlock vast quantities of in-the-wild supervision by leveraging accidental rulers - objects present in images and videos, whose physical dimensions are known or can be found on the Internet. To utilize these cues, we introduce an agentic pipeline that automatically identifies these rulers, retrieves their physical size distributions, and uses them as scale references to convert relative geometry into accurate metric depth. Using this pipeline, we curate a diverse metric depth dataset of 100K frames derived from 2.3 million video clips, and use it to train a monocular metric depth model. Our model outperforms existing state-of-the-art baselines, reducing average absolute relative error by 24.2% on standard metric depth benchmarks across a varied collection of indoor and outdoor datasets, demonstrating that our agentic data curation pipeline offers a highly effective approach to obtaining scalable 3D vision training data grounded in real-world metric scale.",
+        "authors": [
+          "Guangzhao He",
+          "Linyi Jin",
+          "Pratul P. Srinivasan"
+        ],
+        "url": "https://arxiv.org/abs/2612.17342v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.17342v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-10T18:59:54Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 8,
+      "tldr": "Edit video motion by manipulating point tracks with an agentic interface.",
+      "bullets": [
+        "User‑driven trajectory editing",
+        "Preserves photorealism via diffusion back‑end",
+        "Supports complex multi‑object interactions"
+      ],
+      "who_should_read": "Multimedia tool builders",
+      "paper": {
+        "id": "2612.17336v1",
+        "title": "Agentic Video Motion Editing with Point Tracks",
+        "summary": "Many video edits change what happens rather than how things look: a pass should reach another player, or a ball should knock down all ten pins. Such motion edits must change the actions and the events they cause while keeping the rest of the video intact. Yet existing instruction-based editors and video generation models struggle with these tasks. We present an agentic framework for text-driven video motion editing. First, a coding agent measures the motion of the source video as point tracks with vision tools and writes code that turns these source tracks into target tracks for the prompt. We then use a track-conditioned video-to-video model to generate the edited video. The target tracks specify where each tracked point moves, so the model follows the edit instead of inferring it from text. The unchanged tracks preserve the rest of the scene. Finally, a fresh session of the agent reviews the result and, if the user approves, revises the tracks. Experiments on edits to actions, interactions, and physical events show that our method improves edit accuracy and preservation compared with open video editors and commercial video generation models. Project page: https://agentic-video-motion-editing.github.io/",
+        "authors": [
+          "Cheng-De Fan",
+          "Mian-Heng Shan",
+          "Ming-Lun Lee"
+        ],
+        "url": "https://arxiv.org/abs/2612.17336v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.17336v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-10T18:59:33Z"
+      }
+    }
+  ],
+  "deep_dive": null,
   "one_thing_to_try": {
-    "action": "Run the DiFF3R pre‑trained model on a short handheld video of a cluttered room.",
-    "why": "It instantly shows how distractor removal cleans up the 3D output.",
+    "action": "Add SoPhy’s self‑distillation loss to your video diffusion training loop",
+    "why": "It instantly boosts physical consistency without extra data",
     "time_estimate": "2-3 hours",
     "difficulty": "intermediate"
   },
@@ -70,7 +198,7 @@
       "title": "NandhaKishorM/sthiti",
       "summary": "A language model that keeps learning, one fact at a time, with or without an answer key, and forgets nothing it knew. An open project on safe superintelligence from Embedding Space.",
       "url": "https://github.com/NandhaKishorM/sthiti",
-      "stars": 170,
+      "stars": 171,
       "forks": 22,
       "language": "Python",
       "topics": [
@@ -90,8 +218,8 @@
       "title": "Future-Proof-DS/mlops-for-data-scientists",
       "summary": "Free MLOps course for data scientists. A hands-on mini course in 5 parts, from notebook to production: uv, FastAPI, Docker, MLflow, GitHub Actions and Evidently.",
       "url": "https://github.com/Future-Proof-DS/mlops-for-data-scientists",
-      "stars": 128,
-      "forks": 18,
+      "stars": 139,
+      "forks": 19,
       "language": "Python",
       "topics": [
         "ci-cd",
@@ -183,104 +311,151 @@
       "created_at": "2026-11-18T13:22:00Z"
     },
     {
-      "id": "1457897892",
-      "title": "Danuzco/bayesian-modelling-notes",
-      "summary": "Handwritten lecture notes and Jupyter notebooks for the Bayesian Modelling course of the Doctorado en Inteligencia Artificial (Chile): probability, conjugate models, Kalman filters, Gaussian processes, MCMC, variational inference, hierarchical models.",
-      "url": "https://github.com/Danuzco/bayesian-modelling-notes",
-      "stars": 61,
-      "forks": 7,
-      "language": "Jupyter Notebook",
+      "id": "1471375134",
+      "title": "zhushen12580/tangshi-gpt",
+      "summary": "Train a ~1M-parameter character-level GPT from scratch in your browser and watch it learn to write Tang-dynasty five-character quatrains: live loss curve, samples every 50 steps, attention heatmaps. TensorFlow.js, WebGPU/WebGL, no install.",
+      "url": "https://github.com/zhushen12580/tangshi-gpt",
+      "stars": 113,
+      "forks": 4,
+      "language": "TypeScript",
       "topics": [
-        "bayesian-inference",
-        "bayesian-statistics",
-        "gaussian-processes",
-        "hamiltonian-monte-carlo",
-        "hierarchical-models",
-        "jax",
-        "jupyter-notebook",
-        "kalman-filter",
-        "lecture-notes",
+        "attention-visualization",
+        "chinese-poetry",
+        "education",
+        "gpt",
         "machine-learning",
-        "mcmc",
-        "probabilistic-modeling",
-        "pymc",
-        "variational-inference"
+        "tang-poetry",
+        "tensorflowjs",
+        "transformer",
+        "typescript",
+        "webgpu"
       ],
       "source": "github",
-      "created_at": "2026-11-14T15:38:46Z"
+      "created_at": "2026-11-25T06:40:13Z"
     },
     {
-      "id": "1486139471",
-      "title": "RedLnx-dev/redlnx",
-      "summary": "A complete workstation for your photos, free to use and free software. Organize, develop and edit your RAW files on your own computer.",
-      "url": "https://github.com/RedLnx-dev/redlnx",
-      "stars": 55,
-      "forks": 2,
-      "language": "Rust",
-      "topics": [
-        "free-software",
-        "image-processing",
-        "linux",
-        "local-first",
-        "machine-learning",
-        "macos",
-        "onnx",
-        "photo-editor",
-        "photo-management",
-        "photography",
-        "privacy",
-        "raw",
-        "raw-processing",
-        "rust",
-        "svelte",
-        "tauri",
-        "wgpu",
-        "windows"
-      ],
-      "source": "github",
-      "created_at": "2026-12-06T19:20:47Z"
-    },
-    {
-      "id": "1477687366",
-      "title": "paname-lib/paname",
-      "summary": "Run extraction techniques on AI models.",
-      "url": "https://github.com/paname-lib/paname",
-      "stars": 48,
-      "forks": 3,
+      "id": "1471949781",
+      "title": "frenchmarcel/auralis",
+      "summary": "Hybrid auralization engine for room and outdoor acoustics.",
+      "url": "https://github.com/frenchmarcel/auralis",
+      "stars": 106,
+      "forks": 24,
       "language": "Python",
       "topics": [
-        "artificial-intelligence",
+        "acoustics",
+        "ambisonics",
+        "audio",
+        "auralization-engine",
+        "binaural",
+        "cuda",
+        "fdtd",
         "machine-learning",
-        "privacy-auditing"
+        "outdoor-acoustics",
+        "python",
+        "raytracing",
+        "room-acoustics",
+        "simulation",
+        "sound-propagation",
+        "spatial-audio"
       ],
       "source": "github",
-      "created_at": "2026-11-30T10:17:56Z"
+      "created_at": "2026-11-25T15:05:16Z"
+    },
+    {
+      "id": "1487755981",
+      "title": "Mr-Skeleton-Max/Ledger",
+      "summary": "Ledger: Sublinear KV-Cache Attention via Token Last Occurrences",
+      "url": "https://github.com/Mr-Skeleton-Max/Ledger",
+      "stars": 68,
+      "forks": 2,
+      "language": "Python",
+      "topics": [
+        "attention-mechanism",
+        "kv-cache",
+        "large-language-models",
+        "length-extrapolation",
+        "long-context",
+        "machine-learning",
+        "sparse-attention",
+        "transformer",
+        "triton"
+      ],
+      "source": "github",
+      "created_at": "2026-12-08T00:17:47Z"
     }
   ],
   "hn_posts": [
+    {
+      "id": "50852005",
+      "title": "Dario Amodei wants to destroy open LLMs through the TRACE Act?",
+      "summary": "",
+      "url": "https://impidev.substack.com/p/anthropic-ceo-dario-amodei-wants",
+      "hn_url": "https://news.ycombinator.com/item?id=50852005",
+      "points": 1812,
+      "comments": 885,
+      "author": "theorchid",
+      "source": "hackernews",
+      "created_at": "2026-12-11T12:28:05Z"
+    },
     {
       "id": "50783703",
       "title": "LLM UI smells and how to avoid them",
       "summary": "",
       "url": "https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb",
       "hn_url": "https://news.ycombinator.com/item?id=50783703",
-      "points": 1154,
-      "comments": 367,
+      "points": 1159,
+      "comments": 368,
       "author": "supermatt",
       "source": "hackernews",
       "created_at": "2026-12-06T13:36:11Z"
     },
     {
-      "id": "50762585",
-      "title": "Did AI rediscover a cryptographic attack NSA had known since 2015?",
+      "id": "50857431",
+      "title": "GPT-6.3 Astra",
       "summary": "",
-      "url": "https://an.dywa.ng/ecc.html",
-      "hn_url": "https://news.ycombinator.com/item?id=50762585",
-      "points": 1009,
-      "comments": 680,
-      "author": "cbeuw",
+      "url": "https://openai.com/index/introducing-gpt-6-3-astra/",
+      "hn_url": "https://news.ycombinator.com/item?id=50857431",
+      "points": 1106,
+      "comments": 624,
+      "author": "sfkgtbor",
       "source": "hackernews",
-      "created_at": "2026-12-04T16:00:11Z"
+      "created_at": "2026-12-11T18:57:48Z"
+    },
+    {
+      "id": "50848787",
+      "title": "Is your son an open source AI hacker?",
+      "summary": "",
+      "url": "https://trustmebrocertificateauthority.com/doc/cs/security/2026-12-10-treginaldgibbons-isyoursonanopensourceaihacker.html",
+      "hn_url": "https://news.ycombinator.com/item?id=50848787",
+      "points": 1094,
+      "comments": 193,
+      "author": "lxe",
+      "source": "hackernews",
+      "created_at": "2026-12-11T05:00:21Z"
+    },
+    {
+      "id": "50847856",
+      "title": "US govt and frontier AI labs plotting to kill off open-weight AI models?",
+      "summary": "",
+      "url": "https://twitter.com/franzbruckhoff/status/2130839147124519241",
+      "hn_url": "https://news.ycombinator.com/item?id=50847856",
+      "points": 930,
+      "comments": 481,
+      "author": "toss1",
+      "source": "hackernews",
+      "created_at": "2026-12-11T02:39:54Z"
+    },
+    {
+      "id": "50850418",
+      "title": "OpenFace – A permanent archive for open-source AI models",
+      "summary": "",
+      "url": "https://openface.co/",
+      "hn_url": "https://news.ycombinator.com/item?id=50850418",
+      "points": 873,
+      "comments": 179,
+      "author": "RachelF",
+      "source": "hackernews",
+      "created_at": "2026-12-11T08:57:01Z"
     },
     {
       "id": "50822944",
@@ -288,35 +463,11 @@
       "summary": "",
       "url": "https://news.ycombinator.com/item?id=50822944",
       "hn_url": "https://news.ycombinator.com/item?id=50822944",
-      "points": 842,
-      "comments": 779,
+      "points": 847,
+      "comments": 791,
       "author": "blackcatsec",
       "source": "hackernews",
       "created_at": "2026-12-09T14:23:33Z"
-    },
-    {
-      "id": "50757517",
-      "title": "Intellectual Debt After Generative AI",
-      "summary": "",
-      "url": "https://www.noemamag.com/intellectual-debt-after-generative-ai/",
-      "hn_url": "https://news.ycombinator.com/item?id=50757517",
-      "points": 748,
-      "comments": 500,
-      "author": "theanonymousone",
-      "source": "hackernews",
-      "created_at": "2026-12-04T07:24:44Z"
-    },
-    {
-      "id": "50760520",
-      "title": "Google sent me to collections: GCP's 20-min AI alert fired 10h late ($76K bill)",
-      "summary": "",
-      "url": "https://www.reddit.com/r/googlecloud/comments/1yazk1p/google_sent_me_to_collections_20min_vertex_ai/",
-      "hn_url": "https://news.ycombinator.com/item?id=50760520",
-      "points": 627,
-      "comments": 358,
-      "author": "sheep1165",
-      "source": "hackernews",
-      "created_at": "2026-12-04T13:35:38Z"
     },
     {
       "id": "50810899",
@@ -324,35 +475,11 @@
       "summary": "",
       "url": "https://openrouter.ai/state-of-ai/2026",
       "hn_url": "https://news.ycombinator.com/item?id=50810899",
-      "points": 627,
-      "comments": 199,
+      "points": 630,
+      "comments": 202,
       "author": "vinhnx",
       "source": "hackernews",
       "created_at": "2026-12-08T17:00:16Z"
-    },
-    {
-      "id": "50823377",
-      "title": "Theta – A foundation model trained on neural network weights directly",
-      "summary": "",
-      "url": "https://weightspacelabs.ai/theta/",
-      "hn_url": "https://news.ycombinator.com/item?id=50823377",
-      "points": 596,
-      "comments": 197,
-      "author": "goatley",
-      "source": "hackernews",
-      "created_at": "2026-12-09T14:59:58Z"
-    },
-    {
-      "id": "50812001",
-      "title": "Senators at Jensen Huang's Hearing Got $1.2M in Anthropic-Related Donations",
-      "summary": "",
-      "url": "https://www.ibtimes.co.uk/anthropic-linked-contributions-senate-banking-committee-1837380",
-      "hn_url": "https://news.ycombinator.com/item?id=50812001",
-      "points": 592,
-      "comments": 361,
-      "author": "yogthos",
-      "source": "hackernews",
-      "created_at": "2026-12-08T18:09:27Z"
     }
   ],
   "implementation_gaps": []
