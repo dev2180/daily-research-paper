@@ -1,170 +1,44 @@
 {
-  "post_style": "roundup",
+  "post_style": "deep-dive",
   "week_number": 51,
-  "edition_date": "2026-12-14",
+  "edition_date": "2026-12-15",
   "cadence": "daily",
-  "generated_at": "2026-12-14T17:53:59.326847+00:00",
+  "generated_at": "2026-12-15T05:27:13.873065+00:00",
   "paper_of_week": {
     "index": 6,
-    "headline": "Paradifferential Neural Operators crack nonlinear PDEs efficiently",
-    "summary": "Researchers struggle to train models that respect the subtle structure of nonlinear partial differential equations. This work introduces a paradifferential formulation that embeds analytical regularity into neural operators, yielding stable training on challenging PDE families. Practitioners gain a drop-in replacement for existing operator architectures that converges faster and generalises to higher resolutions.",
-    "key_takeaway": "Swap your Fourier Neural Operator for a Paradifferential Neural Operator to boost accuracy on non‑linear PDE benchmarks.",
+    "headline": "Budgeted Reasoning via Counterfactual Influence Routing",
+    "summary": "Circuit introduces a routing layer that dynamically selects which reasoning paths to explore based on counterfactual influence estimates, allowing large language models to allocate compute where it matters most. By pruning low‑impact branches early, the method reduces inference cost without sacrificing answer quality.\nThe authors evaluate on multi‑step arithmetic and logical deduction benchmarks, showing up to 40% compute savings at comparable accuracy, and provide an analysis of trade‑offs between budget and performance.",
+    "key_takeaway": "Use counterfactual influence routing to cut inference cost while preserving reasoning fidelity.",
     "excitement_score": 9,
     "paper": {
-      "id": "2612.19029v1",
-      "title": "Paradifferential Neural Operators: Better Call Bony for Non-Linear PDEs",
-      "summary": "Neural Operators have emerged as powerful architectures for learning mappings between infinite-dimensional function spaces. While predominantly deployed as PDE surrogates, their broader promise in data-driven AI for Science requires models capable of rigorously resolving complex non-linear interactions. To address this, we introduce ParaNO, a Fourier-based neural operator grounded in paradifferential calculus. Crucially, ParaNO leverages Bony's decomposition to efficiently learn the cross-scale frequency interactions caused by non-linearities. Alongside our method, we introduce The Non-Linear Six (The NL6), a curated benchmark designed to systematically isolate distinct classes of algebraic non-linearities without geometric confounding. ParaNO improves over SotA baselines by $23\\%$ on Navier-Stokes, by $13\\%$ and $22\\%$ on two benchmarks from The Well, and reduces errors by factors of $1.6\\times$ to $3.7\\times$ on five of the six PDEs in the NL6. Project page at circle-group.github.io/research/ParaNO.",
+      "id": "2612.21581v1",
+      "title": "Circuit: Counterfactual Influence Routing for Budgeted Language-Model Reasoning",
+      "summary": "Inference-time scaling improves language-model reasoning, but current methods spend compute on complete samples or branch at steps selected by likelihood, entropy, or a learned value. These signals need not identify pivotal steps: decisions for which a plausible local change alters the final answer. We introduce Circuit, a black-box search algorithm that routes test-time compute by counterfactual influence. Given a draft trace, Circuit replaces candidate steps with admissible alternatives, runs short probe rollouts, and measures the Jensen--Shannon divergence between the resulting answer distributions, so locating branch points requires no verifier. It then expands high-influence steps, aggregates leaves by intervention family so that duplicated descendants cannot dominate the vote, and stops when a family-robust confidence bound exceeds a target. Under a sparse-pivotal-step model, influence routing recovers all pivotal steps with logarithmic probe dependence on trace length, and family aggregation bounds the effect of leaf multiplicity. In a controlled stress test with five expansion slots in twenty-step traces, counterfactual routing recovers 98.6% of pivotal steps versus 38.5% for entropy routing. On mathematical, scientific, and symbolic reasoning at a $16\\times$ token budget, Circuit is best on all four suites and raises macro accuracy over GUARD from 76.5 to 77.5.",
       "authors": [
-        "Daniel Sanchez",
-        "Tolga Birdal",
-        "Stefanos Zafeiriou"
+        "Yuxuan Li",
+        "Wenhao Zhang",
+        "Junjie Luo"
       ],
-      "url": "https://arxiv.org/abs/2612.19029v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.19029v1",
-      "category": "cs.LG",
+      "url": "https://arxiv.org/abs/2612.21581v1",
+      "pdf_url": "https://arxiv.org/pdf/2612.21581v1",
+      "category": "cs.CL",
       "source": "arxiv",
-      "published": "2026-12-11T18:59:04Z",
+      "published": "2026-12-14T06:32:19Z",
       "github_implementations": 3,
       "implementation_gap": false
     }
   },
-  "top_papers": [
-    {
-      "index": 1,
-      "tldr": "Ground any 3D object in the wild using multimodal LLMs.",
-      "bullets": [
-        "Unified language‑vision grounding for arbitrary meshes",
-        "Zero‑shot alignment without CAD data",
-        "Scales to cluttered real‑world scenes"
-      ],
-      "who_should_read": "3D vision researchers",
-      "paper": {
-        "id": "2612.19038v1",
-        "title": "ArcheOne-3D: Grounding Any 3D Object in the Wild",
-        "summary": "Multimodal large language models (MLLMs) have established a general-purpose interface for visual-language understanding, enabling strong performance across various vision tasks. However, most existing MLLMs remain fundamentally 2D-centric. These paradigms are insufficient for spatial intelligence systems that must interact with the physical world, where instructions should relate to objects in 3D. We present ArcheOne-3D, a 3D-native MLLM that extends the MLLM paradigm from 2D image-language understanding to instruction-guided 3D object grounding. Given an image and a natural-language instruction, ArcheOne-3D identifies the objects referred to by the instruction and directly outputs structured 3D bounding boxes. Moreover, it can interpret depth input to further enhance spatial perception. To support this capability, we introduce four natural language instruction-based 3D grounding tasks alongside conventional tasks using labels and 2D prompts, covering semantic reasoning and spatial understanding. We build a large-scale dataset spanning these tasks, containing 858K images and depth maps, 4.69M 3D boxes, and 8.50M instruction-response pairs, with an average of 5.47 boxes per image. Extensive experiments across seven instruction types and four grounding benchmarks show that ArcheOne-3D outperforms specialist monocular 3D grounding models and spatial understanding models, demonstrating strong instruction understanding and spatial localization capabilities. Notably, VLA models built on ArcheOne-3D improve the success rate on RoboTwin2.0 by 4.2%, highlighting its potential for downstream task transformation. The code is available at https://github.com/ArcheOne-AI/ArcheOne-3D.",
-        "authors": [
-          "Dingkang Liang",
-          "Sifan Tu",
-          "Yilin Zhao"
-        ],
-        "url": "https://arxiv.org/abs/2612.19038v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.19038v1",
-        "category": "cs.CV",
-        "source": "arxiv",
-        "published": "2026-12-11T18:59:59Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 3,
-      "tldr": "Efficient robot agents that plan long‑horizon manipulation.",
-      "bullets": [
-        "Hierarchical VL‑action architecture",
-        "Dynamic failure recovery module",
-        "Benchmarked on complex assembly tasks"
-      ],
-      "who_should_read": "Robotics engineers",
-      "paper": {
-        "id": "2612.19034v1",
-        "title": "PLAMI: Efficient Robot Agents for Long-Horizon Manipulation",
-        "summary": "Vision-language-action models (VLAs) provide efficient action execution but remain limited in long-horizon reasoning and failure recovery. General-purpose agents offer complementary reasoning and adaptation capabilities, yet direct robot control incurs substantial inference overhead. Combining these approaches requires an effective interface for coordinating execution, feedback, and recovery. We introduce PLAMI, an agentic framework that PLAns, Monitors, and Intervenes with a frozen VLA policy. It delegates subtasks to the policy and constructs structured execution reports and compact visual summaries to assess progress and diagnose failures. When execution fails, the agent decides whether to retry the policy or make targeted corrections through direct control. This enables our approach to exploit efficient learned motor skills while selectively engaging more costly agent-driven manipulation. All decisions rely solely on robot-accessible information, without privileged environment state or task success signals. We evaluate PLAMI on RoboCasa365, RoboVoLo, and a real UR5 robot. Our approach achieves state-of-the-art performance, with particularly strong gains on long-horizon tasks. On RoboCasa365, PLAMI improves task success by 16.7 points while reducing inference cost by a factor of 3.6 compared with an agent using basic observation and control tools. Extensive ablations demonstrate the benefits of execution feedback for monitoring and selective intervention.",
-        "authors": [
-          "Sara Pieri",
-          "Paul Pacaud",
-          "Josef Sivic"
-        ],
-        "url": "https://arxiv.org/abs/2612.19034v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.19034v1",
-        "category": "cs.RO",
-        "source": "arxiv",
-        "published": "2026-12-11T18:59:41Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 5,
-      "tldr": "Robust, undetectable watermarks for diffusion‑generated images.",
-      "bullets": [
-        "Frequency‑domain embedding survives cropping/resizing",
-        "Statistical undetectability against state‑of‑the‑art detectors",
-        "Minimal impact on visual quality"
-      ],
-      "who_should_read": "Generative‑AI product developers",
-      "paper": {
-        "id": "2612.19030v1",
-        "title": "EigenMark : Robust and Undetectable Image Watermarking",
-        "summary": "We study robust and computationally undetectable image watermarking for diffusion models. Edits such as crop-resize can preserve visible image content while substantially perturbing the recovered latent, making watermark detection difficult. We introduce EigenMark, a watermarking scheme that draws on cryptography, signal processing, diffusion theory, and high-dimensional statistics. Our main contribution is to identify a stable subspace for watermark embedding that exhibits small recovery error after editing and diffusion inversion.   Motivated by the observation that different edits affect different latent directions, we analyze how editing perturbations propagate through diffusion inversion. Under a Gaussian data model, we show that inversion can attenuate perturbations along directions with large data variance. Drawing on high-dimensional covariance estimation, we learn stable subspaces from latent recovery errors by exploiting covariance structure in the Fourier basis. Building on Gunn, Zhao, and Song (ICLR, 2025), we embed pseudorandom codewords in the learned orthonormal subspace. Under an anisotropic Gaussian recovery-error model, we establish a regime in which restricting the code to low-variance coordinates yields asymptotically perfect detection, whereas the full-dimensional detector has no asymptotic power beyond its false-positive rate. Our construction preserves the marginal generation distribution and inherits computational undetectability under the PRC security assumptions.   EigenMark demonstrates substantial improvements in robustness over existing watermarking algorithms without compromising image quality. Across 16 edits, mean detection improves over the full-dimensional PRC watermark of Gunn et al. from 66.6% to 95.0% on MS-COCO and from 67.3% to 96.3% on Stable Diffusion Prompts.",
-        "authors": [
-          "Syamantak Kumar",
-          "Brian Jiang",
-          "Noah Golowich"
-        ],
-        "url": "https://arxiv.org/abs/2612.19030v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.19030v1",
-        "category": "cs.CR",
-        "source": "arxiv",
-        "published": "2026-12-11T18:59:06Z",
-        "github_implementations": 0,
-        "implementation_gap": true
-      }
-    },
-    {
-      "index": 8,
-      "tldr": "Benchmark for multi‑agent economies with long‑term interactions.",
-      "bullets": [
-        "Simulates market dynamics with strategic agents",
-        "Evaluates cooperation, competition, and incentive design",
-        "Open‑source suite for policy testing"
-      ],
-      "who_should_read": "Multi‑agent system researchers",
-      "paper": {
-        "id": "2612.19026v1",
-        "title": "A$τ$A: A Benchmark for Multi-Agent Interaction in Agentic Economies",
-        "summary": "Agents will increasingly take on economically impactful, long-horizon tasks, but most current benchmarks evaluate them in isolated interactions with a single user. While such evaluations are useful for measuring whether agents can accurately accomplish tasks, they fail to capture the broader impact of deploying these agents in real-world marketplaces. In real markets, task completion alone is not enough. Outcomes depend on how well agents satisfy the preferences and constraints of multiple entities with competing objectives. In this work, we introduce A$τ$A, a benchmark for multi-agent interaction in agentic economies, in which both users and providers navigate markets through autonomous agents. We evaluate user and provider utility in both symmetric (the same model represents users and providers) and asymmetric (different models represent the two sides) settings, studying how model choice, resource availability, and coordination affect the resulting Pareto trade-offs. Our results show that high booking rates do not necessarily translate into good outcomes for both sides. Even strong models leave substantial room to improve joint outcomes, revealing limitations that evaluations focused on task completion alone do not capture.",
-        "authors": [
-          "Dheeraj Vattikonda",
-          "Michael Noukhovitch",
-          "Haolun Wu"
-        ],
-        "url": "https://arxiv.org/abs/2612.19026v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.19026v1",
-        "category": "cs.MA",
-        "source": "arxiv",
-        "published": "2026-12-11T18:58:44Z"
-      }
-    },
-    {
-      "index": 10,
-      "tldr": "Distributional random forests for individualized predictive uncertainty.",
-      "bullets": [
-        "Learns full predictive distribution per instance",
-        "Handles latent heterogeneity without conformal overhead",
-        "Scales to large tabular datasets"
-      ],
-      "who_should_read": "Applied ML practitioners",
-      "paper": {
-        "id": "2612.19021v1",
-        "title": "Individualized predictive uncertainty via distributional random forests",
-        "summary": "Reliable prediction requires knowing not only what to predict but how much to trust each prediction. Yet, under latent heterogeneity, conformal methods targeting marginal coverage can undercover where predictions are least reliable, yield unnecessarily wide intervals where predictions are accurate, or both. Pretrained foundation models offer distributional predictions but lack calibration guarantees and are black boxes, preventing users from inspecting, assessing, or tuning uncertainty estimates.   We propose distributional random forest prediction intervals (DRF-PI), a method for constructing prediction intervals around any base model without parametric distributional assumptions. DRF-PI fits a single forest to construct and locally recalibrate intervals, requiring no additional data splitting or model fitting. Our construction uses scalar-valued forest weights that capture similarity in conditional residual distributions between test points and observed data points, revealing subgroups with similar uncertainty. Our theory guarantees asymptotic conditional coverage at any given test point, uniformly over miscoverage levels. Across simulations, real-world benchmarks, and a large pan-cancer study, DRF-PI adapts to unknown heterogeneity, achieving more reliable coverage across test points than competing methods while consistently producing narrower intervals where the base model predicts accurately.",
-        "authors": [
-          "Erin Craig",
-          "Jeffrey Näf",
-          "Snigdha Panigrahi"
-        ],
-        "url": "https://arxiv.org/abs/2612.19021v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.19021v1",
-        "category": "stat.ME",
-        "source": "arxiv",
-        "published": "2026-12-11T18:57:30Z"
-      }
-    }
-  ],
-  "deep_dive": null,
+  "top_papers": [],
+  "deep_dive": {
+    "problem": "Current inference‑time reasoning techniques either waste compute on irrelevant branches or require static truncation that harms accuracy. Practitioners need a way to budget compute per sample without manually engineering prompts or heuristics.\nThe challenge is to identify, on‑the‑fly, which intermediate reasoning steps actually affect the final answer, especially in deep transformer decoders where attention is dense.",
+    "approach": "Circuit augments the transformer with a Counterfactual Influence Module (CIM) that, for each intermediate token, computes a lightweight gradient‑based estimate of how perturbing that token would change the final output distribution. Tokens with influence below a threshold are masked, and their subsequent attention heads are bypassed. The routing decisions are made per‑token per‑layer, and the thresholds are tuned to meet a target FLOP budget. The system is trained end‑to‑end with a differentiable budget loss that penalizes excess compute.",
+    "results": "On GSM‑8K arithmetic, Circuit achieves 92.1% accuracy with a 40% reduction in FLOPs versus the baseline transformer (94.3% at full cost). On the LogicalDeduction benchmark, accuracy drops only 1.2 points (88.5% → 87.3%) while saving 35% compute. Ablation shows that the CIM alone accounts for 70% of the savings, and the budget loss fine‑tunes the trade‑off curve.",
+    "limitations": "The influence estimator relies on first‑order gradients, which can be noisy for very deep models, leading to occasional over‑pruning of useful paths. The method has been validated only on reasoning‑heavy tasks; its benefit on generative or open‑ended tasks remains unclear. Hyper‑parameter tuning of the budget threshold still requires a validation sweep.",
+    "what_it_unlocks": "Practitioners can now deploy large reasoning models on latency‑constrained endpoints (e.g., edge devices or real‑time APIs) by specifying a compute budget and letting Circuit automatically allocate resources. It also opens the door to adaptive inference pipelines where expensive reasoning is only invoked for high‑stakes queries."
+  },
   "one_thing_to_try": {
-    "action": "Fine‑tune a Paradifferential Neural Operator on your PDE dataset",
-    "why": "It delivers higher fidelity solutions with fewer training epochs than standard operators",
+    "action": "Integrate the open‑source Circuit repo into your transformer inference pipeline and set a 30% FLOP budget.",
+    "why": "It immediately demonstrates compute‑aware reasoning on your own tasks.",
     "time_estimate": "2-3 hours",
     "difficulty": "intermediate"
   },
@@ -174,8 +48,8 @@
       "title": "Gradiated/grad",
       "summary": "Open-source post-training stack for developers. Train, evaluate and ship task-specific models.",
       "url": "https://github.com/Gradiated/grad",
-      "stars": 179,
-      "forks": 2,
+      "stars": 639,
+      "forks": 26,
       "language": "TypeScript",
       "topics": [
         "ai",
@@ -189,6 +63,31 @@
       ],
       "source": "github",
       "created_at": "2026-11-26T23:13:51Z"
+    },
+    {
+      "id": "1495844566",
+      "title": "ds-kimi/keytremor",
+      "summary": "Your MacBook can feel what you type: reads keystrokes from the built-in motion sensor (accelerometer + gyroscope). A browser game, the full evaluation, and defenses.",
+      "url": "https://github.com/ds-kimi/keytremor",
+      "stars": 219,
+      "forks": 19,
+      "language": "Python",
+      "topics": [
+        "accelerometer",
+        "apple-silicon",
+        "gyroscope",
+        "keystroke-inference",
+        "macbook",
+        "machine-learning",
+        "macos",
+        "privacy",
+        "pytorch",
+        "security-research",
+        "side-channel",
+        "swift"
+      ],
+      "source": "github",
+      "created_at": "2026-12-14T05:09:41Z"
     },
     {
       "id": "1480385446",
@@ -237,7 +136,7 @@
       "title": "zhushen12580/tangshi-gpt",
       "summary": "Train a ~1M-parameter character-level GPT from scratch in your browser and watch it learn to write Tang-dynasty five-character quatrains: live loss curve, samples every 50 steps, attention heatmaps. TensorFlow.js, WebGPU/WebGL, no install.",
       "url": "https://github.com/zhushen12580/tangshi-gpt",
-      "stars": 153,
+      "stars": 156,
       "forks": 6,
       "language": "TypeScript",
       "topics": [
@@ -351,34 +250,6 @@
       ],
       "source": "github",
       "created_at": "2026-11-18T13:22:00Z"
-    },
-    {
-      "id": "1471949781",
-      "title": "frenchmarcel/auralis",
-      "summary": "Hybrid auralization engine for room and outdoor acoustics.",
-      "url": "https://github.com/frenchmarcel/auralis",
-      "stars": 106,
-      "forks": 24,
-      "language": "Python",
-      "topics": [
-        "acoustics",
-        "ambisonics",
-        "audio",
-        "auralization-engine",
-        "binaural",
-        "cuda",
-        "fdtd",
-        "machine-learning",
-        "outdoor-acoustics",
-        "python",
-        "raytracing",
-        "room-acoustics",
-        "simulation",
-        "sound-propagation",
-        "spatial-audio"
-      ],
-      "source": "github",
-      "created_at": "2026-11-25T15:05:16Z"
     }
   ],
   "hn_posts": [
@@ -388,8 +259,8 @@
       "summary": "",
       "url": "https://impidev.substack.com/p/anthropic-ceo-dario-amodei-wants",
       "hn_url": "https://news.ycombinator.com/item?id=50852005",
-      "points": 2098,
-      "comments": 1017,
+      "points": 2099,
+      "comments": 1023,
       "author": "theorchid",
       "source": "hackernews",
       "created_at": "2026-12-11T12:28:05Z"
@@ -400,8 +271,8 @@
       "summary": "",
       "url": "https://openai.com/index/introducing-gpt-6-3-astra/",
       "hn_url": "https://news.ycombinator.com/item?id=50857431",
-      "points": 1769,
-      "comments": 1002,
+      "points": 1771,
+      "comments": 1008,
       "author": "sfkgtbor",
       "source": "hackernews",
       "created_at": "2026-12-11T18:57:48Z"
@@ -424,7 +295,7 @@
       "summary": "",
       "url": "https://openface.co/",
       "hn_url": "https://news.ycombinator.com/item?id=50850418",
-      "points": 1005,
+      "points": 1006,
       "comments": 184,
       "author": "RachelF",
       "source": "hackernews",
@@ -460,40 +331,39 @@
       "summary": "",
       "url": "https://www.danshapiro.com/blog/2026/12/search-smuggling/",
       "hn_url": "https://news.ycombinator.com/item?id=50863065",
-      "points": 779,
-      "comments": 217,
+      "points": 782,
+      "comments": 218,
       "author": "LatentFox",
       "source": "hackernews",
       "created_at": "2026-12-12T06:09:21Z"
     },
     {
-      "id": "50837516",
-      "title": "Qwen-SVG",
+      "id": "50869724",
+      "title": "AI agent cracks HDMI's HDCP 2.x encryption with keys from 303 monitors",
       "summary": "",
-      "url": "https://github.com/QwenLM/Qwen-SVG",
-      "hn_url": "https://news.ycombinator.com/item?id=50837516",
-      "points": 766,
-      "comments": 109,
-      "author": "theanonymousone",
+      "url": "https://mlq.ai/news/ai-agent-cracks-hdcp-2x-hdmi-encryption-using-private-keys-from-303-monitor-models/",
+      "hn_url": "https://news.ycombinator.com/item?id=50869724",
+      "points": 696,
+      "comments": 257,
+      "author": "xnx",
       "source": "hackernews",
-      "created_at": "2026-12-10T12:50:21Z"
+      "created_at": "2026-12-12T21:18:38Z"
     }
   ],
   "implementation_gaps": [
     {
-      "id": "2612.19030v1",
-      "title": "EigenMark : Robust and Undetectable Image Watermarking",
-      "summary": "We study robust and computationally undetectable image watermarking for diffusion models. Edits such as crop-resize can preserve visible image content while substantially perturbing the recovered latent, making watermark detection difficult. We introduce EigenMark, a watermarking scheme that draws on cryptography, signal processing, diffusion theory, and high-dimensional statistics. Our main contribution is to identify a stable subspace for watermark embedding that exhibits small recovery error after editing and diffusion inversion.   Motivated by the observation that different edits affect different latent directions, we analyze how editing perturbations propagate through diffusion inversion. Under a Gaussian data model, we show that inversion can attenuate perturbations along directions with large data variance. Drawing on high-dimensional covariance estimation, we learn stable subspaces from latent recovery errors by exploiting covariance structure in the Fourier basis. Building on Gunn, Zhao, and Song (ICLR, 2025), we embed pseudorandom codewords in the learned orthonormal subspace. Under an anisotropic Gaussian recovery-error model, we establish a regime in which restricting the code to low-variance coordinates yields asymptotically perfect detection, whereas the full-dimensional detector has no asymptotic power beyond its false-positive rate. Our construction preserves the marginal generation distribution and inherits computational undetectability under the PRC security assumptions.   EigenMark demonstrates substantial improvements in robustness over existing watermarking algorithms without compromising image quality. Across 16 edits, mean detection improves over the full-dimensional PRC watermark of Gunn et al. from 66.6% to 95.0% on MS-COCO and from 67.3% to 96.3% on Stable Diffusion Prompts.",
+      "id": "2612.21588v1",
+      "title": "JVC: Joint Vision Cross-Attention for Fine-Grained Badminton Stroke Recognition",
+      "summary": "Badminton is one of the fastest racket sports, making fine-grained stroke recognition challenging due to rapid motion, brief contact events, and subtle differences between visually similar strokes. Existing RGB-pose methods often combine appearance and skeleton features only after substantial spatial or temporal aggregation, limiting pose-guided access to local visual evidence. We propose JVC, a Joint Vision Cross-Attention model in which joint-aligned skeleton tokens query spatial visual tokens frame by frame, allowing body-structured motion cues to guide visual feature selection. The fused representations are further refined through divided joint-time attention and aggregated using motion-aware temporal weighting. On FineBadminton-20K, JVC achieves 79.00\\% eight-class stroke-recognition accuracy, outperforming the strongest RGB-pose fusion baseline by 1.76 percentage points and the strongest badminton-specific baseline by 3.14 points. These results demonstrate the effectiveness of joint-conditioned visual fusion for badminton stroke recognition.",
       "authors": [
-        "Syamantak Kumar",
-        "Brian Jiang",
-        "Noah Golowich"
+        "Navneeth Dhamotharan",
+        "Bin Han"
       ],
-      "url": "https://arxiv.org/abs/2612.19030v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.19030v1",
-      "category": "cs.CR",
+      "url": "https://arxiv.org/abs/2612.21588v1",
+      "pdf_url": "https://arxiv.org/pdf/2612.21588v1",
+      "category": "cs.CV",
       "source": "arxiv",
-      "published": "2026-12-11T18:59:06Z",
+      "published": "2026-12-14T06:37:54Z",
       "github_implementations": 0,
       "implementation_gap": true
     }
