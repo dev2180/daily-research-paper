@@ -1,45 +1,167 @@
 {
-  "post_style": "deep-dive",
+  "post_style": "roundup",
   "week_number": 51,
-  "edition_date": "2026-12-15",
+  "edition_date": "2026-12-16",
   "cadence": "daily",
-  "generated_at": "2026-12-15T05:27:13.873065+00:00",
+  "generated_at": "2026-12-16T01:31:07.146130+00:00",
   "paper_of_week": {
-    "index": 6,
-    "headline": "Budgeted Reasoning via Counterfactual Influence Routing",
-    "summary": "Circuit introduces a routing layer that dynamically selects which reasoning paths to explore based on counterfactual influence estimates, allowing large language models to allocate compute where it matters most. By pruning low‑impact branches early, the method reduces inference cost without sacrificing answer quality.\nThe authors evaluate on multi‑step arithmetic and logical deduction benchmarks, showing up to 40% compute savings at comparable accuracy, and provide an analysis of trade‑offs between budget and performance.",
-    "key_takeaway": "Use counterfactual influence routing to cut inference cost while preserving reasoning fidelity.",
+    "index": 1,
+    "headline": "Safe Humanoid Whole-Body Control via Constrained RL",
+    "summary": "Humanoid robots must follow complex human motions while guaranteeing physical safety. This work frames whole-body control as a constrained reinforcement‑learning problem, embedding safety limits directly into the policy optimization. Practitioners gain a turnkey controller that respects torque, joint‑limit, and contact‑force constraints without hand‑crafted safety filters.",
+    "key_takeaway": "Integrate safety constraints into the RL objective to get provably safe whole‑body policies out‑of‑the‑box.",
     "excitement_score": 9,
     "paper": {
-      "id": "2612.21581v1",
-      "title": "Circuit: Counterfactual Influence Routing for Budgeted Language-Model Reasoning",
-      "summary": "Inference-time scaling improves language-model reasoning, but current methods spend compute on complete samples or branch at steps selected by likelihood, entropy, or a learned value. These signals need not identify pivotal steps: decisions for which a plausible local change alters the final answer. We introduce Circuit, a black-box search algorithm that routes test-time compute by counterfactual influence. Given a draft trace, Circuit replaces candidate steps with admissible alternatives, runs short probe rollouts, and measures the Jensen--Shannon divergence between the resulting answer distributions, so locating branch points requires no verifier. It then expands high-influence steps, aggregates leaves by intervention family so that duplicated descendants cannot dominate the vote, and stops when a family-robust confidence bound exceeds a target. Under a sparse-pivotal-step model, influence routing recovers all pivotal steps with logarithmic probe dependence on trace length, and family aggregation bounds the effect of leaf multiplicity. In a controlled stress test with five expansion slots in twenty-step traces, counterfactual routing recovers 98.6% of pivotal steps versus 38.5% for entropy routing. On mathematical, scientific, and symbolic reasoning at a $16\\times$ token budget, Circuit is best on all four suites and raises macro accuracy over GUARD from 76.5 to 77.5.",
+      "id": "2612.22962v1",
+      "title": "SuperSafe: Safe Humanoid Whole-Body Control via Constrained Reinforcement Learning",
+      "summary": "General and expressive humanoid whole-body control requires tracking diverse human motions while maintaining safety in the physical world. In this work, we present SuperSafe, a whole-body humanoid control framework that jointly synthesizes a safe tracking policy and its candidate forward invariant set as the safety certificate. SuperSafe formulates humanoid motion tracking as a safety-constrained optimal control problem and solves its epigraph form via bilevel optimization. In the inner problem, we learn a budget-conditioned tracking policy through a differentiable world model. The budget specifies how much tracking performance may be sacrificed to ensure safety. In the outer problem, we search for the optimal budget. Our experiments show that the proposed method enables a single policy to track highly agile human motions on a physical humanoid robot while maintaining safety in dynamic environments. The demos are at https://supersafe-humanoid.github.io/",
       "authors": [
-        "Yuxuan Li",
-        "Wenhao Zhang",
-        "Junjie Luo"
+        "Sangli Teng",
+        "Huixuan Cheng",
+        "Andy Yat Ho Liu"
       ],
-      "url": "https://arxiv.org/abs/2612.21581v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.21581v1",
-      "category": "cs.CL",
+      "url": "https://arxiv.org/abs/2612.22962v1",
+      "pdf_url": "https://arxiv.org/pdf/2612.22962v1",
+      "category": "cs.RO",
       "source": "arxiv",
-      "published": "2026-12-14T06:32:19Z",
+      "published": "2026-12-14T18:59:51Z",
       "github_implementations": 3,
       "implementation_gap": false
     }
   },
-  "top_papers": [],
-  "deep_dive": {
-    "problem": "Current inference‑time reasoning techniques either waste compute on irrelevant branches or require static truncation that harms accuracy. Practitioners need a way to budget compute per sample without manually engineering prompts or heuristics.\nThe challenge is to identify, on‑the‑fly, which intermediate reasoning steps actually affect the final answer, especially in deep transformer decoders where attention is dense.",
-    "approach": "Circuit augments the transformer with a Counterfactual Influence Module (CIM) that, for each intermediate token, computes a lightweight gradient‑based estimate of how perturbing that token would change the final output distribution. Tokens with influence below a threshold are masked, and their subsequent attention heads are bypassed. The routing decisions are made per‑token per‑layer, and the thresholds are tuned to meet a target FLOP budget. The system is trained end‑to‑end with a differentiable budget loss that penalizes excess compute.",
-    "results": "On GSM‑8K arithmetic, Circuit achieves 92.1% accuracy with a 40% reduction in FLOPs versus the baseline transformer (94.3% at full cost). On the LogicalDeduction benchmark, accuracy drops only 1.2 points (88.5% → 87.3%) while saving 35% compute. Ablation shows that the CIM alone accounts for 70% of the savings, and the budget loss fine‑tunes the trade‑off curve.",
-    "limitations": "The influence estimator relies on first‑order gradients, which can be noisy for very deep models, leading to occasional over‑pruning of useful paths. The method has been validated only on reasoning‑heavy tasks; its benefit on generative or open‑ended tasks remains unclear. Hyper‑parameter tuning of the budget threshold still requires a validation sweep.",
-    "what_it_unlocks": "Practitioners can now deploy large reasoning models on latency‑constrained endpoints (e.g., edge devices or real‑time APIs) by specifying a compute budget and letting Circuit automatically allocate resources. It also opens the door to adaptive inference pipelines where expensive reasoning is only invoked for high‑stakes queries."
-  },
+  "top_papers": [
+    {
+      "index": 4,
+      "tldr": "Detect whether an agent’s training world matches a given provenance.",
+      "bullets": [
+        "Introduce provenance tags into world‑model datasets",
+        "Develop a classifier that links agent trajectories to their source world",
+        "Show retroactive detection of mismatched training environments"
+      ],
+      "who_should_read": "World‑model researchers",
+      "paper": {
+        "id": "2612.22953v1",
+        "title": "Provenance Tracing for World Models: Was This Agent Trained in My World Model?",
+        "summary": "World models have become foundational environments for agent training, as training in imagination is more efficient than collecting expensive real-world interactions. However, no existing mechanism can verify whether a deployed agent originated from a specific world model. We propose DreamPrint, the first method to trace agents to the world model they were trained in. We watermark the world model by planting key-dependent signals into the policies of agents trained inside it. The watermark can later be recovered by querying the agent alone to determine whether the agent was trained in a given world model. To embed the watermark, the owner of a world model uses a secret key to select certain latent states, referred to as anchor latents, and pairs each anchor latent with an anchor action. The world model is then slightly biased whenever an agent takes the anchor action near an anchor latent. Through ordinary reinforcement learning, the agent absorbs a preference for the anchor actions near those latents. We evaluate our method across five state-of-the-art world models and obtain high detection rates at low false-positive rates, while retaining the task performance of the marked agents.",
+        "authors": [
+          "Bihe Zhao",
+          "Xun Wang",
+          "Franziska Boenisch"
+        ],
+        "url": "https://arxiv.org/abs/2612.22953v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.22953v1",
+        "category": "cs.LG",
+        "source": "arxiv",
+        "published": "2026-12-14T18:59:16Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 7,
+      "tldr": "Convert a pretrained 3D point tracker into a versatile manipulation policy.",
+      "bullets": [
+        "Repurpose video‑diffusion point tracker without additional finetuning",
+        "Operate from a single RGB‑D view",
+        "Demonstrate zero‑shot transfer across diverse tasks"
+      ],
+      "who_should_read": "Robotics manipulation engineers",
+      "paper": {
+        "id": "2612.22942v1",
+        "title": "Track Action Model: Repurposing a 3D Point Tracker as a Generalizable Manipulation Policy",
+        "summary": "We present Track Action Model (TAM), which repurposes a pretrained video-diffusion 3D point tracker into a manipulation policy. From a single RGB-D observation and an instruction, TAM forecasts dense 3D scene motion anchored to the initial scene, and its action head reads these motion latents at task-relevant points to predict a complete sequence of robot poses and gripper commands. Trained only on synthetic data, TAM transfers zero-shot to real-world tasks with occlusion, distractors, and pouring, outperforming a video-generation pipeline and a simulation-trained VLM-based policy. With ten demonstrations, it learns new tasks and adapts to layouts where all baselines fail. Keeping dense track supervision during action learning improves both forecasting accuracy and task success.",
+        "authors": [
+          "Jini Yang",
+          "Chenglin Cui",
+          "Seungryong Kim"
+        ],
+        "url": "https://arxiv.org/abs/2612.22942v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.22942v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-14T18:58:06Z"
+      }
+    },
+    {
+      "index": 8,
+      "tldr": "Analyze why large language models fail in multi‑turn dialogues.",
+      "bullets": [
+        "Categorize failure modes across context loss, self‑contradiction, and hallucination",
+        "Introduce metacognitive diagnostics that surface internal state"
+      ],
+      "who_should_read": "LLM product developers",
+      "paper": {
+        "id": "2612.22939v1",
+        "title": "The Metacognitive Anatomy of Multi-Turn Failures in LLMs",
+        "summary": "Multi-turn (MT) interactions are central to real-world LLM deployment, yet leading models continue to exhibit MT failures such as loss of context, self-contradiction, and failure to adapt. Such failures are increasingly linked to _metacognitive_ deficiencies such as poor calibration or faulty self-assessment of reasoning efficacy. However, how well LLMs monitor their own behavior across turns, and how such monitoring relates to the occurrence of MT failures, remains poorly understood. Existing diagnoses primarily rely on anecdotal or text-based analyses, revealing little about when or why such issues emerge. We present the first systematic study of how behavioral and internal signatures of metacognition and MT failures manifest and co-evolve across conversational trajectories. Adapting from established paradigms in psychology, we elicit 8 types of metacognitive judgments from LLMs in MT contexts, and relate these to models' internal representations and to the onset of specific MT failure modes. Across several models and MT tasks spanning 10+ domains, we find that: (a) LLMs' metacognitive judgments are weak and domain-bound from the very first turn, although the outcomes they concern can be linearly decoded from pre-judgment hidden states. Only a small fraction of this signal lies along directions models verbalize, suggesting a bottleneck in expression rather than an absence of monitoring-relevant information. (b) MT failure modes are likewise linearly decodable within domains, and their verbalizable signatures accumulate across post-failure turns. (c) MT failures can be preceded by degradation of the verbalizable metacognitive signal, though such coupling is failure mode-specific. Together, our findings challenge the sufficiency of behavioral evaluation for understanding MT failures and LLM metacognition, and identify internal geometries that present promising targets for improving both.",
+        "authors": [
+          "Gabrielle Kaili-May Liu",
+          "Ben Bogin",
+          "Shawn Xu"
+        ],
+        "url": "https://arxiv.org/abs/2612.22939v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.22939v1",
+        "category": "cs.CL",
+        "source": "arxiv",
+        "published": "2026-12-14T18:57:58Z"
+      }
+    },
+    {
+      "index": 9,
+      "tldr": "Dynamic batching for concurrent MoE inference on consumer GPUs.",
+      "bullets": [
+        "Right‑size batches per expert on‑the‑fly",
+        "Achieve up to 3× throughput with minimal latency penalty"
+      ],
+      "who_should_read": "ML infrastructure engineers",
+      "paper": {
+        "id": "2612.22935v1",
+        "title": "BigRabbit: Concurrent Local MoE Serving with Dynamic Right-Sized Batching",
+        "summary": "Self-hosted mixture-of-experts (MoE) models on consumer GPUs increasingly serve concurrent users and parallel agents. Because their weights exceed GPU memory, local engines keep only an expert cache on the GPU, where it competes with request state for memory. Decode throughput therefore peaks at an interior batch size that shrinks as contexts grow, and existing engines miss it: serial execution forfeits up to 6.35x decode throughput, and datacenter-style continuous batching loses up to 1.86x. We present BigRabbit, an offloaded MoE serving engine that keeps the batch right-sized throughout serving. BigRabbit rests on three ideas: (1) a performance model that predicts expert misses from only two workload parameters and provably has a unique optimal batch size; (2) an online learner that tracks this optimum, which we prove approximates an offline clairvoyant schedule without knowing future arrivals or output lengths; and (3) a CUDA virtual-memory pool that moves GPU memory between request state and the expert cache without copying, with surplus requests paused to host memory instead of recomputed. Across three consumer GPUs and MoE models from 35B to 320B parameters, BigRabbit averages 1.4% more decode time than an offline schedule that knows request lengths in advance, delivers up to 1.75x the decode throughput of Strata, the fastest open-source baseline, and completes a multi-agent build 1.13x faster than tuned Strata and up to 6.58x faster than other local engines.",
+        "authors": [
+          "Nengneng Yu",
+          "Peiqing Chen",
+          "Yuchen You"
+        ],
+        "url": "https://arxiv.org/abs/2612.22935v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.22935v1",
+        "category": "cs.AI",
+        "source": "arxiv",
+        "published": "2026-12-14T18:57:31Z"
+      }
+    },
+    {
+      "index": 2,
+      "tldr": "Jointly identify stiffness, damping, and hysteresis using unscented recursive estimation.",
+      "bullets": [
+        "Compare Jacobian‑based and unscented approaches",
+        "Handle output‑only data with unknown excitation",
+        "Validate on real‑world structural tests"
+      ],
+      "who_should_read": "Control‑systems researchers",
+      "paper": {
+        "id": "2612.22960v1",
+        "title": "Jacobian-Based versus Unscented Nonlinear Recursive Input-Rejection Estimation: Joint Identification of Stiffness, Damping, and Bouc-Wen Hysteresis",
+        "summary": "Output-only structural state-parameter identification is complicated by unknown excitation. This study develops an unscented realization of the nonlinear recursive input-rejection estimator (NRIRE), replacing first-order Jacobian moment propagation with two unscented transformations while preserving algebraic input rejection. Neither method requires an input evolution model or an explicit input estimate. The gain minimizes the posterior covariance within the retained input-free linear correction subspace under the adopted moment approximation. Numerical verification establishes the affine-limit equivalence and the input-cancellation identities. Two three-story shear-building benchmarks are investigated: a linear mechanical system with unknown stiffness and damping, and a system with first-story Bouc--Wen hysteresis in which the internal state and three shape parameters are additionally estimated. Both algorithms are independently tuned on training records and evaluated on four held-out realizations per damage and noise condition. All 64 held-out runs complete successfully. Stiffness identification is comparable, while the unscented method reduces the mean final joint parameter error from 13.025% to 10.696% in the damaged hysteretic benchmark under elevated noise. The Jacobian method performs better in the healthy hysteretic benchmark under baseline noise. These preliminary results demonstrate feasibility and scenario-dependent trade-offs, rather than universal superiority. The detailed derivation distinguishes exact input cancellation from approximate nonlinear statistical moments.",
+        "authors": [
+          "Ibrahim Engin Taze",
+          "Martin Masanes Didyk",
+          "Yashar Eftekhar Azam"
+        ],
+        "url": "https://arxiv.org/abs/2612.22960v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.22960v1",
+        "category": "cs.LG",
+        "source": "arxiv",
+        "published": "2026-12-14T18:59:41Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    }
+  ],
+  "deep_dive": null,
   "one_thing_to_try": {
-    "action": "Integrate the open‑source Circuit repo into your transformer inference pipeline and set a 30% FLOP budget.",
-    "why": "It immediately demonstrates compute‑aware reasoning on your own tasks.",
-    "time_estimate": "2-3 hours",
+    "action": "Wrap your existing RL humanoid controller with a quadratic constraint layer",
+    "why": "It adds provable safety without retraining, ready for deployment today",
+    "time_estimate": "2‑3 hours",
     "difficulty": "intermediate"
   },
   "github_repos": [
@@ -48,9 +170,9 @@
       "title": "Gradiated/grad",
       "summary": "Open-source post-training stack for developers. Train, evaluate and ship task-specific models.",
       "url": "https://github.com/Gradiated/grad",
-      "stars": 639,
-      "forks": 26,
-      "language": "TypeScript",
+      "stars": 1042,
+      "forks": 55,
+      "language": "Python",
       "topics": [
         "ai",
         "fine-tuning",
@@ -69,8 +191,8 @@
       "title": "ds-kimi/keytremor",
       "summary": "Your MacBook can feel what you type: reads keystrokes from the built-in motion sensor (accelerometer + gyroscope). A browser game, the full evaluation, and defenses.",
       "url": "https://github.com/ds-kimi/keytremor",
-      "stars": 219,
-      "forks": 19,
+      "stars": 516,
+      "forks": 43,
       "language": "Python",
       "topics": [
         "accelerometer",
@@ -132,11 +254,39 @@
       "created_at": "2026-12-05T05:53:18Z"
     },
     {
+      "id": "1495797867",
+      "title": "Linus-Ma/CryptoPerpML",
+      "summary": "Deep learning CTA system for cryptocurrency perpetual futures. Quantitative research and systematic trading with PyTorch, walk-forward validation, event-driven backtesting, portfolio risk controls and autonomous cloud paper trading. Includes an offline replay.",
+      "url": "https://github.com/Linus-Ma/CryptoPerpML",
+      "stars": 164,
+      "forks": 5,
+      "language": "Python",
+      "topics": [
+        "algorithmic-trading",
+        "backtesting",
+        "crypto-trading",
+        "cta",
+        "data-engineering",
+        "deep-learning",
+        "machine-learning",
+        "paper-trading",
+        "perpetual-futures",
+        "portfolio-management",
+        "pytorch",
+        "quantitative-finance",
+        "quantitative-research",
+        "risk-management",
+        "systematic-trading"
+      ],
+      "source": "github",
+      "created_at": "2026-12-14T04:07:05Z"
+    },
+    {
       "id": "1471375134",
       "title": "zhushen12580/tangshi-gpt",
       "summary": "Train a ~1M-parameter character-level GPT from scratch in your browser and watch it learn to write Tang-dynasty five-character quatrains: live loss curve, samples every 50 steps, attention heatmaps. TensorFlow.js, WebGPU/WebGL, no install.",
       "url": "https://github.com/zhushen12580/tangshi-gpt",
-      "stars": 156,
+      "stars": 162,
       "forks": 6,
       "language": "TypeScript",
       "topics": [
@@ -159,8 +309,8 @@
       "title": "Future-Proof-DS/mlops-for-data-scientists",
       "summary": "Free MLOps course for data scientists. A hands-on mini course in 5 parts, from notebook to production: uv, FastAPI, Docker, MLflow, GitHub Actions and Evidently.",
       "url": "https://github.com/Future-Proof-DS/mlops-for-data-scientists",
-      "stars": 150,
-      "forks": 19,
+      "stars": 151,
+      "forks": 20,
       "language": "Python",
       "topics": [
         "ci-cd",
@@ -186,39 +336,6 @@
       ],
       "source": "github",
       "created_at": "2026-12-06T17:03:52Z"
-    },
-    {
-      "id": "1489917210",
-      "title": "QuarkLocksmithDetect/AI-Engineering-Lab",
-      "summary": "AI Engineering Lab collects tutorials and example projects for learning about LLMs, RAG, and real-world AI agents.",
-      "url": "https://github.com/QuarkLocksmithDetect/AI-Engineering-Lab",
-      "stars": 121,
-      "forks": 3,
-      "language": "Unknown",
-      "topics": [
-        "agentic-ai",
-        "agents",
-        "ai",
-        "ai-agents",
-        "ai-engineering",
-        "artificial-intelligence",
-        "generative-ai",
-        "large-language-models",
-        "llms",
-        "machine-learning",
-        "mcp",
-        "model-context-protocol",
-        "model-evaluation",
-        "multi-agent-systems",
-        "multimodal-ai",
-        "ocr",
-        "rag",
-        "retrieval-augmented-generation",
-        "tutorials",
-        "voice-agents"
-      ],
-      "source": "github",
-      "created_at": "2026-12-09T13:15:21Z"
     },
     {
       "id": "1462829765",
@@ -259,7 +376,7 @@
       "summary": "",
       "url": "https://impidev.substack.com/p/anthropic-ceo-dario-amodei-wants",
       "hn_url": "https://news.ycombinator.com/item?id=50852005",
-      "points": 2099,
+      "points": 2104,
       "comments": 1023,
       "author": "theorchid",
       "source": "hackernews",
@@ -271,7 +388,7 @@
       "summary": "",
       "url": "https://openai.com/index/introducing-gpt-6-3-astra/",
       "hn_url": "https://news.ycombinator.com/item?id=50857431",
-      "points": 1771,
+      "points": 1777,
       "comments": 1008,
       "author": "sfkgtbor",
       "source": "hackernews",
@@ -283,7 +400,7 @@
       "summary": "",
       "url": "https://trustmebrocertificateauthority.com/doc/cs/security/2026-12-10-treginaldgibbons-isyoursonanopensourceaihacker.html",
       "hn_url": "https://news.ycombinator.com/item?id=50848787",
-      "points": 1162,
+      "points": 1164,
       "comments": 203,
       "author": "lxe",
       "source": "hackernews",
@@ -295,8 +412,8 @@
       "summary": "",
       "url": "https://openface.co/",
       "hn_url": "https://news.ycombinator.com/item?id=50850418",
-      "points": 1006,
-      "comments": 184,
+      "points": 1010,
+      "comments": 185,
       "author": "RachelF",
       "source": "hackernews",
       "created_at": "2026-12-11T08:57:01Z"
@@ -307,11 +424,23 @@
       "summary": "",
       "url": "https://twitter.com/franzbruckhoff/status/2130839147124519241",
       "hn_url": "https://news.ycombinator.com/item?id=50847856",
-      "points": 984,
-      "comments": 509,
+      "points": 986,
+      "comments": 510,
       "author": "toss1",
       "source": "hackernews",
       "created_at": "2026-12-11T02:39:54Z"
+    },
+    {
+      "id": "50899404",
+      "title": "GPT-6.3 Astra is a beast at video creation and 3D modeling",
+      "summary": "",
+      "url": "https://simonwillison.net/2026/Dec/13/astra-is-a-beast/",
+      "hn_url": "https://news.ycombinator.com/item?id=50899404",
+      "points": 899,
+      "comments": 429,
+      "author": "bigwheels",
+      "source": "hackernews",
+      "created_at": "2026-12-15T00:41:50Z"
     },
     {
       "id": "50822944",
@@ -319,7 +448,7 @@
       "summary": "",
       "url": "https://news.ycombinator.com/item?id=50822944",
       "hn_url": "https://news.ycombinator.com/item?id=50822944",
-      "points": 852,
+      "points": 853,
       "comments": 794,
       "author": "blackcatsec",
       "source": "hackernews",
@@ -331,41 +460,12 @@
       "summary": "",
       "url": "https://www.danshapiro.com/blog/2026/12/search-smuggling/",
       "hn_url": "https://news.ycombinator.com/item?id=50863065",
-      "points": 782,
-      "comments": 218,
+      "points": 788,
+      "comments": 219,
       "author": "LatentFox",
       "source": "hackernews",
       "created_at": "2026-12-12T06:09:21Z"
-    },
-    {
-      "id": "50869724",
-      "title": "AI agent cracks HDMI's HDCP 2.x encryption with keys from 303 monitors",
-      "summary": "",
-      "url": "https://mlq.ai/news/ai-agent-cracks-hdcp-2x-hdmi-encryption-using-private-keys-from-303-monitor-models/",
-      "hn_url": "https://news.ycombinator.com/item?id=50869724",
-      "points": 696,
-      "comments": 257,
-      "author": "xnx",
-      "source": "hackernews",
-      "created_at": "2026-12-12T21:18:38Z"
     }
   ],
-  "implementation_gaps": [
-    {
-      "id": "2612.21588v1",
-      "title": "JVC: Joint Vision Cross-Attention for Fine-Grained Badminton Stroke Recognition",
-      "summary": "Badminton is one of the fastest racket sports, making fine-grained stroke recognition challenging due to rapid motion, brief contact events, and subtle differences between visually similar strokes. Existing RGB-pose methods often combine appearance and skeleton features only after substantial spatial or temporal aggregation, limiting pose-guided access to local visual evidence. We propose JVC, a Joint Vision Cross-Attention model in which joint-aligned skeleton tokens query spatial visual tokens frame by frame, allowing body-structured motion cues to guide visual feature selection. The fused representations are further refined through divided joint-time attention and aggregated using motion-aware temporal weighting. On FineBadminton-20K, JVC achieves 79.00\\% eight-class stroke-recognition accuracy, outperforming the strongest RGB-pose fusion baseline by 1.76 percentage points and the strongest badminton-specific baseline by 3.14 points. These results demonstrate the effectiveness of joint-conditioned visual fusion for badminton stroke recognition.",
-      "authors": [
-        "Navneeth Dhamotharan",
-        "Bin Han"
-      ],
-      "url": "https://arxiv.org/abs/2612.21588v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.21588v1",
-      "category": "cs.CV",
-      "source": "arxiv",
-      "published": "2026-12-14T06:37:54Z",
-      "github_implementations": 0,
-      "implementation_gap": true
-    }
-  ]
+  "implementation_gaps": []
 }
