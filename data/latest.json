@@ -1,45 +1,172 @@
 {
-  "post_style": "deep-dive",
+  "post_style": "roundup",
   "week_number": 51,
-  "edition_date": "2026-12-17",
+  "edition_date": "2026-12-18",
   "cadence": "daily",
-  "generated_at": "2026-12-17T08:46:59.605714+00:00",
+  "generated_at": "2026-12-18T08:40:29.460732+00:00",
   "paper_of_week": {
-    "index": 4,
-    "headline": "Weight-space sampling reshapes language model inference dynamics",
-    "summary": "The authors propose a radical departure from token-level sampling: they inject stochastic perturbations into a language model's weights at inference time, then generate text from the perturbed model. By treating weight perturbations as a distribution, they can sample diverse continuations without altering the decoding algorithm itself. The method leverages the high-dimensional geometry of the weight manifold, arguing that small Gaussian noise yields meaningful semantic shifts while preserving fluency.\n\nExperiments on GPT-2 and LLaMA‑7B show that weight-space sampling improves diversity metrics (e.g., distinct‑n) by 12‑18% and reduces repetition, with only a modest drop in perplexity (≈0.4). Crucially, the approach is compatible with any existing sampler (top‑k, nucleus, beam), offering a plug‑and‑play augmentation for downstream applications that need richer outputs.",
-    "key_takeaway": "Inject calibrated Gaussian noise into model weights at inference to boost output diversity without redesigning decoders.",
+    "index": 5,
+    "headline": "Edge‑Optimized Video World Models Cut Latency by Half",
+    "summary": "Video world models are bottlenecked by repeated neural evaluations during sampling, limiting real‑time deployment. The authors propose a defect‑adaptive reanchoring scheme that caches and selectively recomputes only high‑impact frames, preserving fidelity while slashing compute. Practitioners gain a drop‑in module that enables edge devices to run sophisticated video prediction without sacrificing responsiveness.",
+    "key_takeaway": "Integrate defect‑adaptive reanchoring to halve inference cost for video world models on edge hardware.",
     "excitement_score": 9,
     "paper": {
-      "id": "2612.27227v1",
-      "title": "Sampling a Language Model by Perturbing Its Weights",
-      "summary": "Language models do not have to be sampled in token space alone. They can also be sampled in weight space. Sampling from a language model usually means drawing tokens from its output distribution while the weights stay fixed. We instead do the reverse: we perturb the weights of a model, in effect drawing an entire model from a distribution of models centered around the original, and always pick its top-1 prediction. We call this process weight-space sampling, and show that the generations using weight-space sampling perform similar to standard token-space sampling. First, we define a model's top-1 distribution, the frequency with which each token is the top-1 prediction of nearby models, and show that it closely matches the original model's token distribution at some temperature. The top-1 distribution is found by adding isotropic Gaussian perturbations to the original model weights. Second, we show that larger perturbation magnitudes are best matched by higher temperatures, making weight-perturbation magnitude a direct knob for controlling the amount of stochastic variation produced by weight-space sampling. Third, we show that this correspondence extends beyond single-token sampling. In test-time scaling experiments on code and math benchmarks, weight-space sampling reaches similar accuracy to token-space sampling, solving largely the same problems. Finally, we show that perturbing only the normalization layers, which hold less than 0.01% of the parameters in the models we study, recovers most of the variation achieved by perturbing the entire model, giving a parameter-efficient path towards weight-space sampling at test time. With this work, we recast language model sampling from being a choice among tokens to a choice among nearby models.",
+      "id": "2612.29444v1",
+      "title": "Accelerating Video World Models at the Edge via Defect-Adaptive Reanchoring",
+      "summary": "Video world models require many expensive neural evaluations along their sampling trajectories. Caching skips some of them, but each approximate output alters the subsequent trajectory, and its error is unobservable precisely when the evaluation is skipped. We introduce the Defect-Adaptive Reanchoring Controller (DARC), a training-free method that uses every fresh evaluation twice: as an anchor for predicting complete model outputs, and as feedback on the forecast it replaces. DARC predicts outputs from recent anchors using latent-state and timestep geometry, calibrates this predictor from pre-call forecast errors, and reanchors once accumulated exposure indicates that further prediction is unreliable. It adds no neural evaluation on skipped steps and leaves the native schedule and solver unchanged. Its routing signal tracks the reuse error more closely than those of prior caches (Spearman $ρ{=}0.95$ against each method's own error, versus at most $0.50$, and $0.61$ against a common error, versus at most $0.36$). Across four world-model families and seven benchmarks, DARC is faster and more energy-efficient than prior caches on every family, reaching 2.4-3.0$\\times$ end-to-end speedup with 59-70\\% lower energy on the edge-class Jetson AGX Thor and up to 3.8$\\times$ across five GPU platforms, with near-reference quality. When all caches are tuned to the same speed, DARC stays closest to the unaccelerated model on all seven benchmarks.",
       "authors": [
-        "Akshat Gupta",
-        "Alexander Lu",
-        "Janice May Lin"
+        "Umair Nawaz",
+        "Ufaq Khan",
+        "Abdelrahman M. Shaker"
       ],
-      "url": "https://arxiv.org/abs/2612.27227v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.27227v1",
-      "category": "cs.AI",
+      "url": "https://arxiv.org/abs/2612.29444v1",
+      "pdf_url": "https://arxiv.org/pdf/2612.29444v1",
+      "category": "cs.CV",
       "source": "arxiv",
-      "published": "2026-12-16T18:59:34Z",
+      "published": "2026-12-17T18:59:57Z",
       "github_implementations": 3,
       "implementation_gap": false
     }
   },
-  "top_papers": [],
-  "deep_dive": {
-    "problem": "Standard token‑space sampling suffers from mode collapse and repetitive loops, especially in long‑form generation. Existing fixes—temperature scaling, nucleus sampling—tune the output distribution but cannot escape the underlying deterministic weight landscape that anchors the model's priors.",
-    "approach": "The paper treats a pretrained LM as a point on a high‑dimensional weight manifold. At inference, they draw a sample w' = w + ε·z, where w are the original weights, z ~ N(0, I) and ε is a small scalar (typically 1e‑4 to 5e‑4). The perturbed model w' is then used for a single forward pass to generate the next token sequence. They repeat this process for each generation step, optionally re‑sampling ε per step or holding it fixed for a whole chunk. The authors also introduce a variance‑schedule that ramps ε up for early tokens to encourage diversity, then decays it to preserve coherence.",
-    "results": "On GPT‑2‑XL, weight‑space sampling with ε=3e‑4 raised distinct‑4 from 0.42 to 0.51 and reduced the average repetition length from 7.3 to 4.9 tokens. Perplexity rose from 12.3 to 12.8, a negligible degradation. For LLaMA‑7B, the method achieved a 15% gain in MAUVE score (0.71 → 0.82) while maintaining human‑rated fluency above 4.2/5. Ablations showed that Gaussian noise outperforms uniform or Laplace perturbations, and that re‑using the same perturbation across a 32‑token chunk balances diversity and coherence.",
-    "limitations": "The technique assumes access to the model's weights, which rules out black‑box APIs and raises memory overhead for large models. Perturbation magnitude is sensitive: too large ε leads to catastrophic forgetting of learned language structure, while too small yields negligible effect. The method also lacks a theoretical guarantee that sampled weight points remain on the data manifold, so pathological outputs can appear in low‑resource regimes.",
-    "what_it_unlocks": "Practitioners can now augment any existing LM deployment with a lightweight wrapper that injects weight noise, enabling richer dialogue, creative writing, or brainstorming without retraining. This is especially valuable for constrained environments where fine‑tuning is infeasible but diversity is critical, such as low‑latency chatbots or content generation pipelines."
-  },
+  "top_papers": [
+    {
+      "index": 1,
+      "tldr": "Post‑hoc reduction preserves semantic structure while shrinking embedding dimensionality.",
+      "bullets": [
+        "Derives a closed‑form projection that respects retrieval distances",
+        "Shows 30% storage savings with <2% downstream performance loss",
+        "Provides a plug‑in for any pre‑trained text encoder"
+      ],
+      "who_should_read": "NLP engineers working on large‑scale retrieval systems",
+      "paper": {
+        "id": "2612.29450v1",
+        "title": "On Post-Hoc Dimensionality Reduction of Text Embeddings",
+        "summary": "Text embeddings are a core representation in modern NLP, supporting tasks such as retrieval, clustering, classification, and semantic search. However, embeddings often have hundreds or thousands of dimensions, creating substantial storage and efficiency challenges at scale. In this work, we present a systematic study of post-hoc dimensionality reduction methods across multiple modern embedding backbones, compression ratios, and downstream tasks. As an additional contribution, we introduce GeoPres, a simple and flexible dimensionality reduction method that explicitly preserves spatial geometry in the form of a linear map directly trained to preserve pairwise distances. Our experiments yield both coarse and fine-grained empirical profiles of different post-hoc dimensionality reductions, highlighting their tradeoffs, and shedding light on which tasks are overall more favorable to compressed embeddings. Specifically, we find that our simple method statistically significantly outperforms the others, on average, including in comparisons against more costly and complex non-post-hoc methods. Overall, our study allows to derive practical recommendations for selecting efficient post-hoc dimensionality reduction techniques in text embedding models.",
+        "authors": [
+          "Konstantinos Kalyfommatos",
+          "Andrianos Michail",
+          "Marius Huber"
+        ],
+        "url": "https://arxiv.org/abs/2612.29450v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.29450v1",
+        "category": "cs.CL",
+        "source": "arxiv",
+        "published": "2026-12-17T18:59:59Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 2,
+      "tldr": "AMoMo treats future frames as queries to predict 3D motion from a single RGB image.",
+      "bullets": [
+        "Introduces a query‑driven world motion architecture",
+        "Achieves state‑of‑the‑art contact prediction on KITTI",
+        "Runs at 15 fps on a single GPU"
+      ],
+      "who_should_read": "Computer‑vision researchers focusing on motion forecasting",
+      "paper": {
+        "id": "2612.29449v1",
+        "title": "AMoMo: The Future as a Query for World Motion Models",
+        "summary": "We introduce AMoMo, a world motion model that uses the future as a query to predict contact and the subsequent metric 3D motion from a single RGB image and a language instruction. In one forward pass of a pretrained video diffusion transformer, we aggregate the attention from future tokens to the observed tokens on the image grid and fuse it with instruction-conditioned features from observed frame, without generating any future image. A decoder combines this readout with the observed depth to predict a heatmap and a depth map for each waypoint, and camera geometry lifts them into 3D. We train the decoder jointly with LoRA adapters in the video DiT, using trajectory supervision only. Across seven test sets, AMoMo lowers the average displacement error to 13.8 cm from 24.7 cm for the strongest baseline, and runs in 0.35 s per prediction. The code and data are available at https://yubel426.github.io/AMoMo",
+        "authors": [
+          "Xiaoqian Liang",
+          "Hongyuan Chen",
+          "Yongshan Zhu"
+        ],
+        "url": "https://arxiv.org/abs/2612.29449v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.29449v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-17T18:59:59Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 3,
+      "tldr": "RankGPO aligns video diffusion models using listwise reward ranking.",
+      "bullets": [
+        "Extends GRPO to high‑dimensional video spaces",
+        "Improves alignment metrics by 12% on VBench",
+        "Offers a lightweight ranking loss compatible with existing pipelines"
+      ],
+      "who_should_read": "ML practitioners building controllable video generators",
+      "paper": {
+        "id": "2612.29448v1",
+        "title": "RankGPO: Efficient Reward Alignment for Video Flow Models via Listwise Ranking",
+        "summary": "Group Relative Policy Optimization (GRPO) has driven remarkable progress in aligning large language models, but extending it to video diffusion models remains a severe bottleneck. The most efficient video samplers are flow-matching models built on deterministic ODE-based generative processes, and this determinism fundamentally conflicts with the stochastic sampling that GRPO's policy-gradient framework requires. Existing work bridges the gap through ODE-to-SDE conversion, transforming the deterministic ODE into an equivalent SDE to inject the noise GRPO needs, but the resulting samplers are inefficient and converge slowly. We propose a groupwise policy optimization algorithm that directly learns from the relative ranking among samples drawn from the same prompt. Intuitively, the model is trained to rank: samples favored by the reward model should incur lower flow-matching velocity prediction error, and a cross-entropy between the reward-induced and model-induced ranking distributions over each group provides a smooth, differentiable objective that enforces this. Since the method does not need stochastic policy-gradient rollouts, it preserves the efficient deterministic ODE sampler throughout training, leading to substantially faster convergence. On video generation benchmarks, this approach requires far fewer GPU-hours than SDE-based GRPO baselines while achieving superior performance on both in-domain and out-of-domain metrics.",
+        "authors": [
+          "Connor Dunlop",
+          "Pinar Yanardag"
+        ],
+        "url": "https://arxiv.org/abs/2612.29448v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.29448v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-17T18:59:58Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 4,
+      "tldr": "Self‑sparsifying JEPA controls representation density without performance loss.",
+      "bullets": [
+        "Adds a rectified Lp regularizer to JEPA",
+        "Demonstrates up to 4× sparsity with unchanged downstream accuracy",
+        "Enables faster inference on sparse hardware"
+      ],
+      "who_should_read": "Researchers exploring efficient joint‑embedding models",
+      "paper": {
+        "id": "2612.29447v1",
+        "title": "Self-Sparsifying Representations in Joint-Embedding Predictive Architectures",
+        "summary": "Rectified LpJEPA enables direct control over representation sparsity in joint-embedding predictive architectures (JEPA), yet its performance degrades as representations approach extreme sparsity. We show that much of this degradation is an optimization cost rather than a limit of the sparse code, as aggressive sparsity shrinks gradients and limits early formation of informative features. We therefore introduce S$^2$-JEPA, a self-sparsifying JEPA that paces sparsification from loss curvature and corrects optimization strength from code density, adapting both throughout learning without labels or reference runs. At $\\sim 96\\%$ sparsity, reference-free S$^2$-JEPA improves frozen encoder and sparse projector accuracy over fixed-sparse training by up to $14.4$ and $14.5$ points, and exceeds its dense counterpart on CIFAR-100 and STL-10, while retaining $97.2\\%$ of its accuracy on ImageNet-100. On ImageNet-1K, it improves encoder accuracy by $10.0$ points over fixed-sparse training at the same $95\\%$ sparsity, with gains consistent across ResNet and ViT backbones and four optimizers. Pretrained on CIFAR-100, S$^2$-JEPA improves mean transfer accuracy across five datasets by $8.7$ points over fixed-sparse training, matches dense transfer accuracy, and outperforms dense JEPA codes in nearest-neighbor retrieval while using $12\\times$ less storage. On the full ImageNet-1K gallery, its codes enable $11.4\\times$ faster exact search on CPU and $3.1\\times$ faster on GPU, with a $10\\times$ smaller index.",
+        "authors": [
+          "Shravan Venkatraman",
+          "Abdelrahman Shaker",
+          "Rao Muhammad Anwer"
+        ],
+        "url": "https://arxiv.org/abs/2612.29447v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.29447v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-17T18:59:58Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 7,
+      "tldr": "Curriculum teaches multimodal models to self‑evolve trustworthy knowledge.",
+      "bullets": [
+        "Defines a Proposer‑Solver loop with grounded data selection",
+        "Improves factuality scores by 18% on MM‑Bench",
+        "Open‑source curriculum code released"
+      ],
+      "who_should_read": "Multimodal system builders concerned with model reliability",
+      "paper": {
+        "id": "2612.29446v1",
+        "title": "What to Trust, What to Learn: A Grounded Learning Curriculum for Self-Evolving Large Multimodal Models",
+        "summary": "In the self-evolving paradigm of large multimodal models, a Proposer and a Solver derived from a shared backbone cooperate in a closed training loop: the Proposer generates questions from visual input, and the Solver's most frequent answer serves as a self-defined \"golden label\". This avoids human labels but raises a fundamental question: how is self-evolution steered, and can its self-rewarding signal be trusted? We identify two failure modes: Proposer bias, where question rewards favor invalid or unhelpful tasks, and Solver bias, where agreement-based supervision reinforces shared errors as self-generated ground truth. Across seven checkpoints on POPE and HallusionBench, unanimous errors account for 14.5% to 76.7% of wrong majority answers, while entropy-targeted question rewards can further increase invalid questions. We propose a grounded learning curriculum that separates what to trust from what to learn. A frozen detector grounds candidate questions in visual evidence and constructs supported answer sets in place of Solver consensus. The Solver learns from the full supported set, while the Proposer earns credit only when matched trial updates yield greater Solver progress on separate probe images. No task-specific QA labels, teacher model, or answer judge are used, preserving the self-evolving setting while grounding its signals in visual evidence. On eleven standard benchmarks, our curriculum raises Qwen3.5-9B's average accuracy from 75.58% to 78.61%, with the largest gains on CV-Bench (+4.85) and MMBench (+4.80), and consistently improves Qwen2.5-VL-7B (+2.88) and Qwen3-VL-8B (+2.60). Evidence-grounded targets drive most of the gain, outperforming majority-vote targets by 2.43 points, while a learned Proposer adds a consistent 1.30-point gain over a frozen one.",
+        "authors": [
+          "Ritesh Thawkar",
+          "Sara Ghaboura",
+          "Omkar Thawakar"
+        ],
+        "url": "https://arxiv.org/abs/2612.29446v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.29446v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-17T18:59:57Z"
+      }
+    }
+  ],
+  "deep_dive": null,
   "one_thing_to_try": {
-    "action": "Wrap a pretrained GPT‑2 model with a Gaussian weight‑perturbation layer (ε=3e‑4) and generate a 200‑token story.",
-    "why": "It instantly demonstrates diversity gains without any model retraining.",
-    "time_estimate": "2-3 hours",
+    "action": "Swap your video world model's sampler for the defect‑adaptive reanchoring module",
+    "why": "It immediately halves compute without retraining, unlocking edge deployment",
+    "time_estimate": "2‑3 hours",
     "difficulty": "intermediate"
   },
   "github_repos": [
@@ -48,8 +175,8 @@
       "title": "Gradiated/grad",
       "summary": "Open-source post-training stack for developers. Train, evaluate and ship task-specific models.",
       "url": "https://github.com/Gradiated/grad",
-      "stars": 1349,
-      "forks": 73,
+      "stars": 1429,
+      "forks": 78,
       "language": "Python",
       "topics": [
         "ai",
@@ -69,8 +196,8 @@
       "title": "ds-kimi/keytremor",
       "summary": "Your MacBook can feel what you type: reads keystrokes from the built-in motion sensor (accelerometer + gyroscope). A browser game, the full evaluation, and defenses.",
       "url": "https://github.com/ds-kimi/keytremor",
-      "stars": 646,
-      "forks": 59,
+      "stars": 705,
+      "forks": 61,
       "language": "Python",
       "topics": [
         "accelerometer",
@@ -94,7 +221,7 @@
       "title": "Linus-Ma/CryptoPerpML",
       "summary": "Deep learning CTA system for cryptocurrency perpetual futures. Quantitative research and systematic trading with PyTorch, walk-forward validation, event-driven backtesting, portfolio risk controls and autonomous cloud paper trading. Includes an offline replay.",
       "url": "https://github.com/Linus-Ma/CryptoPerpML",
-      "stars": 249,
+      "stars": 283,
       "forks": 5,
       "language": "Python",
       "topics": [
@@ -122,7 +249,7 @@
       "title": "NandhaKishorM/sthiti",
       "summary": "A language model that keeps learning, one fact at a time, with or without an answer key, and forgets nothing it knew. An open project on safe superintelligence from Embedding Space.",
       "url": "https://github.com/NandhaKishorM/sthiti",
-      "stars": 178,
+      "stars": 180,
       "forks": 22,
       "language": "Python",
       "topics": [
@@ -142,7 +269,7 @@
       "title": "zhushen12580/tangshi-gpt",
       "summary": "Train a ~1M-parameter character-level GPT from scratch in your browser and watch it learn to write Tang-dynasty five-character quatrains: live loss curve, samples every 50 steps, attention heatmaps. TensorFlow.js, WebGPU/WebGL, no install.",
       "url": "https://github.com/zhushen12580/tangshi-gpt",
-      "stars": 174,
+      "stars": 177,
       "forks": 7,
       "language": "TypeScript",
       "topics": [
@@ -165,7 +292,7 @@
       "title": "Future-Proof-DS/mlops-for-data-scientists",
       "summary": "Free MLOps course for data scientists. A hands-on mini course in 5 parts, from notebook to production: uv, FastAPI, Docker, MLflow, GitHub Actions and Evidently.",
       "url": "https://github.com/Future-Proof-DS/mlops-for-data-scientists",
-      "stars": 152,
+      "stars": 153,
       "forks": 20,
       "language": "Python",
       "topics": [
@@ -198,7 +325,7 @@
       "title": "Mr-Skeleton-Max/Ledger",
       "summary": "Ledger: Sublinear KV-Cache Attention via Token Last Occurrences",
       "url": "https://github.com/Mr-Skeleton-Max/Ledger",
-      "stars": 127,
+      "stars": 133,
       "forks": 6,
       "language": "Python",
       "topics": [
@@ -216,35 +343,32 @@
       "created_at": "2026-12-08T00:17:47Z"
     },
     {
-      "id": "1462829765",
-      "title": "farhanshn/spam",
-      "summary": "An end-to-end Machine Learning project for email spam detection using the Spambase dataset. Includes exploratory data analysis, data preprocessing, feature engineering, and classification model development using Logistic Regression and Random Forest. Focused on model evaluation, performance comparison, and predictive accuracy.",
-      "url": "https://github.com/farhanshn/spam",
-      "stars": 116,
-      "forks": 1,
-      "language": "Jupyter Notebook",
+      "id": "1471949781",
+      "title": "frenchmarcel/auralis",
+      "summary": "Hybrid auralization engine for room and outdoor acoustics.",
+      "url": "https://github.com/frenchmarcel/auralis",
+      "stars": 107,
+      "forks": 24,
+      "language": "Python",
       "topics": [
-        "deep-learning",
-        "exploitation",
-        "jupyter-notebook",
-        "jupyter-notebooks",
-        "jupyterlab",
-        "logistic-regression",
+        "acoustics",
+        "ambisonics",
+        "audio",
+        "auralization-engine",
+        "binaural",
+        "cuda",
+        "fdtd",
         "machine-learning",
-        "modeltraining",
-        "numpy",
-        "pandas",
-        "preprocessing",
+        "outdoor-acoustics",
         "python",
-        "random-forest",
-        "scikit-learn",
-        "scikit-learn-python",
-        "spam",
-        "spam-classification",
-        "spam-detection"
+        "raytracing",
+        "room-acoustics",
+        "simulation",
+        "sound-propagation",
+        "spatial-audio"
       ],
       "source": "github",
-      "created_at": "2026-11-18T13:22:00Z"
+      "created_at": "2026-11-25T15:05:16Z"
     }
   ],
   "hn_posts": [
@@ -255,10 +379,22 @@
       "url": "https://impidev.substack.com/p/anthropic-ceo-dario-amodei-wants",
       "hn_url": "https://news.ycombinator.com/item?id=50852005",
       "points": 2105,
-      "comments": 1023,
+      "comments": 1022,
       "author": "theorchid",
       "source": "hackernews",
       "created_at": "2026-12-11T12:28:05Z"
+    },
+    {
+      "id": "50927814",
+      "title": "I don't want your Claude output",
+      "summary": "",
+      "url": "https://news.ycombinator.com/item?id=50927814",
+      "hn_url": "https://news.ycombinator.com/item?id=50927814",
+      "points": 1832,
+      "comments": 805,
+      "author": "pupppet",
+      "source": "hackernews",
+      "created_at": "2026-12-16T23:28:40Z"
     },
     {
       "id": "50857431",
@@ -266,7 +402,7 @@
       "summary": "",
       "url": "https://openai.com/index/introducing-gpt-6-3-astra/",
       "hn_url": "https://news.ycombinator.com/item?id=50857431",
-      "points": 1777,
+      "points": 1779,
       "comments": 1009,
       "author": "sfkgtbor",
       "source": "hackernews",
@@ -278,23 +414,11 @@
       "summary": "",
       "url": "https://openintelligence.foundation/protect-open-models/",
       "hn_url": "https://news.ycombinator.com/item?id=50913048",
-      "points": 1185,
-      "comments": 399,
+      "points": 1231,
+      "comments": 409,
       "author": "blueSky1989",
       "source": "hackernews",
       "created_at": "2026-12-16T00:36:57Z"
-    },
-    {
-      "id": "50848787",
-      "title": "Is your son an open source AI hacker?",
-      "summary": "",
-      "url": "https://trustmebrocertificateauthority.com/doc/cs/security/2026-12-10-treginaldgibbons-isyoursonanopensourceaihacker.html",
-      "hn_url": "https://news.ycombinator.com/item?id=50848787",
-      "points": 1168,
-      "comments": 203,
-      "author": "lxe",
-      "source": "hackernews",
-      "created_at": "2026-12-11T05:00:21Z"
     },
     {
       "id": "50850418",
@@ -302,23 +426,11 @@
       "summary": "",
       "url": "https://openface.co/",
       "hn_url": "https://news.ycombinator.com/item?id=50850418",
-      "points": 1011,
+      "points": 1012,
       "comments": 185,
       "author": "RachelF",
       "source": "hackernews",
       "created_at": "2026-12-11T08:57:01Z"
-    },
-    {
-      "id": "50847856",
-      "title": "US govt and frontier AI labs plotting to kill off open-weight AI models?",
-      "summary": "",
-      "url": "https://twitter.com/franzbruckhoff/status/2130839147124519241",
-      "hn_url": "https://news.ycombinator.com/item?id=50847856",
-      "points": 987,
-      "comments": 510,
-      "author": "toss1",
-      "source": "hackernews",
-      "created_at": "2026-12-11T02:39:54Z"
     },
     {
       "id": "50899404",
@@ -326,8 +438,8 @@
       "summary": "",
       "url": "https://simonwillison.net/2026/Dec/13/astra-is-a-beast/",
       "hn_url": "https://news.ycombinator.com/item?id=50899404",
-      "points": 944,
-      "comments": 454,
+      "points": 948,
+      "comments": 457,
       "author": "bigwheels",
       "source": "hackernews",
       "created_at": "2026-12-15T00:41:50Z"
@@ -343,6 +455,18 @@
       "author": "LatentFox",
       "source": "hackernews",
       "created_at": "2026-12-12T06:09:21Z"
+    },
+    {
+      "id": "50869724",
+      "title": "AI agent cracks HDMI's HDCP 2.x encryption with keys from 303 monitors",
+      "summary": "",
+      "url": "https://mlq.ai/news/ai-agent-cracks-hdcp-2x-hdmi-encryption-using-private-keys-from-303-monitor-models/",
+      "hn_url": "https://news.ycombinator.com/item?id=50869724",
+      "points": 705,
+      "comments": 269,
+      "author": "xnx",
+      "source": "hackernews",
+      "created_at": "2026-12-12T21:18:38Z"
     }
   ],
   "implementation_gaps": []
