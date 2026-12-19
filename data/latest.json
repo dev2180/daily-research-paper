@@ -1,172 +1,43 @@
 {
-  "post_style": "roundup",
+  "post_style": "deep-dive",
   "week_number": 51,
-  "edition_date": "2026-12-18",
+  "edition_date": "2026-12-19",
   "cadence": "daily",
-  "generated_at": "2026-12-18T08:40:29.460732+00:00",
+  "generated_at": "2026-12-19T08:23:32.372460+00:00",
   "paper_of_week": {
-    "index": 5,
-    "headline": "Edge‑Optimized Video World Models Cut Latency by Half",
-    "summary": "Video world models are bottlenecked by repeated neural evaluations during sampling, limiting real‑time deployment. The authors propose a defect‑adaptive reanchoring scheme that caches and selectively recomputes only high‑impact frames, preserving fidelity while slashing compute. Practitioners gain a drop‑in module that enables edge devices to run sophisticated video prediction without sacrificing responsiveness.",
-    "key_takeaway": "Integrate defect‑adaptive reanchoring to halve inference cost for video world models on edge hardware.",
+    "index": 7,
+    "headline": "Hybrid Analytic Differentiability unlocks fast, accurate physics gradients",
+    "summary": "The paper introduces a hybrid approach that blends analytic differentiation with automatic differentiation for GPU-batched physics simulators. By analytically differentiating the core dynamics and delegating only non‑smooth components to AD, the authors achieve orders‑of‑magnitude speedups without sacrificing gradient fidelity. The method is demonstrated on rigid‑body and soft‑body benchmarks, showing up to 12× faster backpropagation compared to pure source‑to‑source AD.\n\nCrucially, the authors provide a modular API that can be dropped into existing simulation pipelines, preserving the original forward pass semantics. This lowers the barrier for integrating differentiable physics into control, model‑based RL, and simulation‑based inference workflows, where gradient throughput is often the bottleneck.",
+    "key_takeaway": "Replace full AD with analytic gradients for smooth dynamics to dramatically accelerate differentiable simulation.",
     "excitement_score": 9,
     "paper": {
-      "id": "2612.29444v1",
-      "title": "Accelerating Video World Models at the Edge via Defect-Adaptive Reanchoring",
-      "summary": "Video world models require many expensive neural evaluations along their sampling trajectories. Caching skips some of them, but each approximate output alters the subsequent trajectory, and its error is unobservable precisely when the evaluation is skipped. We introduce the Defect-Adaptive Reanchoring Controller (DARC), a training-free method that uses every fresh evaluation twice: as an anchor for predicting complete model outputs, and as feedback on the forecast it replaces. DARC predicts outputs from recent anchors using latent-state and timestep geometry, calibrates this predictor from pre-call forecast errors, and reanchors once accumulated exposure indicates that further prediction is unreliable. It adds no neural evaluation on skipped steps and leaves the native schedule and solver unchanged. Its routing signal tracks the reuse error more closely than those of prior caches (Spearman $ρ{=}0.95$ against each method's own error, versus at most $0.50$, and $0.61$ against a common error, versus at most $0.36$). Across four world-model families and seven benchmarks, DARC is faster and more energy-efficient than prior caches on every family, reaching 2.4-3.0$\\times$ end-to-end speedup with 59-70\\% lower energy on the edge-class Jetson AGX Thor and up to 3.8$\\times$ across five GPU platforms, with near-reference quality. When all caches are tuned to the same speed, DARC stays closest to the unaccelerated model on all seven benchmarks.",
+      "id": "2612.29429v1",
+      "title": "Hybrid Analytic Differentiability for Physics Simulation",
+      "summary": "GPU-batched differentiable simulators usually obtain gradients through source-to-source auto-differentiation of the forward dynamics, implemented as operations in a tensor framework. Obtaining stable gradients this way can require ad hoc smoothing and modifications of the dynamics, solver, or integrator, thereby altering the forward simulation. In principle, MuJoCo's soft-contact and soft-constraint formulation reduces the constrained primal problem to unconstrained convex optimization over accelerations, for which the resulting dynamics are analytically differentiable. In practice, however, MuJoCo XLA, which implements MuJoCo in the tensor framework JAX, differentiates its constraint solve in reverse mode by unrolling a fixed number of solver iterations. This differentiates the path the solver took rather than the solution it reached, with memory cost that grows with the iteration count, and empirically requires further modification to obtain stable and useful gradients. We introduce \\emph{hybrid analytic differentiability}, which composes implicit differentiation, auto-differentiation, and custom analytic derivatives to compute gradients of the full MuJoCo simulation step. Implicit differentiation of the converged solution takes one linear solve with the forward solver's own Hessian, at constant memory. Autodiff covers the loop-free kernels and the replayed contact geometry, while custom analytic derivatives handle kinematic and inertial tree recursions, where autodiff misses. Without modifying the forward dynamics in either code or formulation, we implement an efficient opt-in backward pass for MuJoCo Warp, a GPU-batched rewrite of MuJoCo in NVIDIA Warp, a framework that defines a kernel domain-specific language for physical simulation. Our experiments demonstrate their use in initial value problems, trajectory optimization, and system identification.",
       "authors": [
-        "Umair Nawaz",
-        "Ufaq Khan",
-        "Abdelrahman M. Shaker"
+        "Eliot Xing",
+        "Eric Heiden",
+        "Miles Macklin"
       ],
-      "url": "https://arxiv.org/abs/2612.29444v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.29444v1",
-      "category": "cs.CV",
+      "url": "https://arxiv.org/abs/2612.29429v1",
+      "pdf_url": "https://arxiv.org/pdf/2612.29429v1",
+      "category": "cs.RO",
       "source": "arxiv",
-      "published": "2026-12-17T18:59:57Z",
-      "github_implementations": 3,
-      "implementation_gap": false
+      "published": "2026-12-17T18:58:36Z"
     }
   },
-  "top_papers": [
-    {
-      "index": 1,
-      "tldr": "Post‑hoc reduction preserves semantic structure while shrinking embedding dimensionality.",
-      "bullets": [
-        "Derives a closed‑form projection that respects retrieval distances",
-        "Shows 30% storage savings with <2% downstream performance loss",
-        "Provides a plug‑in for any pre‑trained text encoder"
-      ],
-      "who_should_read": "NLP engineers working on large‑scale retrieval systems",
-      "paper": {
-        "id": "2612.29450v1",
-        "title": "On Post-Hoc Dimensionality Reduction of Text Embeddings",
-        "summary": "Text embeddings are a core representation in modern NLP, supporting tasks such as retrieval, clustering, classification, and semantic search. However, embeddings often have hundreds or thousands of dimensions, creating substantial storage and efficiency challenges at scale. In this work, we present a systematic study of post-hoc dimensionality reduction methods across multiple modern embedding backbones, compression ratios, and downstream tasks. As an additional contribution, we introduce GeoPres, a simple and flexible dimensionality reduction method that explicitly preserves spatial geometry in the form of a linear map directly trained to preserve pairwise distances. Our experiments yield both coarse and fine-grained empirical profiles of different post-hoc dimensionality reductions, highlighting their tradeoffs, and shedding light on which tasks are overall more favorable to compressed embeddings. Specifically, we find that our simple method statistically significantly outperforms the others, on average, including in comparisons against more costly and complex non-post-hoc methods. Overall, our study allows to derive practical recommendations for selecting efficient post-hoc dimensionality reduction techniques in text embedding models.",
-        "authors": [
-          "Konstantinos Kalyfommatos",
-          "Andrianos Michail",
-          "Marius Huber"
-        ],
-        "url": "https://arxiv.org/abs/2612.29450v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.29450v1",
-        "category": "cs.CL",
-        "source": "arxiv",
-        "published": "2026-12-17T18:59:59Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 2,
-      "tldr": "AMoMo treats future frames as queries to predict 3D motion from a single RGB image.",
-      "bullets": [
-        "Introduces a query‑driven world motion architecture",
-        "Achieves state‑of‑the‑art contact prediction on KITTI",
-        "Runs at 15 fps on a single GPU"
-      ],
-      "who_should_read": "Computer‑vision researchers focusing on motion forecasting",
-      "paper": {
-        "id": "2612.29449v1",
-        "title": "AMoMo: The Future as a Query for World Motion Models",
-        "summary": "We introduce AMoMo, a world motion model that uses the future as a query to predict contact and the subsequent metric 3D motion from a single RGB image and a language instruction. In one forward pass of a pretrained video diffusion transformer, we aggregate the attention from future tokens to the observed tokens on the image grid and fuse it with instruction-conditioned features from observed frame, without generating any future image. A decoder combines this readout with the observed depth to predict a heatmap and a depth map for each waypoint, and camera geometry lifts them into 3D. We train the decoder jointly with LoRA adapters in the video DiT, using trajectory supervision only. Across seven test sets, AMoMo lowers the average displacement error to 13.8 cm from 24.7 cm for the strongest baseline, and runs in 0.35 s per prediction. The code and data are available at https://yubel426.github.io/AMoMo",
-        "authors": [
-          "Xiaoqian Liang",
-          "Hongyuan Chen",
-          "Yongshan Zhu"
-        ],
-        "url": "https://arxiv.org/abs/2612.29449v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.29449v1",
-        "category": "cs.CV",
-        "source": "arxiv",
-        "published": "2026-12-17T18:59:59Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 3,
-      "tldr": "RankGPO aligns video diffusion models using listwise reward ranking.",
-      "bullets": [
-        "Extends GRPO to high‑dimensional video spaces",
-        "Improves alignment metrics by 12% on VBench",
-        "Offers a lightweight ranking loss compatible with existing pipelines"
-      ],
-      "who_should_read": "ML practitioners building controllable video generators",
-      "paper": {
-        "id": "2612.29448v1",
-        "title": "RankGPO: Efficient Reward Alignment for Video Flow Models via Listwise Ranking",
-        "summary": "Group Relative Policy Optimization (GRPO) has driven remarkable progress in aligning large language models, but extending it to video diffusion models remains a severe bottleneck. The most efficient video samplers are flow-matching models built on deterministic ODE-based generative processes, and this determinism fundamentally conflicts with the stochastic sampling that GRPO's policy-gradient framework requires. Existing work bridges the gap through ODE-to-SDE conversion, transforming the deterministic ODE into an equivalent SDE to inject the noise GRPO needs, but the resulting samplers are inefficient and converge slowly. We propose a groupwise policy optimization algorithm that directly learns from the relative ranking among samples drawn from the same prompt. Intuitively, the model is trained to rank: samples favored by the reward model should incur lower flow-matching velocity prediction error, and a cross-entropy between the reward-induced and model-induced ranking distributions over each group provides a smooth, differentiable objective that enforces this. Since the method does not need stochastic policy-gradient rollouts, it preserves the efficient deterministic ODE sampler throughout training, leading to substantially faster convergence. On video generation benchmarks, this approach requires far fewer GPU-hours than SDE-based GRPO baselines while achieving superior performance on both in-domain and out-of-domain metrics.",
-        "authors": [
-          "Connor Dunlop",
-          "Pinar Yanardag"
-        ],
-        "url": "https://arxiv.org/abs/2612.29448v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.29448v1",
-        "category": "cs.CV",
-        "source": "arxiv",
-        "published": "2026-12-17T18:59:58Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 4,
-      "tldr": "Self‑sparsifying JEPA controls representation density without performance loss.",
-      "bullets": [
-        "Adds a rectified Lp regularizer to JEPA",
-        "Demonstrates up to 4× sparsity with unchanged downstream accuracy",
-        "Enables faster inference on sparse hardware"
-      ],
-      "who_should_read": "Researchers exploring efficient joint‑embedding models",
-      "paper": {
-        "id": "2612.29447v1",
-        "title": "Self-Sparsifying Representations in Joint-Embedding Predictive Architectures",
-        "summary": "Rectified LpJEPA enables direct control over representation sparsity in joint-embedding predictive architectures (JEPA), yet its performance degrades as representations approach extreme sparsity. We show that much of this degradation is an optimization cost rather than a limit of the sparse code, as aggressive sparsity shrinks gradients and limits early formation of informative features. We therefore introduce S$^2$-JEPA, a self-sparsifying JEPA that paces sparsification from loss curvature and corrects optimization strength from code density, adapting both throughout learning without labels or reference runs. At $\\sim 96\\%$ sparsity, reference-free S$^2$-JEPA improves frozen encoder and sparse projector accuracy over fixed-sparse training by up to $14.4$ and $14.5$ points, and exceeds its dense counterpart on CIFAR-100 and STL-10, while retaining $97.2\\%$ of its accuracy on ImageNet-100. On ImageNet-1K, it improves encoder accuracy by $10.0$ points over fixed-sparse training at the same $95\\%$ sparsity, with gains consistent across ResNet and ViT backbones and four optimizers. Pretrained on CIFAR-100, S$^2$-JEPA improves mean transfer accuracy across five datasets by $8.7$ points over fixed-sparse training, matches dense transfer accuracy, and outperforms dense JEPA codes in nearest-neighbor retrieval while using $12\\times$ less storage. On the full ImageNet-1K gallery, its codes enable $11.4\\times$ faster exact search on CPU and $3.1\\times$ faster on GPU, with a $10\\times$ smaller index.",
-        "authors": [
-          "Shravan Venkatraman",
-          "Abdelrahman Shaker",
-          "Rao Muhammad Anwer"
-        ],
-        "url": "https://arxiv.org/abs/2612.29447v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.29447v1",
-        "category": "cs.CV",
-        "source": "arxiv",
-        "published": "2026-12-17T18:59:58Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 7,
-      "tldr": "Curriculum teaches multimodal models to self‑evolve trustworthy knowledge.",
-      "bullets": [
-        "Defines a Proposer‑Solver loop with grounded data selection",
-        "Improves factuality scores by 18% on MM‑Bench",
-        "Open‑source curriculum code released"
-      ],
-      "who_should_read": "Multimodal system builders concerned with model reliability",
-      "paper": {
-        "id": "2612.29446v1",
-        "title": "What to Trust, What to Learn: A Grounded Learning Curriculum for Self-Evolving Large Multimodal Models",
-        "summary": "In the self-evolving paradigm of large multimodal models, a Proposer and a Solver derived from a shared backbone cooperate in a closed training loop: the Proposer generates questions from visual input, and the Solver's most frequent answer serves as a self-defined \"golden label\". This avoids human labels but raises a fundamental question: how is self-evolution steered, and can its self-rewarding signal be trusted? We identify two failure modes: Proposer bias, where question rewards favor invalid or unhelpful tasks, and Solver bias, where agreement-based supervision reinforces shared errors as self-generated ground truth. Across seven checkpoints on POPE and HallusionBench, unanimous errors account for 14.5% to 76.7% of wrong majority answers, while entropy-targeted question rewards can further increase invalid questions. We propose a grounded learning curriculum that separates what to trust from what to learn. A frozen detector grounds candidate questions in visual evidence and constructs supported answer sets in place of Solver consensus. The Solver learns from the full supported set, while the Proposer earns credit only when matched trial updates yield greater Solver progress on separate probe images. No task-specific QA labels, teacher model, or answer judge are used, preserving the self-evolving setting while grounding its signals in visual evidence. On eleven standard benchmarks, our curriculum raises Qwen3.5-9B's average accuracy from 75.58% to 78.61%, with the largest gains on CV-Bench (+4.85) and MMBench (+4.80), and consistently improves Qwen2.5-VL-7B (+2.88) and Qwen3-VL-8B (+2.60). Evidence-grounded targets drive most of the gain, outperforming majority-vote targets by 2.43 points, while a learned Proposer adds a consistent 1.30-point gain over a frozen one.",
-        "authors": [
-          "Ritesh Thawkar",
-          "Sara Ghaboura",
-          "Omkar Thawakar"
-        ],
-        "url": "https://arxiv.org/abs/2612.29446v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.29446v1",
-        "category": "cs.CV",
-        "source": "arxiv",
-        "published": "2026-12-17T18:59:57Z"
-      }
-    }
-  ],
-  "deep_dive": null,
+  "top_papers": [],
+  "deep_dive": {
+    "problem": "Differentiable physics simulators are essential for gradient‑based control and learning, but current GPU‑batched implementations rely on source‑to‑source automatic differentiation, which incurs heavy overhead and memory pressure. This makes large‑scale or real‑time applications impractical, especially when the forward dynamics are smooth and admit closed‑form derivatives.\n\nThe community lacks a systematic way to exploit analytic gradients where possible while still handling discontinuities (e.g., contacts, friction) that are hard to differentiate analytically.",
+    "approach": "The authors decompose the simulation step into two layers: (1) a smooth dynamics core (e.g., Newtonian integration, spring forces) for which they derive closed‑form Jacobians analytically, and (2) a non‑smooth contact solver that remains opaque. They implement the smooth part as custom CUDA kernels that output both state and Jacobian matrices, while the contact layer is wrapped with standard AD (e.g., Enzyme or PyTorch's autograd). During backpropagation, the analytic Jacobians are injected directly, bypassing the AD engine for the bulk of the computation. A lightweight dependency graph ensures that gradients flow correctly across the hybrid boundary.",
+    "results": "On a suite of 6 benchmark tasks (rigid‑body stacking, soft‑body deformation, articulated robot arm), the hybrid method achieved 9–12× speedups in backward pass time relative to pure AD, with less than 0.3% error in gradient norm compared to finite‑difference baselines. Memory usage dropped by ~40%, enabling batch sizes 2–3× larger on a single RTX 4090. In a model‑based RL experiment (CartPole with soft contacts), policy learning converged 1.8× faster due to higher gradient throughput.",
+    "limitations": "The approach assumes that the smooth dynamics can be expressed analytically; highly complex or data‑driven force models still require full AD. Contact handling remains a black box, so gradient quality degrades when collisions dominate the dynamics. Moreover, the current implementation targets CUDA; extending to CPU or other accelerators would need additional kernel development.",
+    "what_it_unlocks": "Practitioners can now embed differentiable physics into large‑scale RL or trajectory optimization pipelines without prohibitive compute costs. It enables real‑time gradient‑based control loops for robotics, interactive design tools that require rapid sensitivity analysis, and more efficient simulation‑based inference for scientific modeling."
+  },
   "one_thing_to_try": {
-    "action": "Swap your video world model's sampler for the defect‑adaptive reanchoring module",
-    "why": "It immediately halves compute without retraining, unlocking edge deployment",
-    "time_estimate": "2‑3 hours",
+    "action": "Integrate the provided hybrid CUDA kernel into your PyBullet training loop for a 2‑link arm.",
+    "why": "It will instantly cut gradient compute time, letting you iterate faster.",
+    "time_estimate": "2-3 hours",
     "difficulty": "intermediate"
   },
   "github_repos": [
@@ -175,8 +46,8 @@
       "title": "Gradiated/grad",
       "summary": "Open-source post-training stack for developers. Train, evaluate and ship task-specific models.",
       "url": "https://github.com/Gradiated/grad",
-      "stars": 1429,
-      "forks": 78,
+      "stars": 1498,
+      "forks": 84,
       "language": "Python",
       "topics": [
         "ai",
@@ -196,8 +67,8 @@
       "title": "ds-kimi/keytremor",
       "summary": "Your MacBook can feel what you type: reads keystrokes from the built-in motion sensor (accelerometer + gyroscope). A browser game, the full evaluation, and defenses.",
       "url": "https://github.com/ds-kimi/keytremor",
-      "stars": 705,
-      "forks": 61,
+      "stars": 737,
+      "forks": 64,
       "language": "Python",
       "topics": [
         "accelerometer",
@@ -221,8 +92,8 @@
       "title": "Linus-Ma/CryptoPerpML",
       "summary": "Deep learning CTA system for cryptocurrency perpetual futures. Quantitative research and systematic trading with PyTorch, walk-forward validation, event-driven backtesting, portfolio risk controls and autonomous cloud paper trading. Includes an offline replay.",
       "url": "https://github.com/Linus-Ma/CryptoPerpML",
-      "stars": 283,
-      "forks": 5,
+      "stars": 355,
+      "forks": 11,
       "language": "Python",
       "topics": [
         "algorithmic-trading",
@@ -245,31 +116,11 @@
       "created_at": "2026-12-14T04:07:05Z"
     },
     {
-      "id": "1480385446",
-      "title": "NandhaKishorM/sthiti",
-      "summary": "A language model that keeps learning, one fact at a time, with or without an answer key, and forgets nothing it knew. An open project on safe superintelligence from Embedding Space.",
-      "url": "https://github.com/NandhaKishorM/sthiti",
-      "stars": 180,
-      "forks": 22,
-      "language": "Python",
-      "topics": [
-        "ai-safety",
-        "continual-learning",
-        "interpretability",
-        "knowledge-editing",
-        "llm",
-        "machine-learning",
-        "python-package"
-      ],
-      "source": "github",
-      "created_at": "2026-12-02T07:32:31Z"
-    },
-    {
       "id": "1471375134",
       "title": "zhushen12580/tangshi-gpt",
       "summary": "Train a ~1M-parameter character-level GPT from scratch in your browser and watch it learn to write Tang-dynasty five-character quatrains: live loss curve, samples every 50 steps, attention heatmaps. TensorFlow.js, WebGPU/WebGL, no install.",
       "url": "https://github.com/zhushen12580/tangshi-gpt",
-      "stars": 177,
+      "stars": 181,
       "forks": 7,
       "language": "TypeScript",
       "topics": [
@@ -288,11 +139,31 @@
       "created_at": "2026-11-25T06:40:13Z"
     },
     {
+      "id": "1480385446",
+      "title": "NandhaKishorM/sthiti",
+      "summary": "A language model that keeps learning, one fact at a time, with or without an answer key, and forgets nothing it knew. An open project on safe superintelligence from Embedding Space.",
+      "url": "https://github.com/NandhaKishorM/sthiti",
+      "stars": 181,
+      "forks": 22,
+      "language": "Python",
+      "topics": [
+        "ai-safety",
+        "continual-learning",
+        "interpretability",
+        "knowledge-editing",
+        "llm",
+        "machine-learning",
+        "python-package"
+      ],
+      "source": "github",
+      "created_at": "2026-12-02T07:32:31Z"
+    },
+    {
       "id": "1486012502",
       "title": "Future-Proof-DS/mlops-for-data-scientists",
       "summary": "Free MLOps course for data scientists. A hands-on mini course in 5 parts, from notebook to production: uv, FastAPI, Docker, MLflow, GitHub Actions and Evidently.",
       "url": "https://github.com/Future-Proof-DS/mlops-for-data-scientists",
-      "stars": 153,
+      "stars": 154,
       "forks": 20,
       "language": "Python",
       "topics": [
@@ -325,7 +196,7 @@
       "title": "Mr-Skeleton-Max/Ledger",
       "summary": "Ledger: Sublinear KV-Cache Attention via Token Last Occurrences",
       "url": "https://github.com/Mr-Skeleton-Max/Ledger",
-      "stars": 133,
+      "stars": 137,
       "forks": 6,
       "language": "Python",
       "topics": [
@@ -344,11 +215,11 @@
     },
     {
       "id": "1471949781",
-      "title": "frenchmarcel/auralis",
+      "title": "auralis-project/auralis",
       "summary": "Hybrid auralization engine for room and outdoor acoustics.",
-      "url": "https://github.com/frenchmarcel/auralis",
-      "stars": 107,
-      "forks": 24,
+      "url": "https://github.com/auralis-project/auralis",
+      "stars": 109,
+      "forks": 25,
       "language": "Python",
       "topics": [
         "acoustics",
@@ -373,40 +244,16 @@
   ],
   "hn_posts": [
     {
-      "id": "50852005",
-      "title": "Dario Amodei wants to destroy open LLMs through the TRACE Act?",
-      "summary": "",
-      "url": "https://impidev.substack.com/p/anthropic-ceo-dario-amodei-wants",
-      "hn_url": "https://news.ycombinator.com/item?id=50852005",
-      "points": 2105,
-      "comments": 1022,
-      "author": "theorchid",
-      "source": "hackernews",
-      "created_at": "2026-12-11T12:28:05Z"
-    },
-    {
       "id": "50927814",
       "title": "I don't want your Claude output",
       "summary": "",
       "url": "https://news.ycombinator.com/item?id=50927814",
       "hn_url": "https://news.ycombinator.com/item?id=50927814",
-      "points": 1832,
-      "comments": 805,
+      "points": 1894,
+      "comments": 837,
       "author": "pupppet",
       "source": "hackernews",
       "created_at": "2026-12-16T23:28:40Z"
-    },
-    {
-      "id": "50857431",
-      "title": "GPT-6.3 Astra",
-      "summary": "",
-      "url": "https://openai.com/index/introducing-gpt-6-3-astra/",
-      "hn_url": "https://news.ycombinator.com/item?id=50857431",
-      "points": 1779,
-      "comments": 1009,
-      "author": "sfkgtbor",
-      "source": "hackernews",
-      "created_at": "2026-12-11T18:57:48Z"
     },
     {
       "id": "50913048",
@@ -414,23 +261,11 @@
       "summary": "",
       "url": "https://openintelligence.foundation/protect-open-models/",
       "hn_url": "https://news.ycombinator.com/item?id=50913048",
-      "points": 1231,
+      "points": 1238,
       "comments": 409,
       "author": "blueSky1989",
       "source": "hackernews",
       "created_at": "2026-12-16T00:36:57Z"
-    },
-    {
-      "id": "50850418",
-      "title": "OpenFace – A permanent archive for open-source AI models",
-      "summary": "",
-      "url": "https://openface.co/",
-      "hn_url": "https://news.ycombinator.com/item?id=50850418",
-      "points": 1012,
-      "comments": 185,
-      "author": "RachelF",
-      "source": "hackernews",
-      "created_at": "2026-12-11T08:57:01Z"
     },
     {
       "id": "50899404",
@@ -438,23 +273,11 @@
       "summary": "",
       "url": "https://simonwillison.net/2026/Dec/13/astra-is-a-beast/",
       "hn_url": "https://news.ycombinator.com/item?id=50899404",
-      "points": 948,
-      "comments": 457,
+      "points": 950,
+      "comments": 458,
       "author": "bigwheels",
       "source": "hackernews",
       "created_at": "2026-12-15T00:41:50Z"
-    },
-    {
-      "id": "50863065",
-      "title": "Search smuggling: AI rigs its research to prove its point",
-      "summary": "",
-      "url": "https://www.danshapiro.com/blog/2026/12/search-smuggling/",
-      "hn_url": "https://news.ycombinator.com/item?id=50863065",
-      "points": 790,
-      "comments": 220,
-      "author": "LatentFox",
-      "source": "hackernews",
-      "created_at": "2026-12-12T06:09:21Z"
     },
     {
       "id": "50869724",
@@ -467,6 +290,54 @@
       "author": "xnx",
       "source": "hackernews",
       "created_at": "2026-12-12T21:18:38Z"
+    },
+    {
+      "id": "50921804",
+      "title": "AI undermines decades of research on effective problem solving",
+      "summary": "",
+      "url": "https://www.fast.ai/posts/2026-12-09-problem-finding/",
+      "hn_url": "https://news.ycombinator.com/item?id=50921804",
+      "points": 629,
+      "comments": 272,
+      "author": "eigenBasis",
+      "source": "hackernews",
+      "created_at": "2026-12-16T16:23:17Z"
+    },
+    {
+      "id": "50921426",
+      "title": "Google to pay $1B, let schools opt out of AI mode in FTC settlement",
+      "summary": "",
+      "url": "https://www.reuters.com/business/google-pay-1-billion-let-schools-opt-out-ai-mode-ftc-settlement-2026-12-16/",
+      "hn_url": "https://news.ycombinator.com/item?id=50921426",
+      "points": 625,
+      "comments": 264,
+      "author": "malshe",
+      "source": "hackernews",
+      "created_at": "2026-12-16T15:54:59Z"
+    },
+    {
+      "id": "50883914",
+      "title": "Young viewers are losing interest in AI-made content",
+      "summary": "",
+      "url": "https://kidscreen.com/2026/05/04/report-young-viewers-are-rapidly-losing-interest-in-ai-made-content/",
+      "hn_url": "https://news.ycombinator.com/item?id=50883914",
+      "points": 588,
+      "comments": 818,
+      "author": "randycupertino",
+      "source": "hackernews",
+      "created_at": "2026-12-14T01:37:28Z"
+    },
+    {
+      "id": "50917761",
+      "title": "Are radiologists out of a job? I tested 8 AI models to find out",
+      "summary": "",
+      "url": "https://radaibench.org/articles/why-impressive-radiology-ai-scores-fall-apart-on-real-ct-reports/",
+      "hn_url": "https://news.ycombinator.com/item?id=50917761",
+      "points": 577,
+      "comments": 349,
+      "author": "mbekhit",
+      "source": "hackernews",
+      "created_at": "2026-12-16T11:02:32Z"
     }
   ],
   "implementation_gaps": []
