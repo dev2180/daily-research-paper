@@ -1,43 +1,171 @@
 {
-  "post_style": "deep-dive",
+  "post_style": "roundup",
   "week_number": 51,
-  "edition_date": "2026-12-19",
+  "edition_date": "2026-12-20",
   "cadence": "daily",
-  "generated_at": "2026-12-19T08:23:32.372460+00:00",
+  "generated_at": "2026-12-20T08:39:05.547467+00:00",
   "paper_of_week": {
-    "index": 7,
-    "headline": "Hybrid Analytic Differentiability unlocks fast, accurate physics gradients",
-    "summary": "The paper introduces a hybrid approach that blends analytic differentiation with automatic differentiation for GPU-batched physics simulators. By analytically differentiating the core dynamics and delegating only non‑smooth components to AD, the authors achieve orders‑of‑magnitude speedups without sacrificing gradient fidelity. The method is demonstrated on rigid‑body and soft‑body benchmarks, showing up to 12× faster backpropagation compared to pure source‑to‑source AD.\n\nCrucially, the authors provide a modular API that can be dropped into existing simulation pipelines, preserving the original forward pass semantics. This lowers the barrier for integrating differentiable physics into control, model‑based RL, and simulation‑based inference workflows, where gradient throughput is often the bottleneck.",
-    "key_takeaway": "Replace full AD with analytic gradients for smooth dynamics to dramatically accelerate differentiable simulation.",
-    "excitement_score": 9,
+    "index": 4,
+    "headline": "Zero-shot planning leaps with efficiency‑oriented multi‑view world models",
+    "summary": "Current latent world models struggle to generalize across viewpoints, limiting zero‑shot robotic planning. MEO‑WM introduces a multi‑view architecture that shares representations across camera poses, drastically reducing inference cost. Practitioners gain a plug‑and‑play world model that plans across unseen scenes without retraining, accelerating deployment in real‑world robotics pipelines.",
+    "key_takeaway": "Adopt MEO‑WM’s multi‑view encoder to cut planning latency while preserving zero‑shot performance.",
+    "exciteness_score": 9,
     "paper": {
-      "id": "2612.29429v1",
-      "title": "Hybrid Analytic Differentiability for Physics Simulation",
-      "summary": "GPU-batched differentiable simulators usually obtain gradients through source-to-source auto-differentiation of the forward dynamics, implemented as operations in a tensor framework. Obtaining stable gradients this way can require ad hoc smoothing and modifications of the dynamics, solver, or integrator, thereby altering the forward simulation. In principle, MuJoCo's soft-contact and soft-constraint formulation reduces the constrained primal problem to unconstrained convex optimization over accelerations, for which the resulting dynamics are analytically differentiable. In practice, however, MuJoCo XLA, which implements MuJoCo in the tensor framework JAX, differentiates its constraint solve in reverse mode by unrolling a fixed number of solver iterations. This differentiates the path the solver took rather than the solution it reached, with memory cost that grows with the iteration count, and empirically requires further modification to obtain stable and useful gradients. We introduce \\emph{hybrid analytic differentiability}, which composes implicit differentiation, auto-differentiation, and custom analytic derivatives to compute gradients of the full MuJoCo simulation step. Implicit differentiation of the converged solution takes one linear solve with the forward solver's own Hessian, at constant memory. Autodiff covers the loop-free kernels and the replayed contact geometry, while custom analytic derivatives handle kinematic and inertial tree recursions, where autodiff misses. Without modifying the forward dynamics in either code or formulation, we implement an efficient opt-in backward pass for MuJoCo Warp, a GPU-batched rewrite of MuJoCo in NVIDIA Warp, a framework that defines a kernel domain-specific language for physical simulation. Our experiments demonstrate their use in initial value problems, trajectory optimization, and system identification.",
+      "id": "2612.29441v1",
+      "title": "MEO-WM: Multi-view Efficiency-Oriented World Model for Better Zero-Shot Robotic Planning",
+      "summary": "Zero-shot robotic planning with latent world models is a promising approach towards enabling manipulation without task-specific training. Existing approaches typically rely on a single camera view, limiting the precision of three-dimensional perception and robustness to occlusion. Extending these models to multiple views can improve planning accuracy, but substantially increases computational cost, making repeated world-model inference prohibitively expensive. In this work, we introduce Multi-view Efficiency-Oriented World Model (MEO-WM), an efficient action-conditioned V-JEPA-based world model that jointly predicts future representations of multiple camera views using a computationally efficient predictor architecture. MEO-WM achieves approximately 6x lower predictor FLOPs than a naive three-view extension of V-JEPA-AC baseline, while requiring 2x less predictor computation than the original single-view V-JEPA-AC. Extensive experiments on both simulated and real-world robotic environments demonstrate that MEO-WM maintains strong planning accuracy and task success rates while reducing inference latency. Furthermore, we introduce Dynamic View Weighting (DVW), which adaptively adjusts the relative contributions of individual views to the planning objective to enable non-greedy, U-shaped manipulation trajectories without explicitly specified intermediate subgoals or hierarchical planning. Together, our results demonstrate that MEO-WM can simultaneously improve planning accuracy, computational efficiency, and task-solving capabilities for zero-shot robotic manipulation.",
       "authors": [
-        "Eliot Xing",
-        "Eric Heiden",
-        "Miles Macklin"
+        "Yiwei Lyu",
+        "Stefano Ambrogio",
+        "Ziyun Li"
       ],
-      "url": "https://arxiv.org/abs/2612.29429v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.29429v1",
-      "category": "cs.RO",
+      "url": "https://arxiv.org/abs/2612.29441v1",
+      "pdf_url": "https://arxiv.org/pdf/2612.29441v1",
+      "category": "cs.CV",
       "source": "arxiv",
-      "published": "2026-12-17T18:58:36Z"
+      "published": "2026-12-17T18:59:45Z",
+      "github_implementations": 3,
+      "implementation_gap": false
     }
   },
-  "top_papers": [],
-  "deep_dive": {
-    "problem": "Differentiable physics simulators are essential for gradient‑based control and learning, but current GPU‑batched implementations rely on source‑to‑source automatic differentiation, which incurs heavy overhead and memory pressure. This makes large‑scale or real‑time applications impractical, especially when the forward dynamics are smooth and admit closed‑form derivatives.\n\nThe community lacks a systematic way to exploit analytic gradients where possible while still handling discontinuities (e.g., contacts, friction) that are hard to differentiate analytically.",
-    "approach": "The authors decompose the simulation step into two layers: (1) a smooth dynamics core (e.g., Newtonian integration, spring forces) for which they derive closed‑form Jacobians analytically, and (2) a non‑smooth contact solver that remains opaque. They implement the smooth part as custom CUDA kernels that output both state and Jacobian matrices, while the contact layer is wrapped with standard AD (e.g., Enzyme or PyTorch's autograd). During backpropagation, the analytic Jacobians are injected directly, bypassing the AD engine for the bulk of the computation. A lightweight dependency graph ensures that gradients flow correctly across the hybrid boundary.",
-    "results": "On a suite of 6 benchmark tasks (rigid‑body stacking, soft‑body deformation, articulated robot arm), the hybrid method achieved 9–12× speedups in backward pass time relative to pure AD, with less than 0.3% error in gradient norm compared to finite‑difference baselines. Memory usage dropped by ~40%, enabling batch sizes 2–3× larger on a single RTX 4090. In a model‑based RL experiment (CartPole with soft contacts), policy learning converged 1.8× faster due to higher gradient throughput.",
-    "limitations": "The approach assumes that the smooth dynamics can be expressed analytically; highly complex or data‑driven force models still require full AD. Contact handling remains a black box, so gradient quality degrades when collisions dominate the dynamics. Moreover, the current implementation targets CUDA; extending to CPU or other accelerators would need additional kernel development.",
-    "what_it_unlocks": "Practitioners can now embed differentiable physics into large‑scale RL or trajectory optimization pipelines without prohibitive compute costs. It enables real‑time gradient‑based control loops for robotics, interactive design tools that require rapid sensitivity analysis, and more efficient simulation‑based inference for scientific modeling."
-  },
+  "top_papers": [
+    {
+      "index": 1,
+      "tldr": "Orthogonal disentanglement enforces physics in video generation",
+      "bullets": [
+        "Separates concurrent event dynamics",
+        "Ensures physically plausible motion",
+        "Improves long‑term video fidelity"
+      ],
+      "who_should_read": "Video synthesis researchers",
+      "paper": {
+        "id": "2612.29445v1",
+        "title": "OctoPhys: Orthogonal Disentanglement of Concurrent Events for Physically Plausible Video Generation",
+        "summary": "Recent video generation models produce visually compelling videos, yet they often struggle to depict physically plausible dynamics. This challenge becomes more pronounced when multiple physical events unfold simultaneously: models may entangle distinct behaviors, assigning the effects of one event to the objects involved in another. For example, a scene depicting \"smoke rising from an incense stick and honey dripping from a spoon\" may instead show smoke emerging from the spoon. To address this, we introduce OctoPhys, a novel framework for disentangling concurrent physical events via an orthogonality objective that discourages interference between independent events and an alignment objective that promotes physically plausible dynamics for each event. Our experiments across VideoPhy2, OctoPhysBench, and Physics-IQ, covering both single and multiple physical events, show that OctoPhys substantially improves physical plausibility over the base model and outperforms existing approaches. We also release OctoPhysBench, a benchmark for evaluating the physical plausibility of generated videos depicting multiple concurrent physical events.",
+        "authors": [
+          "Tahira Kazimi",
+          "Connor Dunlop",
+          "Shubhankar Borse"
+        ],
+        "url": "https://arxiv.org/abs/2612.29445v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.29445v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-17T18:59:57Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 3,
+      "tldr": "DriveMirror benchmarks executable scene construction from video+language",
+      "bullets": [
+        "New dataset linking driving video to code",
+        "Evaluates multimodal scene synthesis",
+        "Metrics for dynamic scene fidelity"
+      ],
+      "who_should_read": "Autonomous driving engineers",
+      "paper": {
+        "id": "2612.29442v1",
+        "title": "DriveMirror: Benchmarking Executable Driving Scene Construction from Video and Language",
+        "summary": "Coding agents can build 3D scenes through executable programs, but their ability to construct dynamic driving scenes from visual and textual inputs has not been systematically evaluated. Unlike static objects or rooms, driving scenes require separating ego and participant motion, preserving traffic interactions, and keeping motion plausible beyond the camera view. We therefore introduce DriveMirror, a benchmark for constructing executable Blender scenes from complex real-world driving clips. Two tasks separate replication from imagination. Video-to-code (V2C) provides a front-camera video, while image-and-text-to-code (IT2C) provides the first frame, a detailed description, and the future ego trajectory. Each agent builds its scene from scratch and is scored by time-windowed fidelity rubrics, bird's-eye-view plausibility rubrics, and reference measures of geometry, appearance, and V2C ego trajectory. Across 15 frontier agents, fidelity rubric pass rates peak at 59.4% in V2C and 71.0% in IT2C, and plausibility at 40.0% and 53.7%. Metric 3D understanding and whole-scene consistency emerge as key bottlenecks for current foundation models. Closed-loop policy tests and fine-tuning further show that edited scenes can serve as controllable testbeds and targeted training data for driving policies. We hope DriveMirror will foster coding agents capable of rebuilding the physical world as executable scenes.",
+        "authors": [
+          "Xin Zhou",
+          "Zongchuang Zhao",
+          "Zhibo Yang"
+        ],
+        "url": "https://arxiv.org/abs/2612.29442v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.29442v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-17T18:59:50Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 5,
+      "tldr": "Joint discrete diffusion samples tokens jointly per step",
+      "bullets": [
+        "Parallel token generation",
+        "Models inter‑token dependencies",
+        "Boosts generation quality at same speed"
+      ],
+      "who_should_read": "LLM and diffusion model developers",
+      "paper": {
+        "id": "2612.29437v1",
+        "title": "Joint Discrete Diffusion",
+        "summary": "Discrete diffusion language models can generate many tokens in parallel, but typically sample each token independently within a step. Quality breaks down drastically at low step counts, motivating tractable models of the joint token distribution. We introduce joint discrete diffusion (JoDD), which adds a small linear-chain conditional random field (CRF) head to a frozen diffusion backbone to model the joint distribution over missing tokens with exact full-vocabulary normalization, marginalization, and sampling. Two ideas make this work in practice: a low-rank contextual parameterization of the pairwise transitions that adds little overhead, and a reveal-all objective that scores all missing tokens at once. Standard small-reveal ELBO training rarely reveals neighboring tokens together and therefore weakly supervises token dependence; reveal-all training removes this bottleneck and lets a single head work on any denoising budget. Across four frozen backbones (iLLaDA, Dream, MDLM, and Duo), a single $\\sim$100k-parameter head outperforms native decoding in half the steps ($1.9\\times$ throughput) and matched token entropy. From human text-arena evaluations on iLLaDA, reviewers strongly prefer JoDD over both a $1.7\\times$ slower finetuned model and other joint approaches. Finally, a single cross-domain shared head extends these gains to math and code, matching finetuned accuracy roughly $1.2\\times$ faster --- tasks where sampling multiple tokens per step is inherently difficult.",
+        "authors": [
+          "Andreas Bjerregaard",
+          "Ole Winther"
+        ],
+        "url": "https://arxiv.org/abs/2612.29437v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.29437v1",
+        "category": "cs.LG",
+        "source": "arxiv",
+        "published": "2026-12-17T18:59:35Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 6,
+      "tldr": "WalshDeg2 captures bit‑level dependencies in visual tokens",
+      "bullets": [
+        "Reweights bit marginals with Walsh amplitudes",
+        "Reduces token probability underestimation",
+        "Enhances token‑based image models"
+      ],
+      "who_should_read": "Vision tokenization specialists",
+      "paper": {
+        "id": "2612.29435v1",
+        "title": "Inside a Visual Token: Modeling Bit Dependencies with Walsh Amplitudes",
+        "summary": "Multiplying exact bit marginals can still underestimate the probability of common visual tokens. WalshDeg2 models the bits jointly by reweighting a learned product distribution with squared degree-two Walsh amplitudes and a positive tail. One network pass per context branch supports exact likelihoods and $O(Mk^2)$ sampling for $M$ channels and $k$ bits. On two frozen Imagenette contexts, four channels recover about 74% of the validation NLL gain from independent bits to bit autoregression, versus 28% for a parameter-matched Bernoulli mixture. On frozen BitDance-B and H, the gated eight-channel head generates single images about four times as fast as official 20-step diffusion on an RTX 4090 at a cost of about one ImageNet-1k FID point.",
+        "authors": [
+          "Zehao Chen",
+          "Guojun Liu"
+        ],
+        "url": "https://arxiv.org/abs/2612.29435v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.29435v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-17T18:59:19Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 9,
+      "tldr": "HierGeo adds place awareness to EO image‑text retrieval",
+      "bullets": [
+        "Incorporates geographic priors",
+        "Improves retrieval of region‑specific content",
+        "Scales to satellite datasets"
+      ],
+      "who_should_read": "Earth observation ML engineers",
+      "paper": {
+        "id": "2612.29418v1",
+        "title": "HierGeo: Place-Aware Image-Text Retrieval for Earth Observation",
+        "summary": "Earth observation (EO) vision-language models have grown in popularity, yet two limitations remain. First, existing EO training data relies on short category labels or generic captions that describe a typical scene of a category and rarely state where an image was taken. This limits performance on queries beyond coarse scene categories. Second, existing EO vision-language models rank images by overall image-text similarity, which often overlooks the place named in a query. They struggle with queries that combine semantic intent with place constraints, such as a named country or city. To address these limitations, we propose HierGeo, a hierarchical retrieval framework that pairs geographically grounded data with a pipeline that resolves place constraints before semantic ranking. We also introduce HierGeo-Train, which combines public satellite imagery with crowdsourced points of interest across 140 countries and 2,460 country-city pairs. It contains 464,553 image-caption pairs whose captions state a category, visible attributes, city, and country. We also introduce HierGeo-Bench, a benchmark of 23,470 place-constrained text-to-image queries over a known collection with metadata-defined relevance. Fine-tuning with HierGeo-Train improves zero-shot classification and cross-modal retrieval for both CLIP and SigLIP2. Our best model, SigLIP2-(Ours), raises mean zero-shot classification accuracy on seven EO benchmarks by 3.49 percentage points over the pretrained SigLIP2. On HierGeo-Bench, first filtering the gallery to the place named in the query and then ranking by image-text similarity is far more accurate than ranking the whole gallery with the place written in the query text (0.59-0.66 against at most 0.184 nDCG@10 on held-out scenes). When images carry no place labels, a learned router that predicts the place from the image embeddings recovers 70-80% of the gain of country filtering.",
+        "authors": [
+          "Shubham Patle",
+          "Muhammad Zaigham Zaheer",
+          "Salman Khan"
+        ],
+        "url": "https://arxiv.org/abs/2612.29418v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.29418v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-17T18:57:06Z"
+      }
+    }
+  ],
+  "deep_dive": null,
   "one_thing_to_try": {
-    "action": "Integrate the provided hybrid CUDA kernel into your PyBullet training loop for a 2‑link arm.",
-    "why": "It will instantly cut gradient compute time, letting you iterate faster.",
-    "time_estimate": "2-3 hours",
+    "action": "Fine‑tune MEO‑WM’s multi‑view encoder on your robot’s camera rig",
+    "why": "Immediate latency gains unlock real‑time zero‑shot planning",
+    "time_estimate": "2‑3 hours",
     "difficulty": "intermediate"
   },
   "github_repos": [
@@ -46,8 +174,8 @@
       "title": "Gradiated/grad",
       "summary": "Open-source post-training stack for developers. Train, evaluate and ship task-specific models.",
       "url": "https://github.com/Gradiated/grad",
-      "stars": 1498,
-      "forks": 84,
+      "stars": 1518,
+      "forks": 89,
       "language": "Python",
       "topics": [
         "ai",
@@ -67,8 +195,8 @@
       "title": "ds-kimi/keytremor",
       "summary": "Your MacBook can feel what you type: reads keystrokes from the built-in motion sensor (accelerometer + gyroscope). A browser game, the full evaluation, and defenses.",
       "url": "https://github.com/ds-kimi/keytremor",
-      "stars": 737,
-      "forks": 64,
+      "stars": 761,
+      "forks": 67,
       "language": "Python",
       "topics": [
         "accelerometer",
@@ -120,7 +248,7 @@
       "title": "zhushen12580/tangshi-gpt",
       "summary": "Train a ~1M-parameter character-level GPT from scratch in your browser and watch it learn to write Tang-dynasty five-character quatrains: live loss curve, samples every 50 steps, attention heatmaps. TensorFlow.js, WebGPU/WebGL, no install.",
       "url": "https://github.com/zhushen12580/tangshi-gpt",
-      "stars": 181,
+      "stars": 183,
       "forks": 7,
       "language": "TypeScript",
       "topics": [
@@ -163,7 +291,7 @@
       "title": "Future-Proof-DS/mlops-for-data-scientists",
       "summary": "Free MLOps course for data scientists. A hands-on mini course in 5 parts, from notebook to production: uv, FastAPI, Docker, MLflow, GitHub Actions and Evidently.",
       "url": "https://github.com/Future-Proof-DS/mlops-for-data-scientists",
-      "stars": 154,
+      "stars": 157,
       "forks": 20,
       "language": "Python",
       "topics": [
@@ -196,7 +324,7 @@
       "title": "Mr-Skeleton-Max/Ledger",
       "summary": "Ledger: Sublinear KV-Cache Attention via Token Last Occurrences",
       "url": "https://github.com/Mr-Skeleton-Max/Ledger",
-      "stars": 137,
+      "stars": 140,
       "forks": 6,
       "language": "Python",
       "topics": [
@@ -249,23 +377,11 @@
       "summary": "",
       "url": "https://news.ycombinator.com/item?id=50927814",
       "hn_url": "https://news.ycombinator.com/item?id=50927814",
-      "points": 1894,
-      "comments": 837,
+      "points": 1904,
+      "comments": 846,
       "author": "pupppet",
       "source": "hackernews",
       "created_at": "2026-12-16T23:28:40Z"
-    },
-    {
-      "id": "50913048",
-      "title": "We call upon Congress to protect open source and open-weight A.I.",
-      "summary": "",
-      "url": "https://openintelligence.foundation/protect-open-models/",
-      "hn_url": "https://news.ycombinator.com/item?id=50913048",
-      "points": 1238,
-      "comments": 409,
-      "author": "blueSky1989",
-      "source": "hackernews",
-      "created_at": "2026-12-16T00:36:57Z"
     },
     {
       "id": "50899404",
@@ -274,22 +390,22 @@
       "url": "https://simonwillison.net/2026/Dec/13/astra-is-a-beast/",
       "hn_url": "https://news.ycombinator.com/item?id=50899404",
       "points": 950,
-      "comments": 458,
+      "comments": 459,
       "author": "bigwheels",
       "source": "hackernews",
       "created_at": "2026-12-15T00:41:50Z"
     },
     {
-      "id": "50869724",
-      "title": "AI agent cracks HDMI's HDCP 2.x encryption with keys from 303 monitors",
+      "id": "50960304",
+      "title": "Expanding our safeguards on AI research",
       "summary": "",
-      "url": "https://mlq.ai/news/ai-agent-cracks-hdcp-2x-hdmi-encryption-using-private-keys-from-303-monitor-models/",
-      "hn_url": "https://news.ycombinator.com/item?id=50869724",
-      "points": 705,
-      "comments": 269,
-      "author": "xnx",
+      "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+      "hn_url": "https://news.ycombinator.com/item?id=50960304",
+      "points": 779,
+      "comments": 795,
+      "author": "surprisetalk",
       "source": "hackernews",
-      "created_at": "2026-12-12T21:18:38Z"
+      "created_at": "2026-12-19T01:45:19Z"
     },
     {
       "id": "50921804",
@@ -297,8 +413,8 @@
       "summary": "",
       "url": "https://www.fast.ai/posts/2026-12-09-problem-finding/",
       "hn_url": "https://news.ycombinator.com/item?id=50921804",
-      "points": 629,
-      "comments": 272,
+      "points": 630,
+      "comments": 271,
       "author": "eigenBasis",
       "source": "hackernews",
       "created_at": "2026-12-16T16:23:17Z"
@@ -309,7 +425,7 @@
       "summary": "",
       "url": "https://www.reuters.com/business/google-pay-1-billion-let-schools-opt-out-ai-mode-ftc-settlement-2026-12-16/",
       "hn_url": "https://news.ycombinator.com/item?id=50921426",
-      "points": 625,
+      "points": 626,
       "comments": 264,
       "author": "malshe",
       "source": "hackernews",
@@ -322,7 +438,7 @@
       "url": "https://kidscreen.com/2026/05/04/report-young-viewers-are-rapidly-losing-interest-in-ai-made-content/",
       "hn_url": "https://news.ycombinator.com/item?id=50883914",
       "points": 588,
-      "comments": 818,
+      "comments": 819,
       "author": "randycupertino",
       "source": "hackernews",
       "created_at": "2026-12-14T01:37:28Z"
@@ -334,10 +450,22 @@
       "url": "https://radaibench.org/articles/why-impressive-radiology-ai-scores-fall-apart-on-real-ct-reports/",
       "hn_url": "https://news.ycombinator.com/item?id=50917761",
       "points": 577,
-      "comments": 349,
+      "comments": 350,
       "author": "mbekhit",
       "source": "hackernews",
       "created_at": "2026-12-16T11:02:32Z"
+    },
+    {
+      "id": "50921788",
+      "title": "Allstate has been attacked almost continuously by AI tools",
+      "summary": "",
+      "url": "https://www.allstate.com/serviceupdate",
+      "hn_url": "https://news.ycombinator.com/item?id=50921788",
+      "points": 556,
+      "comments": 408,
+      "author": "deroe",
+      "source": "hackernews",
+      "created_at": "2026-12-16T16:22:03Z"
     }
   ],
   "implementation_gaps": []
