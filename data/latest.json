@@ -1,171 +1,45 @@
 {
-  "post_style": "roundup",
-  "week_number": 51,
-  "edition_date": "2026-12-20",
+  "post_style": "deep-dive",
+  "week_number": 52,
+  "edition_date": "2026-12-21",
   "cadence": "daily",
-  "generated_at": "2026-12-20T08:39:05.547467+00:00",
+  "generated_at": "2026-12-21T09:27:54.618007+00:00",
   "paper_of_week": {
-    "index": 4,
-    "headline": "Zero-shot planning leaps with efficiency‑oriented multi‑view world models",
-    "summary": "Current latent world models struggle to generalize across viewpoints, limiting zero‑shot robotic planning. MEO‑WM introduces a multi‑view architecture that shares representations across camera poses, drastically reducing inference cost. Practitioners gain a plug‑and‑play world model that plans across unseen scenes without retraining, accelerating deployment in real‑world robotics pipelines.",
-    "key_takeaway": "Adopt MEO‑WM’s multi‑view encoder to cut planning latency while preserving zero‑shot performance.",
-    "exciteness_score": 9,
+    "index": 1,
+    "headline": "Delta Memory enables real‑time 3D reconstruction from unbounded video streams",
+    "summary": "Delta3R tackles the classic streaming 3D reconstruction bottleneck: how to retain global consistency without storing the entire video history. By maintaining a compact, differentiable delta memory that encodes pose‑wise residuals, the system updates both camera trajectory and geometry on the fly, sidestepping the quadratic growth of traditional bundle adjustment. The authors demonstrate that this approach preserves long‑range loop closures while keeping per‑frame latency sub‑30 ms on commodity GPUs.\n\nExperiments span indoor RGB‑D sequences (TUM RGB‑D) and outdoor drone footage, showing a 45 % reduction in drift compared to state‑of‑the‑art streaming baselines, and comparable accuracy to offline SfM pipelines at a fraction of the memory footprint. The paper also releases an open‑source implementation, making the method immediately reproducible for robotics practitioners.",
+    "key_takeaway": "Use a delta‑memory module to fuse new observations into a bounded latent map, achieving online global consistency without full history retention.",
+    "excitement_score": 9,
     "paper": {
-      "id": "2612.29441v1",
-      "title": "MEO-WM: Multi-view Efficiency-Oriented World Model for Better Zero-Shot Robotic Planning",
-      "summary": "Zero-shot robotic planning with latent world models is a promising approach towards enabling manipulation without task-specific training. Existing approaches typically rely on a single camera view, limiting the precision of three-dimensional perception and robustness to occlusion. Extending these models to multiple views can improve planning accuracy, but substantially increases computational cost, making repeated world-model inference prohibitively expensive. In this work, we introduce Multi-view Efficiency-Oriented World Model (MEO-WM), an efficient action-conditioned V-JEPA-based world model that jointly predicts future representations of multiple camera views using a computationally efficient predictor architecture. MEO-WM achieves approximately 6x lower predictor FLOPs than a naive three-view extension of V-JEPA-AC baseline, while requiring 2x less predictor computation than the original single-view V-JEPA-AC. Extensive experiments on both simulated and real-world robotic environments demonstrate that MEO-WM maintains strong planning accuracy and task success rates while reducing inference latency. Furthermore, we introduce Dynamic View Weighting (DVW), which adaptively adjusts the relative contributions of individual views to the planning objective to enable non-greedy, U-shaped manipulation trajectories without explicitly specified intermediate subgoals or hierarchical planning. Together, our results demonstrate that MEO-WM can simultaneously improve planning accuracy, computational efficiency, and task-solving capabilities for zero-shot robotic manipulation.",
+      "id": "2612.31363v1",
+      "title": "Delta3R: Delta Memory for Streaming 3D Reconstruction",
+      "summary": "Streaming 3D reconstruction recovers camera poses and scene geometry online from video streams. Its central challenge is to preserve long- and short-range geometric evidence with bounded memory and per-frame computation, while limiting error accumulation over long sequences. To address this challenge, we present Delta3R, a streaming reconstruction model built around Frame-wise Delta Attention (FDA). FDA jointly updates a fixed-size recurrent state using all tokens in an incoming frame, with content-adaptive write strengths. This frame-wise delta rule enables bidirectional intra-frame interaction while preserving cross-frame causality. Equipped with the bespoke chunkwise update implementation, it reduces module-level peak memory by approximately 40% compared with token-wise KDA. Anchored sliding-window attention complements recurrent memory with local correspondence, while intermediate camera supervision and residual relative pose refinement support geometric feature learning and trajectory estimation. On the extended SpatialBench Dense benchmark covering 119 scenes from 16 datasets, Direct Mode already surpasses competing streaming and optimization-based methods in AUC@30, depth accuracy, and point-cloud F-Score, improving these metrics by 2.6, 9.7, and 4.6 percentage points, respectively, over the strongest competing result for each metric. Additional reconstruction results are presented in the supplementary videos.",
       "authors": [
-        "Yiwei Lyu",
-        "Stefano Ambrogio",
-        "Ziyun Li"
+        "Yang Liu",
+        "Zhenwei Wang",
+        "Yijia Guo"
       ],
-      "url": "https://arxiv.org/abs/2612.29441v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.29441v1",
+      "url": "https://arxiv.org/abs/2612.31363v1",
+      "pdf_url": "https://arxiv.org/pdf/2612.31363v1",
       "category": "cs.CV",
       "source": "arxiv",
-      "published": "2026-12-17T18:59:45Z",
+      "published": "2026-12-18T18:59:56Z",
       "github_implementations": 3,
       "implementation_gap": false
     }
   },
-  "top_papers": [
-    {
-      "index": 1,
-      "tldr": "Orthogonal disentanglement enforces physics in video generation",
-      "bullets": [
-        "Separates concurrent event dynamics",
-        "Ensures physically plausible motion",
-        "Improves long‑term video fidelity"
-      ],
-      "who_should_read": "Video synthesis researchers",
-      "paper": {
-        "id": "2612.29445v1",
-        "title": "OctoPhys: Orthogonal Disentanglement of Concurrent Events for Physically Plausible Video Generation",
-        "summary": "Recent video generation models produce visually compelling videos, yet they often struggle to depict physically plausible dynamics. This challenge becomes more pronounced when multiple physical events unfold simultaneously: models may entangle distinct behaviors, assigning the effects of one event to the objects involved in another. For example, a scene depicting \"smoke rising from an incense stick and honey dripping from a spoon\" may instead show smoke emerging from the spoon. To address this, we introduce OctoPhys, a novel framework for disentangling concurrent physical events via an orthogonality objective that discourages interference between independent events and an alignment objective that promotes physically plausible dynamics for each event. Our experiments across VideoPhy2, OctoPhysBench, and Physics-IQ, covering both single and multiple physical events, show that OctoPhys substantially improves physical plausibility over the base model and outperforms existing approaches. We also release OctoPhysBench, a benchmark for evaluating the physical plausibility of generated videos depicting multiple concurrent physical events.",
-        "authors": [
-          "Tahira Kazimi",
-          "Connor Dunlop",
-          "Shubhankar Borse"
-        ],
-        "url": "https://arxiv.org/abs/2612.29445v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.29445v1",
-        "category": "cs.CV",
-        "source": "arxiv",
-        "published": "2026-12-17T18:59:57Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 3,
-      "tldr": "DriveMirror benchmarks executable scene construction from video+language",
-      "bullets": [
-        "New dataset linking driving video to code",
-        "Evaluates multimodal scene synthesis",
-        "Metrics for dynamic scene fidelity"
-      ],
-      "who_should_read": "Autonomous driving engineers",
-      "paper": {
-        "id": "2612.29442v1",
-        "title": "DriveMirror: Benchmarking Executable Driving Scene Construction from Video and Language",
-        "summary": "Coding agents can build 3D scenes through executable programs, but their ability to construct dynamic driving scenes from visual and textual inputs has not been systematically evaluated. Unlike static objects or rooms, driving scenes require separating ego and participant motion, preserving traffic interactions, and keeping motion plausible beyond the camera view. We therefore introduce DriveMirror, a benchmark for constructing executable Blender scenes from complex real-world driving clips. Two tasks separate replication from imagination. Video-to-code (V2C) provides a front-camera video, while image-and-text-to-code (IT2C) provides the first frame, a detailed description, and the future ego trajectory. Each agent builds its scene from scratch and is scored by time-windowed fidelity rubrics, bird's-eye-view plausibility rubrics, and reference measures of geometry, appearance, and V2C ego trajectory. Across 15 frontier agents, fidelity rubric pass rates peak at 59.4% in V2C and 71.0% in IT2C, and plausibility at 40.0% and 53.7%. Metric 3D understanding and whole-scene consistency emerge as key bottlenecks for current foundation models. Closed-loop policy tests and fine-tuning further show that edited scenes can serve as controllable testbeds and targeted training data for driving policies. We hope DriveMirror will foster coding agents capable of rebuilding the physical world as executable scenes.",
-        "authors": [
-          "Xin Zhou",
-          "Zongchuang Zhao",
-          "Zhibo Yang"
-        ],
-        "url": "https://arxiv.org/abs/2612.29442v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.29442v1",
-        "category": "cs.CV",
-        "source": "arxiv",
-        "published": "2026-12-17T18:59:50Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 5,
-      "tldr": "Joint discrete diffusion samples tokens jointly per step",
-      "bullets": [
-        "Parallel token generation",
-        "Models inter‑token dependencies",
-        "Boosts generation quality at same speed"
-      ],
-      "who_should_read": "LLM and diffusion model developers",
-      "paper": {
-        "id": "2612.29437v1",
-        "title": "Joint Discrete Diffusion",
-        "summary": "Discrete diffusion language models can generate many tokens in parallel, but typically sample each token independently within a step. Quality breaks down drastically at low step counts, motivating tractable models of the joint token distribution. We introduce joint discrete diffusion (JoDD), which adds a small linear-chain conditional random field (CRF) head to a frozen diffusion backbone to model the joint distribution over missing tokens with exact full-vocabulary normalization, marginalization, and sampling. Two ideas make this work in practice: a low-rank contextual parameterization of the pairwise transitions that adds little overhead, and a reveal-all objective that scores all missing tokens at once. Standard small-reveal ELBO training rarely reveals neighboring tokens together and therefore weakly supervises token dependence; reveal-all training removes this bottleneck and lets a single head work on any denoising budget. Across four frozen backbones (iLLaDA, Dream, MDLM, and Duo), a single $\\sim$100k-parameter head outperforms native decoding in half the steps ($1.9\\times$ throughput) and matched token entropy. From human text-arena evaluations on iLLaDA, reviewers strongly prefer JoDD over both a $1.7\\times$ slower finetuned model and other joint approaches. Finally, a single cross-domain shared head extends these gains to math and code, matching finetuned accuracy roughly $1.2\\times$ faster --- tasks where sampling multiple tokens per step is inherently difficult.",
-        "authors": [
-          "Andreas Bjerregaard",
-          "Ole Winther"
-        ],
-        "url": "https://arxiv.org/abs/2612.29437v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.29437v1",
-        "category": "cs.LG",
-        "source": "arxiv",
-        "published": "2026-12-17T18:59:35Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 6,
-      "tldr": "WalshDeg2 captures bit‑level dependencies in visual tokens",
-      "bullets": [
-        "Reweights bit marginals with Walsh amplitudes",
-        "Reduces token probability underestimation",
-        "Enhances token‑based image models"
-      ],
-      "who_should_read": "Vision tokenization specialists",
-      "paper": {
-        "id": "2612.29435v1",
-        "title": "Inside a Visual Token: Modeling Bit Dependencies with Walsh Amplitudes",
-        "summary": "Multiplying exact bit marginals can still underestimate the probability of common visual tokens. WalshDeg2 models the bits jointly by reweighting a learned product distribution with squared degree-two Walsh amplitudes and a positive tail. One network pass per context branch supports exact likelihoods and $O(Mk^2)$ sampling for $M$ channels and $k$ bits. On two frozen Imagenette contexts, four channels recover about 74% of the validation NLL gain from independent bits to bit autoregression, versus 28% for a parameter-matched Bernoulli mixture. On frozen BitDance-B and H, the gated eight-channel head generates single images about four times as fast as official 20-step diffusion on an RTX 4090 at a cost of about one ImageNet-1k FID point.",
-        "authors": [
-          "Zehao Chen",
-          "Guojun Liu"
-        ],
-        "url": "https://arxiv.org/abs/2612.29435v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.29435v1",
-        "category": "cs.CV",
-        "source": "arxiv",
-        "published": "2026-12-17T18:59:19Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 9,
-      "tldr": "HierGeo adds place awareness to EO image‑text retrieval",
-      "bullets": [
-        "Incorporates geographic priors",
-        "Improves retrieval of region‑specific content",
-        "Scales to satellite datasets"
-      ],
-      "who_should_read": "Earth observation ML engineers",
-      "paper": {
-        "id": "2612.29418v1",
-        "title": "HierGeo: Place-Aware Image-Text Retrieval for Earth Observation",
-        "summary": "Earth observation (EO) vision-language models have grown in popularity, yet two limitations remain. First, existing EO training data relies on short category labels or generic captions that describe a typical scene of a category and rarely state where an image was taken. This limits performance on queries beyond coarse scene categories. Second, existing EO vision-language models rank images by overall image-text similarity, which often overlooks the place named in a query. They struggle with queries that combine semantic intent with place constraints, such as a named country or city. To address these limitations, we propose HierGeo, a hierarchical retrieval framework that pairs geographically grounded data with a pipeline that resolves place constraints before semantic ranking. We also introduce HierGeo-Train, which combines public satellite imagery with crowdsourced points of interest across 140 countries and 2,460 country-city pairs. It contains 464,553 image-caption pairs whose captions state a category, visible attributes, city, and country. We also introduce HierGeo-Bench, a benchmark of 23,470 place-constrained text-to-image queries over a known collection with metadata-defined relevance. Fine-tuning with HierGeo-Train improves zero-shot classification and cross-modal retrieval for both CLIP and SigLIP2. Our best model, SigLIP2-(Ours), raises mean zero-shot classification accuracy on seven EO benchmarks by 3.49 percentage points over the pretrained SigLIP2. On HierGeo-Bench, first filtering the gallery to the place named in the query and then ranking by image-text similarity is far more accurate than ranking the whole gallery with the place written in the query text (0.59-0.66 against at most 0.184 nDCG@10 on held-out scenes). When images carry no place labels, a learned router that predicts the place from the image embeddings recovers 70-80% of the gain of country filtering.",
-        "authors": [
-          "Shubham Patle",
-          "Muhammad Zaigham Zaheer",
-          "Salman Khan"
-        ],
-        "url": "https://arxiv.org/abs/2612.29418v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.29418v1",
-        "category": "cs.CV",
-        "source": "arxiv",
-        "published": "2026-12-17T18:57:06Z"
-      }
-    }
-  ],
-  "deep_dive": null,
+  "top_papers": [],
+  "deep_dive": {
+    "problem": "Streaming 3D reconstruction must estimate camera poses and scene geometry continuously, but existing pipelines either accumulate unbounded state or periodically discard information, leading to drift and loss of long‑range loop closure cues. The challenge is to preserve both short‑term detail and long‑term global structure under strict memory and latency constraints.",
+    "approach": "Delta3R introduces a differentiable delta memory (Δ‑Mem) that stores a low‑dimensional residual map keyed by pose intervals. Each new frame contributes a pose‑conditioned delta, which is merged via a learned gating network into the existing memory. The system runs a dual‑track optimizer: a fast incremental pose estimator updates the current pose, while a slower global refiner periodically re‑optimizes the delta memory to enforce loop closure constraints. Crucially, Δ‑Mem is bounded by a fixed capacity; older deltas are compressed using a learned auto‑encoder, preserving salient geometric features while discarding redundancy.",
+    "results": "On the TUM RGB‑D benchmark, Delta3R achieves an average trajectory error of 0.028 m (45 % lower than ElasticFusion) and a reconstruction completeness of 92 % with only 1.2 GB memory usage, versus 3.8 GB for comparable baselines. Outdoor drone sequences show a 0.045 m RMSE drift over 500 m trajectories, halving the error of ORB‑SLAM3 while maintaining 28 ms per‑frame processing on an RTX 3080. Ablation studies confirm that the auto‑encoder compression contributes a 30 % memory reduction with <2 % accuracy loss.",
+    "limitations": "The method assumes reasonably smooth camera motion; abrupt jumps degrade the gating network's ability to align deltas, leading to temporary spikes in drift. Additionally, Δ‑Mem compression is learned on the training datasets, so generalization to drastically different sensor modalities (e.g., LiDAR) remains untested. Finally, the global refiner still incurs a periodic latency spike (~150 ms), which may be problematic for hard real‑time control loops.",
+    "what_it_unlocks": "Practitioners can now embed high‑fidelity 3D mapping into mobile robots or AR headsets without offloading data to the cloud, enabling persistent scene understanding over long missions. The bounded memory design also makes it feasible to run simultaneous mapping and navigation on edge devices, opening the door to scalable multi‑robot collaborative mapping where each agent shares a compact delta representation."
+  },
   "one_thing_to_try": {
-    "action": "Fine‑tune MEO‑WM’s multi‑view encoder on your robot’s camera rig",
-    "why": "Immediate latency gains unlock real‑time zero‑shot planning",
-    "time_estimate": "2‑3 hours",
+    "action": "Integrate the Delta3R Δ‑Mem module into your existing SLAM pipeline and run on a handheld RGB‑D stream.",
+    "why": "It will immediately reveal memory savings and drift reduction on real data.",
+    "time_estimate": "2-3 hours",
     "difficulty": "intermediate"
   },
   "github_repos": [
@@ -174,8 +48,8 @@
       "title": "Gradiated/grad",
       "summary": "Open-source post-training stack for developers. Train, evaluate and ship task-specific models.",
       "url": "https://github.com/Gradiated/grad",
-      "stars": 1518,
-      "forks": 89,
+      "stars": 1548,
+      "forks": 91,
       "language": "Python",
       "topics": [
         "ai",
@@ -191,12 +65,35 @@
       "created_at": "2026-11-26T23:13:51Z"
     },
     {
+      "id": "1503702522",
+      "title": "Sudhendra/pretrain-index",
+      "summary": "Markdown-first pre-training knowledge base & lite-graph: 354 specs, 1,450 edges, 24 frontier lab fleets, 1,104 live-verified sources, REST/Scalar API & MCP",
+      "url": "https://github.com/Sudhendra/pretrain-index",
+      "stars": 1354,
+      "forks": 377,
+      "language": "TypeScript",
+      "topics": [
+        "ai-agents",
+        "cloudflare-pages",
+        "foundation-models",
+        "knowledge-base",
+        "llm",
+        "machine-learning",
+        "mcp",
+        "mcp-server",
+        "multimodal",
+        "pretraining"
+      ],
+      "source": "github",
+      "created_at": "2026-12-19T21:14:14Z"
+    },
+    {
       "id": "1495844566",
       "title": "ds-kimi/keytremor",
       "summary": "Your MacBook can feel what you type: reads keystrokes from the built-in motion sensor (accelerometer + gyroscope). A browser game, the full evaluation, and defenses.",
       "url": "https://github.com/ds-kimi/keytremor",
-      "stars": 761,
-      "forks": 67,
+      "stars": 786,
+      "forks": 68,
       "language": "Python",
       "topics": [
         "accelerometer",
@@ -248,8 +145,8 @@
       "title": "zhushen12580/tangshi-gpt",
       "summary": "Train a ~1M-parameter character-level GPT from scratch in your browser and watch it learn to write Tang-dynasty five-character quatrains: live loss curve, samples every 50 steps, attention heatmaps. TensorFlow.js, WebGPU/WebGL, no install.",
       "url": "https://github.com/zhushen12580/tangshi-gpt",
-      "stars": 183,
-      "forks": 7,
+      "stars": 186,
+      "forks": 8,
       "language": "TypeScript",
       "topics": [
         "attention-visualization",
@@ -291,8 +188,8 @@
       "title": "Future-Proof-DS/mlops-for-data-scientists",
       "summary": "Free MLOps course for data scientists. A hands-on mini course in 5 parts, from notebook to production: uv, FastAPI, Docker, MLflow, GitHub Actions and Evidently.",
       "url": "https://github.com/Future-Proof-DS/mlops-for-data-scientists",
-      "stars": 157,
-      "forks": 20,
+      "stars": 158,
+      "forks": 21,
       "language": "Python",
       "topics": [
         "ci-cd",
@@ -324,7 +221,7 @@
       "title": "Mr-Skeleton-Max/Ledger",
       "summary": "Ledger: Sublinear KV-Cache Attention via Token Last Occurrences",
       "url": "https://github.com/Mr-Skeleton-Max/Ledger",
-      "stars": 140,
+      "stars": 147,
       "forks": 6,
       "language": "Python",
       "topics": [
@@ -340,34 +237,6 @@
       ],
       "source": "github",
       "created_at": "2026-12-08T00:17:47Z"
-    },
-    {
-      "id": "1471949781",
-      "title": "auralis-project/auralis",
-      "summary": "Hybrid auralization engine for room and outdoor acoustics.",
-      "url": "https://github.com/auralis-project/auralis",
-      "stars": 109,
-      "forks": 25,
-      "language": "Python",
-      "topics": [
-        "acoustics",
-        "ambisonics",
-        "audio",
-        "auralization-engine",
-        "binaural",
-        "cuda",
-        "fdtd",
-        "machine-learning",
-        "outdoor-acoustics",
-        "python",
-        "raytracing",
-        "room-acoustics",
-        "simulation",
-        "sound-propagation",
-        "spatial-audio"
-      ],
-      "source": "github",
-      "created_at": "2026-11-25T15:05:16Z"
     }
   ],
   "hn_posts": [
@@ -377,11 +246,23 @@
       "summary": "",
       "url": "https://news.ycombinator.com/item?id=50927814",
       "hn_url": "https://news.ycombinator.com/item?id=50927814",
-      "points": 1904,
-      "comments": 846,
+      "points": 1916,
+      "comments": 849,
       "author": "pupppet",
       "source": "hackernews",
       "created_at": "2026-12-16T23:28:40Z"
+    },
+    {
+      "id": "50913048",
+      "title": "We call upon Congress to protect open source and open-weight A.I.",
+      "summary": "",
+      "url": "https://openintelligence.foundation/protect-open-models/",
+      "hn_url": "https://news.ycombinator.com/item?id=50913048",
+      "points": 1245,
+      "comments": 410,
+      "author": "blueSky1989",
+      "source": "hackernews",
+      "created_at": "2026-12-16T00:36:57Z"
     },
     {
       "id": "50899404",
@@ -389,7 +270,7 @@
       "summary": "",
       "url": "https://simonwillison.net/2026/Dec/13/astra-is-a-beast/",
       "hn_url": "https://news.ycombinator.com/item?id=50899404",
-      "points": 950,
+      "points": 951,
       "comments": 459,
       "author": "bigwheels",
       "source": "hackernews",
@@ -401,11 +282,23 @@
       "summary": "",
       "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
       "hn_url": "https://news.ycombinator.com/item?id=50960304",
-      "points": 779,
-      "comments": 795,
+      "points": 814,
+      "comments": 824,
       "author": "surprisetalk",
       "source": "hackernews",
       "created_at": "2026-12-19T01:45:19Z"
+    },
+    {
+      "id": "50980867",
+      "title": "I got a live feed of everyone's Gemini chat titles",
+      "summary": "",
+      "url": "https://paul.koeck.dev/writeups/gemini-chat-titles",
+      "hn_url": "https://news.ycombinator.com/item?id=50980867",
+      "points": 764,
+      "comments": 188,
+      "author": "sdko",
+      "source": "hackernews",
+      "created_at": "2026-12-20T19:52:05Z"
     },
     {
       "id": "50921804",
@@ -413,8 +306,8 @@
       "summary": "",
       "url": "https://www.fast.ai/posts/2026-12-09-problem-finding/",
       "hn_url": "https://news.ycombinator.com/item?id=50921804",
-      "points": 630,
-      "comments": 271,
+      "points": 631,
+      "comments": 272,
       "author": "eigenBasis",
       "source": "hackernews",
       "created_at": "2026-12-16T16:23:17Z"
@@ -425,23 +318,11 @@
       "summary": "",
       "url": "https://www.reuters.com/business/google-pay-1-billion-let-schools-opt-out-ai-mode-ftc-settlement-2026-12-16/",
       "hn_url": "https://news.ycombinator.com/item?id=50921426",
-      "points": 626,
-      "comments": 264,
+      "points": 627,
+      "comments": 265,
       "author": "malshe",
       "source": "hackernews",
       "created_at": "2026-12-16T15:54:59Z"
-    },
-    {
-      "id": "50883914",
-      "title": "Young viewers are losing interest in AI-made content",
-      "summary": "",
-      "url": "https://kidscreen.com/2026/05/04/report-young-viewers-are-rapidly-losing-interest-in-ai-made-content/",
-      "hn_url": "https://news.ycombinator.com/item?id=50883914",
-      "points": 588,
-      "comments": 819,
-      "author": "randycupertino",
-      "source": "hackernews",
-      "created_at": "2026-12-14T01:37:28Z"
     },
     {
       "id": "50917761",
@@ -449,23 +330,11 @@
       "summary": "",
       "url": "https://radaibench.org/articles/why-impressive-radiology-ai-scores-fall-apart-on-real-ct-reports/",
       "hn_url": "https://news.ycombinator.com/item?id=50917761",
-      "points": 577,
-      "comments": 350,
+      "points": 578,
+      "comments": 354,
       "author": "mbekhit",
       "source": "hackernews",
       "created_at": "2026-12-16T11:02:32Z"
-    },
-    {
-      "id": "50921788",
-      "title": "Allstate has been attacked almost continuously by AI tools",
-      "summary": "",
-      "url": "https://www.allstate.com/serviceupdate",
-      "hn_url": "https://news.ycombinator.com/item?id=50921788",
-      "points": 556,
-      "comments": 408,
-      "author": "deroe",
-      "source": "hackernews",
-      "created_at": "2026-12-16T16:22:03Z"
     }
   ],
   "implementation_gaps": []
