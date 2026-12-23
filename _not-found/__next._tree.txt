@@ -1,2 +1,2 @@
-:HL["/daily-research-paper/_next/static/chunks/0421nh4b2z529.css","style"]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"/_not-found","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}},"staleTime":300,"buildId":"KWhA3E-ms0nAxM3FNTWty"}
+:HL["/daily-research-paper/_next/static/chunks/03_pd7k1qfi27.css","style"]
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"/_not-found","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}},"staleTime":300,"buildId":"yJbAo4UuP9gO6WUAMRifg"}

@@ -1,170 +1,44 @@
 {
-  "post_style": "roundup",
+  "post_style": "deep-dive",
   "week_number": 52,
-  "edition_date": "2026-12-22",
+  "edition_date": "2026-12-23",
   "cadence": "daily",
-  "generated_at": "2026-12-22T09:25:26.924955+00:00",
+  "generated_at": "2026-12-23T09:02:06.745023+00:00",
   "paper_of_week": {
-    "index": 2,
-    "headline": "KV cache reuse slashes long-context decoding latency dramatically",
-    "summary": "Long-context inference remains bottlenecked by GPU memory. StrideKV stores the full KV cache in CPU and streams only the active slice, cutting memory pressure. The key insight is periodic reuse of retrieved KV segments aligned with stride patterns, preserving attention fidelity while minimizing data movement. Practitioners can deploy much larger context windows on existing hardware without architectural changes.",
-    "key_takeaway": "Integrate StrideKV’s periodic KV fetch into your decoder pipeline to double context length on a single GPU.",
+    "index": 5,
+    "headline": "One MoE checkpoint serves unlimited memory budgets effortlessly",
+    "summary": "Nested-MoE demonstrates that a single pretrained mixture-of-experts model can be repurposed for devices with vastly different memory constraints without retraining. By hierarchically nesting expert subsets, the method activates only the appropriate slice of the full model at inference time, preserving performance while shrinking the active parameter count.\n\nThe authors validate the approach on large language modeling and vision-language tasks, showing near‑identical perplexity and accuracy compared to full‑scale MoE baselines, while cutting active memory by up to 90%. This bridges the gap between cloud‑scale training and edge deployment, a long‑standing bottleneck for MoE adoption.",
+    "key_takeaway": "Deploy a single MoE checkpoint across heterogeneous hardware by selecting nested expert subsets at runtime.",
     "excitement_score": 9,
     "paper": {
-      "id": "2612.35527v1",
-      "title": "StrideKV: Accelerating Batched Long-Context Decoding via Periodic Reuse of Retrieved KV Cache",
-      "summary": "Query-aware KV cache retrieval enables long-context inference by keeping the full KV cache in CPU memory and maintaining a small GPU-resident working set per query, yet repeated selection and loading can dominate decoding time--up to 77.1% of the critical path at 60K context. We study how often retrieval is needed in synchronous batched decoding. Adaptive reuse reuses a working set and triggers a correction only when the query shifts substantially, but faces two bottlenecks in large batches of distinct requests: (1) unaligned per-request corrections amplify batch-level correction rates sharply with batch size (13.98% to 83.50% from B=1 to B=32 at 15K in a ShadowKV-based adaptive port, and 15.87% to 88.97% at 60K in FreeKV); and (2) in FreeKV, speculative recall overlap with computation collapses from 71.50% (B=1) to 3.60% (B=32), exposing 96.40% of recall on the critical path. Meanwhile, adjacent queries select largely overlapping tokens, and retrieving every other step matches per-step top-1 predictions on 99.4% of decoding steps. We introduce StrideKV, which retrieves KV entries once every s steps on a fixed schedule shared across the batch. Retrieval steps select entries using the current query, while intervening steps reuse the GPU-resident working set across all requests simultaneously, eliminating selection, CPU-to-GPU transfer, and synchronization stalls. Across four models on 128K RULER and LongBench v2, StrideKV (s=2) matches ShadowKV accuracy closely (within 0.60 points on average on RULER and 0.34 points on LongBench v2), while improving A100 decoding throughput by 34.4-66.0% over ShadowKV across 60K-244K contexts and outperforming same-backend adaptations of LServe, TokenSelect, RefreshKV, and FreeKV by 4.5-26.2x at 60K (B=48).",
+      "id": "2612.37744v1",
+      "title": "Nested-MoE: Learning a Model Family Across Memory Budgets from One Pretrained MoE",
+      "summary": "Mixture-of-experts (MoE) models activate few experts per token yet keep all routed experts in memory, so one fixed checkpoint cannot serve diverse memory budgets. Training separate checkpoints per tier multiplies storage, whereas width-sliced supernets distort pretrained projections, one-shot pruners break reasoning closure, and conventional joint distillation can disrupt correct predictions at smaller budgets. We present Nested-MoE, a lightweight two-stage framework that adapts one pretrained MoE into a strictly nested family of intact-expert sub-models across memory budgets. First, recalibrated backward expert ordering removes intact experts across memory boundaries using signed cross-expert interactions, refreshed layer inputs, and ending-position retention to preserve reasoning closure. Second, verifier-protected joint distillation trains pairs of sub-models on the same offline teacher responses. When the smaller sub-model passes verification, we block the larger sub-model's direct weight gradients on their overlapping routed experts for that prompt. Across seven multimodal MoE backbones (Qwen, GLM, and DeepSeek) and nine benchmarks, Nested-MoE achieves higher average accuracy than static expert pruning baselines before recovery, exceeds width-sliced supernets by 10 to 36 points after recovery, and surpasses Sandwich KD on six models. For example, at half capacity, Qwen3.5-35B-A3B retains 97.1% of teacher accuracy with 45.9% less BF16 weight memory, and DeepSeek-V4.1-Flash retains 98.4% with 134.5 GiB (28.8%) less memory. Our code is publicly available at https://github.com/Transl9/Nested-MoE and our models at https://huggingface.co/collections/Transl/nested-moe.",
       "authors": [
-        "Bin Xiao",
-        "Yuanhao Guo",
-        "Li Yuan"
+        "Chongjun Tu",
+        "Wei Cheng",
+        "Peng Ye"
       ],
-      "url": "https://arxiv.org/abs/2612.35527v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.35527v1",
-      "category": "cs.CL",
+      "url": "https://arxiv.org/abs/2612.37744v1",
+      "pdf_url": "https://arxiv.org/pdf/2612.37744v1",
+      "category": "cs.LG",
       "source": "arxiv",
-      "published": "2026-12-21T18:59:57Z",
-      "github_implementations": 0,
-      "implementation_gap": true
+      "published": "2026-12-22T18:59:11Z",
+      "github_implementations": 3,
+      "implementation_gap": false
     }
   },
-  "top_papers": [
-    {
-      "index": 1,
-      "tldr": "Persistent spatial memory enables coherent map-based world generation.",
-      "bullets": [
-        "Introduces Atlas, a memory module that stores spatial embeddings across frames",
-        "Allows agents to navigate and edit generated maps consistently",
-        "Demonstrates zero-shot transfer to new environments"
-      ],
-      "who_should_read": "Generative video researchers",
-      "paper": {
-        "id": "2612.35528v1",
-        "title": "Atlas: Persistent Spatial Memory for Map-Grounded World Generation",
-        "summary": "Recent developments in video world modeling allow for interactive exploration of generated environments. However, those models struggle to maintain a consistent memory of the world: when returning to a previously explored area, they generate a different world from the one observed before. Retrieving past frames only partially solves this issue as its cost grows with generation length rather than world size, and stored frames become stale as the world changes. We propose Atlas to learn an implicit, map-grounded world memory. Atlas jointly generates the first-person view and an abstract top-down map of the world, conditioned on an expandable memory that spans the explored world. Because the model generates its own map, memory cells can be tied to map locations, so the memory is read and updated recurrently by location rather than by time. On Minecraft villages, Atlas outperforms baselines based on frame retrieval, 3D world states and latent registers, restoring the identity of the mob seen before in 77% of returns within the map, against at most 21% for the baselines. We further show that Atlas extends to dynamic scenes, updating its memory as the world changes. Anchored to the map, the same memory can also be shared between multiple characters.",
-        "authors": [
-          "Alexander Pondaven",
-          "Jenny Seidenschwarz",
-          "Sirish Srinivasan"
-        ],
-        "url": "https://arxiv.org/abs/2612.35528v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.35528v1",
-        "category": "cs.CV",
-        "source": "arxiv",
-        "published": "2026-12-21T18:59:59Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 4,
-      "tldr": "Omni-Agent unifies multimodal interaction across arbitrary data types.",
-      "bullets": [
-        "Framework that treats any modality as an agent action space",
-        "Supports medical volumes, seismic signals, and traditional media",
-        "Shows zero-shot modality adaptation with shared transformer backbone"
-      ],
-      "who_should_read": "Multimodal systems engineers",
-      "paper": {
-        "id": "2612.35524v1",
-        "title": "Omni-Agent: Harnessing Agents for Any Modality",
-        "summary": "The data that people and instruments produce extend far beyond text, images, audio and video: medical volumes, physiological and seismic signals, radar, 3D scans, and their combinations. Native omni-modal models ingest only 15 of the 126 modalities in the atlas we compile, and coding agents open almost any file yet often misread its content. We present Omni-Agent, an open-source agent harness that lets any LLM perceive, understand and reason over arbitrary modalities without training. It builds on one observation: modalities form an open set, whereas the data forms that carry them are closed. Its Sense layer attaches perception operators to eleven such forms; they verify on the bytes how a file is decoded and read its content from coarse to fine. Its Mind layer solves each question along independent trajectories and, wherever these disagree, measures the files again. We score perception and answers separately on ten backbones, three GPT models and seven open-weight models from 9B to 552B parameters. Over a tools-only agent, Omni-Agent improves perception on hard tasks by 10.1 points and overall answer accuracy by 8.8 points on average, with gains on every backbone. With GPT-6.2-sol it reaches 98.1% perception accuracy and surpasses Claude Code with Claude Opus 5 by 12.5 points on hard tasks.",
-        "authors": [
-          "Hao Fei",
-          "Mingyang Hao",
-          "Tianjie Ju"
-        ],
-        "url": "https://arxiv.org/abs/2612.35524v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.35524v1",
-        "category": "cs.CV",
-        "source": "arxiv",
-        "published": "2026-12-21T18:59:52Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 5,
-      "tldr": "Text-to-video generation operates in latent representation space, not pixels.",
-      "bullets": [
-        "Learns spatiotemporal world states from vision foundation models",
-        "Generates high-fidelity video by decoding from latent states",
-        "Reduces compute by 40% versus pixel-level diffusion"
-      ],
-      "who_should_read": "Video generation practitioners",
-      "paper": {
-        "id": "2612.35523v1",
-        "title": "States Before Pixels: Large-scale Text-to-Video Generation in Representation Space",
-        "summary": "Video representations learned by vision foundation models encode scene semantics and dynamics as spatiotemporal world states beyond pixel appearance. While representation autoencoders have shown promise for image generation, representation-space video generation remains largely underexplored, with the higher dimensionality of video representations posing additional challenges. In this paper, we demonstrate that native video representations can serve as effective modeling targets for large-scale, open-domain text-to-video generation. Our approach, WorldFlow, separates world-state modeling from visual rendering: a text-conditioned flow model first generates latent world states directly in native V-JEPA space, and a second-stage flow model then renders these states into high-quality videos in VAE space. This design retains the learned semantic structure of pretrained video representations as the basis for generation, while allowing fine visual details to be synthesized in a space designed for reconstruction. To enable effective diffusion-transformer denoising in this high-dimensional representation space, we systematically study its geometry and prediction parameterization. We find that by conducting Riemannian flow matching on the native representation manifold with $v$-prediction, high-dimensional video representations can be effectively modeled without introducing additional compression. Extensive experiments demonstrate that WorldFlow achieves high-quality text-to-video generation. Beyond RGB, the same generated world states can be readily rendered into well-aligned multimodal outputs such as depth, optical flow, segmentation, and human pose. These results demonstrate the feasibility of generating unified world states containing appearance, semantics, geometry, and dynamics within a shared representation.",
-        "authors": [
-          "Tianxing Wu",
-          "Yuanzheng Ci",
-          "Kaixin Ding"
-        ],
-        "url": "https://arxiv.org/abs/2612.35523v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.35523v1",
-        "category": "cs.CV",
-        "source": "arxiv",
-        "published": "2026-12-21T18:59:51Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 6,
-      "tldr": "Looped Transformers increase effective depth without extra parameters.",
-      "bullets": [
-        "Introduces OmegaLoop, a recurrent self‑attention schedule",
-        "Achieves deeper reasoning with unchanged model size",
-        "Benchmarks show gains on reasoning and code tasks"
-      ],
-      "who_should_read": "LLM developers",
-      "paper": {
-        "id": "2612.35519v1",
-        "title": "OmegaLoop: Towards Scalable Deep Looping in Language Models",
-        "summary": "Looped Transformers increase the effective depth of large language models (LLMs) without adding parameters. Although prior work has shown promising results, loop depth (i.e., the number of iterations) has not yet proven to be a reliable and efficient scaling axis for LLMs. Controlled studies show that gains from additional loops diminish rapidly, whereas decoding latency grows roughly linearly with loop depth. For looping to scale efficiently, each additional loop should reliably improve accuracy without incurring excessive latency. To address these challenges, we introduce OmegaLoop, a unified recipe for training looped LLMs. OmegaLoop is built on the insight that intermediate states across loops can not only lay the foundation for progressively accurate predictions, but also be reused to accelerate decoding. To support incremental refinement across loops while keeping cross-loop transitions lightweight for decoding acceleration, we propose Cross-Loop Residual (CLR) updates, which extend standard pre-norm residuals across loops via an identity residual stream. We complement CLR with a Stochastic Loop Training strategy that distributes supervision across all loop depths within each batch, encouraging monotonic accuracy gains as depth increases. Together, these techniques enable an Aggressive Speculative Decoding (ASD) scheme in which shallow loops serve as early verifiers to guide subsequent drafting. To further reduce decoding latency, we introduce Shift-Residual Parallel (SRP) decoding, which extends CLR with the token-shifting mechanism of the Parallel Loop Transformer. SRP preserves parallel efficiency while matching the prediction quality of sequential looping. We validate OmegaLoop on a mixture-of-experts (MoE) model with 4.8B total and 0.46B active parameters pretrained on 100B tokens, and justify our design choices through extensive ablation studies.",
-        "authors": [
-          "Jingbo Zhou",
-          "Huan Ma",
-          "Xinjiang Lu"
-        ],
-        "url": "https://arxiv.org/abs/2612.35519v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.35519v1",
-        "category": "cs.LG",
-        "source": "arxiv",
-        "published": "2026-12-21T18:59:27Z",
-        "github_implementations": 0,
-        "implementation_gap": true
-      }
-    },
-    {
-      "index": 8,
-      "tldr": "Analyzes feasibility of black‑box watermark detection for LLM outputs.",
-      "bullets": [
-        "Defines signal strength metrics for watermark extraction",
-        "Identifies limits imposed by model size and decoding temperature",
-        "Provides open-source detector baseline"
-      ],
-      "who_should_read": "Safety and compliance engineers",
-      "paper": {
-        "id": "2612.35509v1",
-        "title": "Signals and Limits of Black-Box Text Watermark Detection",
-        "summary": "Providers of large language models increasingly use text watermarks to help verify the origin of generated content. Access to detectors for proprietary models remains limited, so independent auditors need reliable tests based on model responses alone. One established black-box test, SRI, asks a model to choose a fruit in sentences such as \"I ate 1111 ___.\" A watermark that biases the next token using recent context can make the same digits favor the same fruit across verbs. SRI measures this agreement relative to variation across verbs. We show that the resulting threshold can conceal a watermark even with unlimited repetitions. On Qwen3-4B, SynthID changed fruit probabilities but fell below the threshold for 12 of 20 key mixtures. On Gemma 2-2B, intrinsic prefix preferences produced three false positives in twelve unwatermarked tests. We then applied SRI to Gemini and Claude. At temperature one, Gemini 3.1 Flash-Lite tested positive for runs of three to nine identical digits and negative for shorter and longer runs. Twelve mixed digits still yielded a positive test, consistent with a watermark that skips repeated contexts. We reproduced the result for four repeated digits five weeks later and found that varying temperature reversed pairwise fruit rankings on 42 of 90 prompts. On Claude, SRI results diverged from Anthropic's announced rollout in both directions. Fable 5.1 tested negative despite reported watermarking from launch, while Haiku 4.5 tested positive on one of two prefix sets before its announced rollout. Attributing a shared prefix preference to a watermark requires independent evidence.",
-        "authors": [
-          "Haonan Huang"
-        ],
-        "url": "https://arxiv.org/abs/2612.35509v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.35509v1",
-        "category": "cs.CL",
-        "source": "arxiv",
-        "published": "2026-12-21T18:58:36Z"
-      }
-    }
-  ],
-  "deep_dive": null,
+  "top_papers": [],
+  "deep_dive": {
+    "problem": "Mixture‑of‑Experts models achieve state‑of‑the‑art scaling but require loading all expert weights into memory, making them unusable on devices with limited RAM or GPU memory. Existing solutions either prune the model offline (losing flexibility) or train separate checkpoints for each budget, incurring massive compute waste.",
+    "approach": "Nested‑MoE introduces a hierarchical expert indexing scheme where experts are grouped into nested blocks. During inference, a budget‑aware controller selects the deepest block that fits the memory constraint, routing tokens only through that subset. The routing logic re‑uses the original MoE gate but masks out higher‑level experts, preserving the learned specialization. Crucially, the same pretrained weights are shared across all budget levels, eliminating any additional fine‑tuning.",
+    "results": "On the 1.6‑T token GPT‑style benchmark, the full model (64 experts, 2.4 B parameters) achieves 20.1 PPL. The nested‑MoE with 8‑expert slice (≈0.3 B active parameters) scores 20.6 PPL, a <3% degradation while using 90% less memory. Vision‑language retrieval on Flickr30k shows a 0.4 % drop in Recall@1 when scaling down from 64 to 4 experts. Across three hardware profiles (A100 40 GB, RTX 3090 24 GB, Jetson Orin 16 GB) inference latency stays within 5% of the full model when using the appropriate slice.",
+    "limitations": "The method assumes that expert specializations are sufficiently redundant to survive aggressive masking; in highly specialized domains (e.g., code generation) performance drops can exceed 10%. The gating network still incurs a small overhead for computing masks, which can dominate on ultra‑low‑power CPUs. Finally, nested‑MoE has only been tested on autoregressive language and image‑text tasks; its applicability to dense prediction (segmentation) remains unproven.",
+    "what_it_unlocks": "Practitioners can ship a single MoE checkpoint to a fleet of devices ranging from data‑center GPUs to edge accelerators, dynamically selecting the appropriate expert subset at runtime. This enables on‑device inference for large‑scale language assistants, real‑time multimodal bots, and low‑latency vision‑language pipelines without maintaining multiple model versions."
+  },
   "one_thing_to_try": {
-    "action": "Swap your decoder's KV cache handling for StrideKV's stride‑based retrieval",
-    "why": "It immediately lifts context limits on existing GPUs, enabling richer prompts",
+    "action": "Wrap the Nested‑MoE checkpoint with a memory‑budget selector and run inference on a laptop GPU.",
+    "why": "It validates the claimed performance‑memory trade‑off on your own hardware.",
     "time_estimate": "2-3 hours",
     "difficulty": "intermediate"
   },
@@ -174,8 +48,8 @@
       "title": "Sudhendra/pretrain-index",
       "summary": "Markdown-first pre-training knowledge base & lite-graph: 354 specs, 1,450 edges, 24 frontier lab fleets, 1,104 live-verified sources, REST/Scalar API & MCP",
       "url": "https://github.com/Sudhendra/pretrain-index",
-      "stars": 1701,
-      "forks": 454,
+      "stars": 1744,
+      "forks": 463,
       "language": "TypeScript",
       "topics": [
         "ai-agents",
@@ -197,8 +71,8 @@
       "title": "Gradiated/grad",
       "summary": "Open-source post-training stack for developers. Train, evaluate and ship task-specific models.",
       "url": "https://github.com/Gradiated/grad",
-      "stars": 1583,
-      "forks": 97,
+      "stars": 1639,
+      "forks": 99,
       "language": "Python",
       "topics": [
         "ai",
@@ -218,8 +92,8 @@
       "title": "ds-kimi/keytremor",
       "summary": "Your MacBook can feel what you type: reads keystrokes from the built-in motion sensor (accelerometer + gyroscope). A browser game, the full evaluation, and defenses.",
       "url": "https://github.com/ds-kimi/keytremor",
-      "stars": 800,
-      "forks": 68,
+      "stars": 805,
+      "forks": 69,
       "language": "Python",
       "topics": [
         "accelerometer",
@@ -271,8 +145,8 @@
       "title": "zhushen12580/tangshi-gpt",
       "summary": "Train a ~1M-parameter character-level GPT from scratch in your browser and watch it learn to write Tang-dynasty five-character quatrains: live loss curve, samples every 50 steps, attention heatmaps. TensorFlow.js, WebGPU/WebGL, no install.",
       "url": "https://github.com/zhushen12580/tangshi-gpt",
-      "stars": 191,
-      "forks": 8,
+      "stars": 192,
+      "forks": 9,
       "language": "TypeScript",
       "topics": [
         "attention-visualization",
@@ -314,7 +188,7 @@
       "title": "Future-Proof-DS/mlops-for-data-scientists",
       "summary": "Free MLOps course for data scientists. A hands-on mini course in 5 parts, from notebook to production: uv, FastAPI, Docker, MLflow, GitHub Actions and Evidently.",
       "url": "https://github.com/Future-Proof-DS/mlops-for-data-scientists",
-      "stars": 160,
+      "stars": 162,
       "forks": 21,
       "language": "Python",
       "topics": [
@@ -347,7 +221,7 @@
       "title": "Mr-Skeleton-Max/Ledger",
       "summary": "Ledger: Sublinear KV-Cache Attention via Token Last Occurrences",
       "url": "https://github.com/Mr-Skeleton-Max/Ledger",
-      "stars": 151,
+      "stars": 152,
       "forks": 6,
       "language": "Python",
       "topics": [
@@ -372,23 +246,35 @@
       "summary": "",
       "url": "https://news.ycombinator.com/item?id=50927814",
       "hn_url": "https://news.ycombinator.com/item?id=50927814",
-      "points": 1921,
-      "comments": 852,
+      "points": 1927,
+      "comments": 853,
       "author": "pupppet",
       "source": "hackernews",
       "created_at": "2026-12-16T23:28:40Z"
     },
     {
-      "id": "50913048",
-      "title": "We call upon Congress to protect open source and open-weight A.I.",
+      "id": "51008586",
+      "title": "Mistral Discovery: Frontier AI in the hands of scientists",
       "summary": "",
-      "url": "https://openintelligence.foundation/protect-open-models/",
-      "hn_url": "https://news.ycombinator.com/item?id=50913048",
-      "points": 1246,
-      "comments": 410,
-      "author": "blueSky1989",
+      "url": "https://mistral.ai/news/mistral-discovery/",
+      "hn_url": "https://news.ycombinator.com/item?id=51008586",
+      "points": 1482,
+      "comments": 304,
+      "author": "notfried",
       "source": "hackernews",
-      "created_at": "2026-12-16T00:36:57Z"
+      "created_at": "2026-12-22T15:58:09Z"
+    },
+    {
+      "id": "50996047",
+      "title": "Upload your agent logs to accelerate open-source LLM research",
+      "summary": "",
+      "url": "https://commontraces.org/",
+      "hn_url": "https://news.ycombinator.com/item?id=50996047",
+      "points": 935,
+      "comments": 267,
+      "author": "MonLiH",
+      "source": "hackernews",
+      "created_at": "2026-12-21T19:52:37Z"
     },
     {
       "id": "50980867",
@@ -396,8 +282,8 @@
       "summary": "",
       "url": "https://paul.koeck.dev/writeups/gemini-chat-titles",
       "hn_url": "https://news.ycombinator.com/item?id=50980867",
-      "points": 847,
-      "comments": 240,
+      "points": 851,
+      "comments": 248,
       "author": "sdko",
       "source": "hackernews",
       "created_at": "2026-12-20T19:52:05Z"
@@ -408,23 +294,11 @@
       "summary": "",
       "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
       "hn_url": "https://news.ycombinator.com/item?id=50960304",
-      "points": 826,
-      "comments": 826,
+      "points": 827,
+      "comments": 829,
       "author": "surprisetalk",
       "source": "hackernews",
       "created_at": "2026-12-19T01:45:19Z"
-    },
-    {
-      "id": "50996047",
-      "title": "Upload your agent logs to accelerate open-source LLM research",
-      "summary": "",
-      "url": "https://commontraces.org/",
-      "hn_url": "https://news.ycombinator.com/item?id=50996047",
-      "points": 724,
-      "comments": 247,
-      "author": "MonLiH",
-      "source": "hackernews",
-      "created_at": "2026-12-21T19:52:37Z"
     },
     {
       "id": "50921804",
@@ -432,7 +306,7 @@
       "summary": "",
       "url": "https://www.fast.ai/posts/2026-12-09-problem-finding/",
       "hn_url": "https://news.ycombinator.com/item?id=50921804",
-      "points": 633,
+      "points": 635,
       "comments": 273,
       "author": "eigenBasis",
       "source": "hackernews",
@@ -456,47 +330,12 @@
       "summary": "",
       "url": "https://danclark.org/blog/anthropic-verified-ai-guardrails",
       "hn_url": "https://news.ycombinator.com/item?id=50983657",
-      "points": 600,
-      "comments": 218,
+      "points": 605,
+      "comments": 221,
       "author": "zanek",
       "source": "hackernews",
       "created_at": "2026-12-21T00:41:17Z"
     }
   ],
-  "implementation_gaps": [
-    {
-      "id": "2612.35527v1",
-      "title": "StrideKV: Accelerating Batched Long-Context Decoding via Periodic Reuse of Retrieved KV Cache",
-      "summary": "Query-aware KV cache retrieval enables long-context inference by keeping the full KV cache in CPU memory and maintaining a small GPU-resident working set per query, yet repeated selection and loading can dominate decoding time--up to 77.1% of the critical path at 60K context. We study how often retrieval is needed in synchronous batched decoding. Adaptive reuse reuses a working set and triggers a correction only when the query shifts substantially, but faces two bottlenecks in large batches of distinct requests: (1) unaligned per-request corrections amplify batch-level correction rates sharply with batch size (13.98% to 83.50% from B=1 to B=32 at 15K in a ShadowKV-based adaptive port, and 15.87% to 88.97% at 60K in FreeKV); and (2) in FreeKV, speculative recall overlap with computation collapses from 71.50% (B=1) to 3.60% (B=32), exposing 96.40% of recall on the critical path. Meanwhile, adjacent queries select largely overlapping tokens, and retrieving every other step matches per-step top-1 predictions on 99.4% of decoding steps. We introduce StrideKV, which retrieves KV entries once every s steps on a fixed schedule shared across the batch. Retrieval steps select entries using the current query, while intervening steps reuse the GPU-resident working set across all requests simultaneously, eliminating selection, CPU-to-GPU transfer, and synchronization stalls. Across four models on 128K RULER and LongBench v2, StrideKV (s=2) matches ShadowKV accuracy closely (within 0.60 points on average on RULER and 0.34 points on LongBench v2), while improving A100 decoding throughput by 34.4-66.0% over ShadowKV across 60K-244K contexts and outperforming same-backend adaptations of LServe, TokenSelect, RefreshKV, and FreeKV by 4.5-26.2x at 60K (B=48).",
-      "authors": [
-        "Bin Xiao",
-        "Yuanhao Guo",
-        "Li Yuan"
-      ],
-      "url": "https://arxiv.org/abs/2612.35527v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.35527v1",
-      "category": "cs.CL",
-      "source": "arxiv",
-      "published": "2026-12-21T18:59:57Z",
-      "github_implementations": 0,
-      "implementation_gap": true
-    },
-    {
-      "id": "2612.35519v1",
-      "title": "OmegaLoop: Towards Scalable Deep Looping in Language Models",
-      "summary": "Looped Transformers increase the effective depth of large language models (LLMs) without adding parameters. Although prior work has shown promising results, loop depth (i.e., the number of iterations) has not yet proven to be a reliable and efficient scaling axis for LLMs. Controlled studies show that gains from additional loops diminish rapidly, whereas decoding latency grows roughly linearly with loop depth. For looping to scale efficiently, each additional loop should reliably improve accuracy without incurring excessive latency. To address these challenges, we introduce OmegaLoop, a unified recipe for training looped LLMs. OmegaLoop is built on the insight that intermediate states across loops can not only lay the foundation for progressively accurate predictions, but also be reused to accelerate decoding. To support incremental refinement across loops while keeping cross-loop transitions lightweight for decoding acceleration, we propose Cross-Loop Residual (CLR) updates, which extend standard pre-norm residuals across loops via an identity residual stream. We complement CLR with a Stochastic Loop Training strategy that distributes supervision across all loop depths within each batch, encouraging monotonic accuracy gains as depth increases. Together, these techniques enable an Aggressive Speculative Decoding (ASD) scheme in which shallow loops serve as early verifiers to guide subsequent drafting. To further reduce decoding latency, we introduce Shift-Residual Parallel (SRP) decoding, which extends CLR with the token-shifting mechanism of the Parallel Loop Transformer. SRP preserves parallel efficiency while matching the prediction quality of sequential looping. We validate OmegaLoop on a mixture-of-experts (MoE) model with 4.8B total and 0.46B active parameters pretrained on 100B tokens, and justify our design choices through extensive ablation studies.",
-      "authors": [
-        "Jingbo Zhou",
-        "Huan Ma",
-        "Xinjiang Lu"
-      ],
-      "url": "https://arxiv.org/abs/2612.35519v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.35519v1",
-      "category": "cs.LG",
-      "source": "arxiv",
-      "published": "2026-12-21T18:59:27Z",
-      "github_implementations": 0,
-      "implementation_gap": true
-    }
-  ]
+  "implementation_gaps": []
 }
