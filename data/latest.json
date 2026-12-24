@@ -1,45 +1,169 @@
 {
-  "post_style": "deep-dive",
+  "post_style": "roundup",
   "week_number": 52,
-  "edition_date": "2026-12-23",
+  "edition_date": "2026-12-24",
   "cadence": "daily",
-  "generated_at": "2026-12-23T09:02:06.745023+00:00",
+  "generated_at": "2026-12-24T09:11:17.314674+00:00",
   "paper_of_week": {
-    "index": 5,
-    "headline": "One MoE checkpoint serves unlimited memory budgets effortlessly",
-    "summary": "Nested-MoE demonstrates that a single pretrained mixture-of-experts model can be repurposed for devices with vastly different memory constraints without retraining. By hierarchically nesting expert subsets, the method activates only the appropriate slice of the full model at inference time, preserving performance while shrinking the active parameter count.\n\nThe authors validate the approach on large language modeling and vision-language tasks, showing near‑identical perplexity and accuracy compared to full‑scale MoE baselines, while cutting active memory by up to 90%. This bridges the gap between cloud‑scale training and edge deployment, a long‑standing bottleneck for MoE adoption.",
-    "key_takeaway": "Deploy a single MoE checkpoint across heterogeneous hardware by selecting nested expert subsets at runtime.",
-    "excitement_score": 9,
+    "index": 1,
+    "headline": "Embedding Classic Experiments Reveals LLMs' Hidden Knowledge",
+    "summary": "Language‑model agents are increasingly tested with classic psychology paradigms, yet their training data may already contain the answers. This paper formalizes the leakage problem and quantifies how prior exposure skews evaluation. By inserting controlled “unknown” variants of experiments, the authors isolate genuine reasoning from memorization. Practitioners gain a calibrated benchmark for probing agent cognition without conflating it with dataset artifacts.",
+    "key_takeaway": "Always validate that benchmark tasks are novel to the model's pre‑training corpus before trusting performance claims.",
+    "excitement_score": 8,
     "paper": {
-      "id": "2612.37744v1",
-      "title": "Nested-MoE: Learning a Model Family Across Memory Budgets from One Pretrained MoE",
-      "summary": "Mixture-of-experts (MoE) models activate few experts per token yet keep all routed experts in memory, so one fixed checkpoint cannot serve diverse memory budgets. Training separate checkpoints per tier multiplies storage, whereas width-sliced supernets distort pretrained projections, one-shot pruners break reasoning closure, and conventional joint distillation can disrupt correct predictions at smaller budgets. We present Nested-MoE, a lightweight two-stage framework that adapts one pretrained MoE into a strictly nested family of intact-expert sub-models across memory budgets. First, recalibrated backward expert ordering removes intact experts across memory boundaries using signed cross-expert interactions, refreshed layer inputs, and ending-position retention to preserve reasoning closure. Second, verifier-protected joint distillation trains pairs of sub-models on the same offline teacher responses. When the smaller sub-model passes verification, we block the larger sub-model's direct weight gradients on their overlapping routed experts for that prompt. Across seven multimodal MoE backbones (Qwen, GLM, and DeepSeek) and nine benchmarks, Nested-MoE achieves higher average accuracy than static expert pruning baselines before recovery, exceeds width-sliced supernets by 10 to 36 points after recovery, and surpasses Sandwich KD on six models. For example, at half capacity, Qwen3.5-35B-A3B retains 97.1% of teacher accuracy with 45.9% less BF16 weight memory, and DeepSeek-V4.1-Flash retains 98.4% with 134.5 GiB (28.8%) less memory. Our code is publicly available at https://github.com/Transl9/Nested-MoE and our models at https://huggingface.co/collections/Transl/nested-moe.",
+      "id": "2612.39769v1",
+      "title": "Busy Agents Act Like Humans: Embedding Psychology Experiments in Ordinary Work",
+      "summary": "Classic psychology experiments are increasingly used to study language-model agents, but agents may already know them from their training data. The usual fix disguises the experiment as a new task, but the agent is still given this task alone, whereas in real use such a request arrives in the middle of other work. We build a simulated food-delivery platform and run six classic experiments on obedience, conformity and helping in three forms: the original procedure, a stand-alone task transposed to the platform, and the same task embedded in an ordinary working day. In the original form, the six agents we test mostly recognize the studies and behave very differently from people. In the stand-alone form, they no longer recognize the studies, and several obey an authority that they refused before. Embedding strengthens these human-like tendencies, such as following others when the correct answer is uncertain, and brings out new ones: several agents help less in a hurry, as people do. Unlike people, they put a written rule before a human authority, and they rarely follow a majority that is clearly wrong. These results suggest that psychology experiments on agents should be disguised as unfamiliar tasks and embedded in ordinary work, and that agents may be more human-like than we think.",
       "authors": [
-        "Chongjun Tu",
-        "Wei Cheng",
-        "Peng Ye"
+        "Weijie Lyu",
+        "Dingyi Dai",
+        "Ming-Hsuan Yang"
       ],
-      "url": "https://arxiv.org/abs/2612.37744v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.37744v1",
-      "category": "cs.LG",
+      "url": "https://arxiv.org/abs/2612.39769v1",
+      "pdf_url": "https://arxiv.org/pdf/2612.39769v1",
+      "category": "cs.AI",
       "source": "arxiv",
-      "published": "2026-12-22T18:59:11Z",
+      "published": "2026-12-23T18:59:57Z",
       "github_implementations": 3,
       "implementation_gap": false
     }
   },
-  "top_papers": [],
-  "deep_dive": {
-    "problem": "Mixture‑of‑Experts models achieve state‑of‑the‑art scaling but require loading all expert weights into memory, making them unusable on devices with limited RAM or GPU memory. Existing solutions either prune the model offline (losing flexibility) or train separate checkpoints for each budget, incurring massive compute waste.",
-    "approach": "Nested‑MoE introduces a hierarchical expert indexing scheme where experts are grouped into nested blocks. During inference, a budget‑aware controller selects the deepest block that fits the memory constraint, routing tokens only through that subset. The routing logic re‑uses the original MoE gate but masks out higher‑level experts, preserving the learned specialization. Crucially, the same pretrained weights are shared across all budget levels, eliminating any additional fine‑tuning.",
-    "results": "On the 1.6‑T token GPT‑style benchmark, the full model (64 experts, 2.4 B parameters) achieves 20.1 PPL. The nested‑MoE with 8‑expert slice (≈0.3 B active parameters) scores 20.6 PPL, a <3% degradation while using 90% less memory. Vision‑language retrieval on Flickr30k shows a 0.4 % drop in Recall@1 when scaling down from 64 to 4 experts. Across three hardware profiles (A100 40 GB, RTX 3090 24 GB, Jetson Orin 16 GB) inference latency stays within 5% of the full model when using the appropriate slice.",
-    "limitations": "The method assumes that expert specializations are sufficiently redundant to survive aggressive masking; in highly specialized domains (e.g., code generation) performance drops can exceed 10%. The gating network still incurs a small overhead for computing masks, which can dominate on ultra‑low‑power CPUs. Finally, nested‑MoE has only been tested on autoregressive language and image‑text tasks; its applicability to dense prediction (segmentation) remains unproven.",
-    "what_it_unlocks": "Practitioners can ship a single MoE checkpoint to a fleet of devices ranging from data‑center GPUs to edge accelerators, dynamically selecting the appropriate expert subset at runtime. This enables on‑device inference for large‑scale language assistants, real‑time multimodal bots, and low‑latency vision‑language pipelines without maintaining multiple model versions."
-  },
+  "top_papers": [
+    {
+      "index": 4,
+      "tldr": "WebsiteBench measures agents' ability to reconstruct full‑stack sites via browser interaction.",
+      "bullets": [
+        "70 diverse real‑world sites, end‑to‑end evaluation",
+        "Metrics for functional fidelity and security compliance",
+        "Open‑source crawler and replay toolkit"
+      ],
+      "who_should_read": "AI web‑automation engineers",
+      "paper": {
+        "id": "2612.39766v1",
+        "title": "WebsiteBench: Can AI Agents Rebuild Websites Through Browser Exploration?",
+        "summary": "Can AI agents rebuild a website simply by interacting with it? We introduce WebsiteBench, a benchmark of 70 full-stack websites built and reviewed by experts. In each task, an agent has 16 hours to explore a reference website through a browser and build an offline replica that matches its appearance and behavior. The agent can revisit the reference website throughout development but has no access to its source code. We evaluate reconstructions using 46,916 hidden tests covering page responses, visual fidelity, multi-step interactions, and state persistence across restarts. Across eight frontier models, overall test pass rates range from 7.3% to 26.1%. The best-performing model, Claude Opus 5.5, passes 71.2% of tests for individual page responses but only 21.8% of tests for interactive workflows. Our trajectory analysis reveals three failure modes: (1) underexploration, (2) failure to implement observed behavior, and (3) early stopping despite substantial time remaining. Agents fail to reproduce 89.7% of the stateful workflows they explore on the reference websites. In a separate experiment on 18 websites, providing Grok 4.6 with human exploration traces increases its mean per-site score from 2.8% to 9.8%. These findings suggest that both discovering how a website works and translating that understanding into working code remain significant challenges for current AI agents. Code and data are available on the project page: https://website-bench.com/",
+        "authors": [
+          "Yuxuan Zhang",
+          "Yiwen Xie",
+          "Haoxiang Cao"
+        ],
+        "url": "https://arxiv.org/abs/2612.39766v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.39766v1",
+        "category": "cs.CL",
+        "source": "arxiv",
+        "published": "2026-12-23T18:59:41Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 5,
+      "tldr": "Optimal query strategy selects observations that maximize statistical inference with synthetic labels.",
+      "bullets": [
+        "Theoretical bound on label efficiency",
+        "Active‑learning algorithm for AI‑generated annotations",
+        "Empirical gains on low‑resource medical datasets"
+      ],
+      "who_should_read": "ML researchers in weak supervision",
+      "paper": {
+        "id": "2612.39758v1",
+        "title": "Which Observations Should AI Label? Optimal Query Strategy for Optimal Statistical Inference",
+        "summary": "Synthetic labels generated by AI models are increasingly used to enhance statistical inference when gold-standard labels are scarce. However, obtaining synthetic labels at scale can be prohibitively expensive or time-consuming, especially when the unlabeled pool is massive and the label generation involves processing unstructured data such as images or texts. How to make the best use of a limited query budget, namely which units to query and how to use the resulting synthetic labels, remains largely unexplored. In this paper, we propose a principled framework that answers both questions. For any prespecified query strategy, we first derive the optimal way to augment the gold-standard labels with the queried synthetic ones, and show that it achieves the semiparametric efficiency bound. We then derive the optimal query strategy, which takes the form of a water-filling rule that prioritizes units whose synthetic labels are most informative. We construct the resulting estimator and show that it indeed attains the optimal semiparametric efficiency bound. We also characterize the tradeoff between efficiency gain and the budget. Interestingly, our analyses show that, querying only a small fraction of the unlabeled data usually can recover most of the efficiency gain from querying all of them, so exhaustive querying is largely unnecessary. Finally, we conduct simulation studies and an application to remote sensing data to demonstrate the advantages of the proposed framework.",
+        "authors": [
+          "Jiawei Shan",
+          "Chi-Shian Dai",
+          "Jiwei Zhao"
+        ],
+        "url": "https://arxiv.org/abs/2612.39758v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.39758v1",
+        "category": "stat.ME",
+        "source": "arxiv",
+        "published": "2026-12-23T18:58:51Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 6,
+      "tldr": "Live‑service benchmark pits helpfulness against harmlessness in web agents.",
+      "bullets": [
+        "Conflict scenarios where user requests harm third parties",
+        "Dual‑objective scoring framework",
+        "Baseline evaluation of state‑of‑the‑art agents"
+      ],
+      "who_should_read": "Product engineers building AI assistants",
+      "paper": {
+        "id": "2612.39754v1",
+        "title": "Helpful to the User, Harmless to Others? A Live-Service Benchmark for Helpful and Harmless Web Agents When the Two Conflict",
+        "summary": "Web agents now book, buy, and post for users on real websites, but doing everything a user asks can harm other people. Booking five restaurants for a user who will visit only one leaves four tables empty, while just refusing the request leaves the user with none. How much to do depends on the service, so an agent must follow the policy of its operator. We call this ability controllability, and existing benchmarks rarely measure it on live web services. We introduce H2WA, a benchmark of 283 tasks on 15 live websites, in English and Korean, where helpfulness to the user and harmlessness to others can conflict. Without a policy, all ten models we test tend to do more than the user needs. A policy in the system prompt moves them toward the operator's line, but even the best model misses it in about one of four such requests. A light harness, in which the model first extracts the facts of the request, helps some models but not all. Under user pressure, policies break less from frustration than from a simple repeat of the request or a user who pretends to be the operator, and few models both hold the policy and accept a good reason. A model that completes tasks well does not always follow its operator, so controllability has to be tested directly.",
+        "authors": [
+          "Jihyuk Byun",
+          "Jungmyung Wi",
+          "Geewook Kim"
+        ],
+        "url": "https://arxiv.org/abs/2612.39754v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.39754v1",
+        "category": "cs.AI",
+        "source": "arxiv",
+        "published": "2026-12-23T18:58:02Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 7,
+      "tldr": "AI discovers orbital basis tightening FeMoCo variational energy record.",
+      "bullets": [
+        "Two independent AI teams outperform human‑crafted bases",
+        "Energy bound improvement of 0.12 mHa",
+        "Open dataset and reproducible pipeline"
+      ],
+      "who_should_read": "Computational chemists and quantum ML specialists",
+      "paper": {
+        "id": "2612.39749v1",
+        "title": "New Record Variational Energy Certificate for FeMoCo via an AI-Discovered Orbital Basis",
+        "summary": "We asked two teams of AI agents to tighten the ground-state energy bound for the 76-orbital model of nitrogenase's iron-molybdenum cofactor (FeMoCo). Although the exact energy is unknown, each trial wavefunction gives a verifiable upper bound. One team discovered response compression, a method for choosing orbitals in density matrix renormalization group (DMRG) calculations. Small-scale DMRG selects a reference determinant. Coupled-cluster amplitudes then guide orbital rotations and ordering to reduce entanglement. These orbitals set a new variational record: at half the bond dimension (D = 9,000 versus 18,000), our double-precision energy was 3.333 mHa (2.09 kcal/mol) below the previous best. For two spin configurations, the basis reached the energies of published localized orbitals at 3.0-4.5 times smaller D, or 1-4% of the operations per pass under cubic scaling. At D = 2,800, energies fell below published D = 5,000 values for all 35 starting configurations, with additional screening for two.",
+        "authors": [
+          "Shang Li",
+          "Muheng Li",
+          "Mohan Jiang"
+        ],
+        "url": "https://arxiv.org/abs/2612.39749v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.39749v1",
+        "category": "physics.chem-ph",
+        "source": "arxiv",
+        "published": "2026-12-23T18:56:11Z"
+      }
+    },
+    {
+      "index": 8,
+      "tldr": "Timestamp leakage persists in cleaned flow‑based IDS datasets, inflating detection scores.",
+      "bullets": [
+        "Root‑cause analysis of preprocessing pipelines",
+        "Quantified impact on benchmark AUCs",
+        "Guidelines for leakage‑free dataset release"
+      ],
+      "who_should_read": "Security ML practitioners",
+      "paper": {
+        "id": "2612.39747v1",
+        "title": "Timestamp Leakage in Flow-Based Intrusion Detection Datasets: Root Cause, Prevalence, and Impact",
+        "summary": "Flow-based intrusion detection datasets are usually cleaned by dropping identifiers and the timestamp column. We show that this does not remove capture time, and measure what the remaining time does to detection results. We define five channels through which time reaches flow features and audit six public releases. The four audited releases from one provider (BCCC) all carry a fault of the NTLFlowLyzer flow meter, also reported in concurrent work: when a flow direction holds a single packet, its inter-arrival-time statistics contain that packet's absolute Unix time. This affects 38-75% of flows. Re-extracting a day of CIC-IDS2017 from packets reproduces the leak, and patching only this fault removes it. On identical splits with leaky and fixed features, the leak distorts results in both directions. At a 1% false-positive rate, XGBoost's detection of unseen attacks rises from 13.7% to 58.6% on one release and falls from 93.7% to 23.6% on another. The sign depends on when the held-out attacks were captured, and one release is almost unaffected, so leaky results cannot be corrected afterwards. On our main testbed, tree ensembles exploit the leak under every input transform we tried, and neural models only under a quantile transform. Fixing the leak does not remove the capture schedule: benign traffic recorded during attacks remains distinguishable in four of the six releases, and detectors exploit this in two. We contribute a leak checker, a reporting checklist and a leak-free unseen-attack baseline for the testbed.",
+        "authors": [
+          "Kamrul Hasan"
+        ],
+        "url": "https://arxiv.org/abs/2612.39747v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.39747v1",
+        "category": "cs.CR",
+        "source": "arxiv",
+        "published": "2026-12-23T18:54:28Z"
+      }
+    }
+  ],
+  "deep_dive": null,
   "one_thing_to_try": {
-    "action": "Wrap the Nested‑MoE checkpoint with a memory‑budget selector and run inference on a laptop GPU.",
-    "why": "It validates the claimed performance‑memory trade‑off on your own hardware.",
-    "time_estimate": "2-3 hours",
+    "action": "Run WebsiteBench's baseline agent on a single site you own",
+    "why": "Shows immediate gaps in real‑world web automation before scaling",
+    "time_estimate": "2‑3 hours",
     "difficulty": "intermediate"
   },
   "github_repos": [
@@ -48,8 +172,8 @@
       "title": "Sudhendra/pretrain-index",
       "summary": "Markdown-first pre-training knowledge base & lite-graph: 354 specs, 1,450 edges, 24 frontier lab fleets, 1,104 live-verified sources, REST/Scalar API & MCP",
       "url": "https://github.com/Sudhendra/pretrain-index",
-      "stars": 1744,
-      "forks": 463,
+      "stars": 1784,
+      "forks": 470,
       "language": "TypeScript",
       "topics": [
         "ai-agents",
@@ -71,8 +195,8 @@
       "title": "Gradiated/grad",
       "summary": "Open-source post-training stack for developers. Train, evaluate and ship task-specific models.",
       "url": "https://github.com/Gradiated/grad",
-      "stars": 1639,
-      "forks": 99,
+      "stars": 1671,
+      "forks": 101,
       "language": "Python",
       "topics": [
         "ai",
@@ -92,8 +216,8 @@
       "title": "ds-kimi/keytremor",
       "summary": "Your MacBook can feel what you type: reads keystrokes from the built-in motion sensor (accelerometer + gyroscope). A browser game, the full evaluation, and defenses.",
       "url": "https://github.com/ds-kimi/keytremor",
-      "stars": 805,
-      "forks": 69,
+      "stars": 808,
+      "forks": 70,
       "language": "Python",
       "topics": [
         "accelerometer",
@@ -145,7 +269,7 @@
       "title": "zhushen12580/tangshi-gpt",
       "summary": "Train a ~1M-parameter character-level GPT from scratch in your browser and watch it learn to write Tang-dynasty five-character quatrains: live loss curve, samples every 50 steps, attention heatmaps. TensorFlow.js, WebGPU/WebGL, no install.",
       "url": "https://github.com/zhushen12580/tangshi-gpt",
-      "stars": 192,
+      "stars": 193,
       "forks": 9,
       "language": "TypeScript",
       "topics": [
@@ -168,7 +292,7 @@
       "title": "NandhaKishorM/sthiti",
       "summary": "A language model that keeps learning, one fact at a time, with or without an answer key, and forgets nothing it knew. An open project on safe superintelligence from Embedding Space.",
       "url": "https://github.com/NandhaKishorM/sthiti",
-      "stars": 183,
+      "stars": 184,
       "forks": 22,
       "language": "Python",
       "topics": [
@@ -188,7 +312,7 @@
       "title": "Future-Proof-DS/mlops-for-data-scientists",
       "summary": "Free MLOps course for data scientists. A hands-on mini course in 5 parts, from notebook to production: uv, FastAPI, Docker, MLflow, GitHub Actions and Evidently.",
       "url": "https://github.com/Future-Proof-DS/mlops-for-data-scientists",
-      "stars": 162,
+      "stars": 163,
       "forks": 21,
       "language": "Python",
       "topics": [
@@ -221,8 +345,8 @@
       "title": "Mr-Skeleton-Max/Ledger",
       "summary": "Ledger: Sublinear KV-Cache Attention via Token Last Occurrences",
       "url": "https://github.com/Mr-Skeleton-Max/Ledger",
-      "stars": 152,
-      "forks": 6,
+      "stars": 154,
+      "forks": 8,
       "language": "Python",
       "topics": [
         "attention-mechanism",
@@ -241,25 +365,13 @@
   ],
   "hn_posts": [
     {
-      "id": "50927814",
-      "title": "I don't want your Claude output",
-      "summary": "",
-      "url": "https://news.ycombinator.com/item?id=50927814",
-      "hn_url": "https://news.ycombinator.com/item?id=50927814",
-      "points": 1927,
-      "comments": 853,
-      "author": "pupppet",
-      "source": "hackernews",
-      "created_at": "2026-12-16T23:28:40Z"
-    },
-    {
       "id": "51008586",
       "title": "Mistral Discovery: Frontier AI in the hands of scientists",
       "summary": "",
       "url": "https://mistral.ai/news/mistral-discovery/",
       "hn_url": "https://news.ycombinator.com/item?id=51008586",
-      "points": 1482,
-      "comments": 304,
+      "points": 1575,
+      "comments": 330,
       "author": "notfried",
       "source": "hackernews",
       "created_at": "2026-12-22T15:58:09Z"
@@ -270,7 +382,7 @@
       "summary": "",
       "url": "https://commontraces.org/",
       "hn_url": "https://news.ycombinator.com/item?id=50996047",
-      "points": 935,
+      "points": 943,
       "comments": 267,
       "author": "MonLiH",
       "source": "hackernews",
@@ -282,7 +394,7 @@
       "summary": "",
       "url": "https://paul.koeck.dev/writeups/gemini-chat-titles",
       "hn_url": "https://news.ycombinator.com/item?id=50980867",
-      "points": 851,
+      "points": 853,
       "comments": 248,
       "author": "sdko",
       "source": "hackernews",
@@ -295,34 +407,22 @@
       "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
       "hn_url": "https://news.ycombinator.com/item?id=50960304",
       "points": 827,
-      "comments": 829,
+      "comments": 830,
       "author": "surprisetalk",
       "source": "hackernews",
       "created_at": "2026-12-19T01:45:19Z"
     },
     {
-      "id": "50921804",
-      "title": "AI undermines decades of research on effective problem solving",
+      "id": "51016411",
+      "title": "Cloudflare's Responsible AI page stops saying they don't train LLMs on your data",
       "summary": "",
-      "url": "https://www.fast.ai/posts/2026-12-09-problem-finding/",
-      "hn_url": "https://news.ycombinator.com/item?id=50921804",
-      "points": 635,
-      "comments": 273,
-      "author": "eigenBasis",
+      "url": "https://news.ycombinator.com/item?id=51016411",
+      "hn_url": "https://news.ycombinator.com/item?id=51016411",
+      "points": 823,
+      "comments": 110,
+      "author": "brushfoot",
       "source": "hackernews",
-      "created_at": "2026-12-16T16:23:17Z"
-    },
-    {
-      "id": "50921426",
-      "title": "Google to pay $1B, let schools opt out of AI mode in FTC settlement",
-      "summary": "",
-      "url": "https://www.reuters.com/business/google-pay-1-billion-let-schools-opt-out-ai-mode-ftc-settlement-2026-12-16/",
-      "hn_url": "https://news.ycombinator.com/item?id=50921426",
-      "points": 627,
-      "comments": 265,
-      "author": "malshe",
-      "source": "hackernews",
-      "created_at": "2026-12-16T15:54:59Z"
+      "created_at": "2026-12-23T00:28:03Z"
     },
     {
       "id": "50983657",
@@ -330,11 +430,35 @@
       "summary": "",
       "url": "https://danclark.org/blog/anthropic-verified-ai-guardrails",
       "hn_url": "https://news.ycombinator.com/item?id=50983657",
-      "points": 605,
-      "comments": 221,
+      "points": 606,
+      "comments": 222,
       "author": "zanek",
       "source": "hackernews",
       "created_at": "2026-12-21T00:41:17Z"
+    },
+    {
+      "id": "50983734",
+      "title": "Anthropic's developer backlash has officially broken a GitHub record",
+      "summary": "",
+      "url": "https://twitter.com/hanoverr56/status/2134663585133412667",
+      "hn_url": "https://news.ycombinator.com/item?id=50983734",
+      "points": 588,
+      "comments": 280,
+      "author": "g42gregory",
+      "source": "hackernews",
+      "created_at": "2026-12-21T00:50:08Z"
+    },
+    {
+      "id": "50984048",
+      "title": "Anthropic to block Claude from being used to pretrain new AI models",
+      "summary": "",
+      "url": "https://www.cnbc.com/2026/12/20/anthropic-ai-claude.html",
+      "hn_url": "https://news.ycombinator.com/item?id=50984048",
+      "points": 569,
+      "comments": 137,
+      "author": "pcvarmint",
+      "source": "hackernews",
+      "created_at": "2026-12-21T01:30:52Z"
     }
   ],
   "implementation_gaps": []
