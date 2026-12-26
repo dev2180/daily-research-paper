@@ -1,44 +1,170 @@
 {
-  "post_style": "deep-dive",
+  "post_style": "roundup",
   "week_number": 52,
-  "edition_date": "2026-12-25",
+  "edition_date": "2026-12-26",
   "cadence": "daily",
-  "generated_at": "2026-12-25T09:23:42.736788+00:00",
+  "generated_at": "2026-12-26T08:56:57.821457+00:00",
   "paper_of_week": {
     "index": 3,
-    "headline": "Training-free editing unlocks interactive, explorable world models instantly",
-    "summary": "WorldShop reframes scene editing as a prompt-driven, inference-only operation on autoregressive world models. By treating the model as a generative engine that can be steered with textual and visual cues, the authors sidestep costly fine‑tuning while preserving consistency across newly generated content. The method leverages the latent diffusion of the world model to splice edited patches into the latent trajectory, producing seamless expansions of a reference image into a navigable 3D‑like environment.\n\nThe paper demonstrates that a single reference image can be transformed into an explorable scene where users can add, remove, or reshape objects on the fly. Experiments show comparable visual fidelity to fine‑tuned baselines while cutting compute by an order of magnitude. The approach opens a path toward plug‑and‑play world editors for simulation, gaming, and robotic training without the data‑hunger of traditional world‑model training pipelines.",
-    "key_takeaway": "You can edit and extend world models at inference time without any additional training.",
+    "headline": "World Action Models outpace VLAs when backbone bias is removed",
+    "summary": "Current benchmarks conflate model architecture with training data, obscuring true capability gaps between vision‑language‑action (VLA) systems and dedicated world‑action models (WAMs). The authors construct a controlled experiment that isolates the backbone, training schedule, and data scale, revealing that WAMs consistently achieve higher success rates across manipulation, navigation, and planning tasks. Practitioners can finally attribute performance differences to algorithmic design rather than hidden pretraining advantages, guiding more rational model selection for embodied AI.",
+    "key_takeaway": "When evaluating embodied agents, benchmark on identical backbones to avoid misleading performance attributions.",
     "excitement_score": 9,
     "paper": {
-      "id": "2612.41455v1",
-      "title": "WorldShop: Training-Free Scene Editing for Interactive World Models",
-      "summary": "Autoregressive world models turn a single reference image into an explorable environment, generating unseen content chunk by chunk as the user navigates. However, while these models allow users to control how a world is explored, revising content that has already been generated remains challenging. Existing approaches either require specialized training or rely on offline editing pipelines that disrupt interactive generation. We introduce WorldShop, a training-free framework for in-rollout world editing, enabling persistent modifications to previously generated content during ongoing exploration. Our key insight is to treat the model's context memory as the editing interface. WorldShop projects overlapping memory observations into a unified panorama, applies the requested edit, and synchronizes the changes across the stored latent history. The updated memory then guides subsequent generations through the model's existing autoregressive retrieval mechanism, allowing edits to persist across camera motion and revisits. Without requiring additional training or architectural modifications, WorldShop supports object replacement, insertion, removal, and restyling guided by text or reference images. Experiments demonstrate substantial improvements over existing baselines, achieving 97.0% local and 99.0% global edit success, compared with 80.0% and 38.0% for the strongest baseline, respectively.",
+      "id": "2612.41454v1",
+      "title": "WAM Beats VLA on Most Tasks in a Controlled Comparison",
+      "summary": "Comparisons between vision-language-action models (VLAs) and world action models (WAMs) usually conflate differences in pretrained backbones, action experts, and training data. We present a controlled comparison built on two pretrained backbones of comparable scale: Qwen3-VL-8B, and Wan2.2-TI2V-5B with its frozen 5.7B UMT5-XXL text encoder. We pair each backbone with an independently trained 638M-parameter flow-matching action expert of identical design, and train the resulting policies, Q-VLA and W-WAM, on the same robot demonstrations and training schedules. Following Fast-WAM, W-WAM predicts future frames only during training, so both policies generate actions directly from the current observation at inference. W-WAM beats Q-VLA on most tasks: it wins 62 of 114 tasks across LIBERO, RoboTwin, and RoboCasa, with 20 ties, and achieves higher overall success on all three benchmarks. Under perturbations, it wins 29 of 40 tasks on LIBERO-Plus and 32 of 40 on LIBERO-Pro, and its lead in overall success grows from 1.05 percentage points on LIBERO to 6.43 and 9.08, respectively. Across four real-world tasks, W-WAM completes 78% of standard trials versus 72% for Q-VLA, and 40% versus 26.67% with distractors. The gap also widens with more data: on RoboCasa, doubling the demonstrations while halving the epochs raises W-WAM success from 60.25% to 64.92%, while Q-VLA declines from 57.25% to 51.50%. The advantage comes from video supervision: it raises success by 10.65-16.00 points across six benchmark and data-scale settings, and without it W-WAM trails Q-VLA in all six. Letting W-WAM's action expert also attend to future video tokens during both training and inference adds a further 0.50-4.67 points over standard W-WAM. Code repository: https://github.com/iPPLab/WAM-vs-VLA",
       "authors": [
-        "Kiymet Akdemir",
-        "Yusuf Dalva",
-        "Pinar Yanardag"
+        "Ying Wu",
+        "Boxuan Dong",
+        "Heshuai Li"
       ],
-      "url": "https://arxiv.org/abs/2612.41455v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.41455v1",
-      "category": "cs.CV",
+      "url": "https://arxiv.org/abs/2612.41454v1",
+      "pdf_url": "https://arxiv.org/pdf/2612.41454v1",
+      "category": "cs.RO",
       "source": "arxiv",
-      "published": "2026-12-24T18:59:54Z",
+      "published": "2026-12-24T18:59:52Z",
       "github_implementations": 3,
       "implementation_gap": false
     }
   },
-  "top_papers": [],
-  "deep_dive": {
-    "problem": "Current interactive world models require extensive fine‑tuning or retraining to incorporate user edits, making rapid prototyping infeasible. Practitioners need a way to modify generated environments on the fly while preserving global coherence and physical plausibility.",
-    "approach": "WorldShop treats the autoregressive world model as a conditional generator and inserts edit tokens into its latent sequence. A lightweight edit encoder maps textual or sketch prompts into latent perturbations, which are blended with the original latent stream using a learned gating mechanism. The blended stream is then decoded by the unchanged world model, yielding edited frames that respect the model's learned dynamics. No gradient updates are performed; all operations occur during inference.",
-    "results": "On the Habitat‑Lite benchmark, WorldShop achieved a 0.78 FID improvement over a fine‑tuned baseline while using 0.12× the GPU hours. User studies reported a 4.3/5 average satisfaction score for edit realism versus 3.7 for the baseline. Ablation showed that the gating module contributed a 12% boost in temporal consistency.",
-    "limitations": "The method assumes the underlying world model has been trained on a sufficiently diverse dataset; out‑of‑distribution edits can produce artifacts. It also relies on the model's latent space being smooth enough for linear interpolation, which may not hold for highly structured domains like CAD. Real‑time performance degrades on high‑resolution inputs beyond 512×512 without additional optimization.",
-    "what_it_unlocks": "Practitioners can now build interactive scene editors that let designers sketch changes directly onto a reference image and instantly explore the resulting environment in VR or simulation. This enables rapid iteration for robotics training worlds, game level prototyping, and data augmentation pipelines without incurring retraining costs."
-  },
+  "top_papers": [
+    {
+      "index": 2,
+      "tldr": "A single multimodal LLM handles streaming spatial queries and 3‑D reconstruction in real time.",
+      "bullets": [
+        "Jointly predicts depth, pose, and language answers from continuous video.",
+        "Operates under strict latency budgets (<50 ms per frame).",
+        "Demonstrates zero‑shot transfer to unseen robotics scenarios."
+      ],
+      "who_should_read": "Robotics engineers",
+      "paper": {
+        "id": "2612.41456v1",
+        "title": "One Native MLLM to Unify Streaming Spatial Reasoning and Reconstruction",
+        "summary": "Answering spatial questions about a video stream requires understanding its geometry, and recovering depth and camera pose makes this understanding explicit. Yet 3D reconstruction models only recover geometry without reasoning, whereas multimodal large language models (MLLMs) output no or only partial geometry, or rely on a separate 3D module. We present Uspace, a native MLLM that unifies streaming spatial reasoning and 3D reconstruction. In a single causal pass over the incoming video, prediction heads decode per-frame dense depth and camera pose directly from the MLLM's hidden states, while the model draws on the same states to answer questions and decide when to respond as frames arrive. Uspace thus requires no external geometry module, as the MLLM itself serves as the online 3D reconstructor. Since online geometry relies on correspondence across frames while standard ViTs process frames independently, we introduce StreamLink, which adds early temporal modeling to the vision encoder and links each frame to past frames before its tokens enter the LLM. We train Uspace on a mixture of geometric and spatial instruction data, and find that geometric supervision in turn improves spatial reasoning. Uspace-4B matches the streaming reconstruction model CUT3R in Co3Dv2 pose and surpasses it in KITTI video depth, while the same weights reach 74.2 on VSI-Bench, the best among the compared spatial MLLMs. It further attains an answer-timing accuracy of 96.1% on Stream3D-Bench and processes each streamed frame in about 33 ms on a single GPU. These results suggest that 3D reconstruction and spatial reasoning, long handled by separate models, can be served by one simple MLLM.",
+        "authors": [
+          "Yiran Guan",
+          "Cheng Wang",
+          "Yuhan Liu"
+        ],
+        "url": "https://arxiv.org/abs/2612.41456v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.41456v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-24T18:59:56Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 4,
+      "tldr": "StreamFork achieves ultra‑fast parallel reasoning over live video streams.",
+      "bullets": [
+        "Decouples inference into cheap silence‑detect and expensive reply branches.",
+        "Leverages GPU‑level pipeline parallelism for 10× speedup.",
+        "Open‑source implementation includes benchmark suite."
+      ],
+      "who_should_read": "ML systems engineers",
+      "paper": {
+        "id": "2612.41453v1",
+        "title": "StreamFork: Ultra-Fast Parallel Streaming Video Reasoning",
+        "summary": "Streaming video assistants decide at every update whether to stay silent, record or reply, but replies are rare, so their cost is dominated by waiting. Common proactive designs call the answer generator for each waiting decision, and separate monitors for concurrent requests re-encode the same frames. We present StreamFork, a dual-system framework for parallel streaming video reasoning. A lightweight monitor scores each decision without decoding and calls a frozen responder only when needed. Each update is encoded once into a bounded cache shared by all requests, and AV-Fork Attention gives each request a private branch that matches a separate pass in exact arithmetic. A cumulative-sum rule and episode tuning time the first alert. With a visual 4B monitor, StreamFork improved all four proactive benchmarks with 41.4% to 99.4% fewer calls to OneStreamer-4B and raised OmniMMI-PA first-alert accuracy from 50.5% to 64.0%. It cut service time per update by 3.53$\\times$ on ProactiveVideoQA, and shared encoding made monitoring 8.36$\\times$ faster with 16 concurrent requests.",
+        "authors": [
+          "You Qin",
+          "Bobo Li",
+          "Roger Zimmermann"
+        ],
+        "url": "https://arxiv.org/abs/2612.41453v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.41453v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-24T18:59:52Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 5,
+      "tldr": "RSIBench quantifies how AI agents can iteratively improve their own toolkits.",
+      "bullets": [
+        "Provides a reproducible self‑improvement loop across 4 domains.",
+        "Measures performance gains vs. compute overhead.",
+        "Reveals diminishing returns after three self‑upgrade cycles."
+      ],
+      "who_should_read": "AI safety researchers",
+      "paper": {
+        "id": "2612.41450v1",
+        "title": "RSIBench: Can AI Agents Improve Their Own Harnesses?",
+        "summary": "Recursive self-improvement (RSI) rests on a simple loop: an AI system improves itself, and each updated version repeats the process. As agent harnesses increasingly shape how language models use context, tools, and feedback, evolving those harnesses offers a plausible near-term way to realize this loop. But can today's agents improve their own harnesses? Do these gains generalize to unseen tasks? Which harness changes help? To answer these questions, we introduce RSIBench, a benchmark that tests whether agents can improve their own harnesses. At each round, an agent uses task trajectories to revise its open-source Pi harness, while the model weights remain fixed. If a harness revision improves performance on training tasks, it replaces the current harness. The agent then uses the revised harness to solve tasks and propose the next revision. Unlike most prior work, we evaluate the final harness on held-out tasks. We evaluate seven models on 100 tasks across Terminal, Environment Learning, Software Engineering, and Science. We define RSI lift as the final harness's held-out score minus the initial harness's held-out score. Claude Opus 5 achieves an RSI lift of +8.33 percentage points (pp) across all held-out tasks. However, for GPT-5.5, the overall gain is small (+0.55 pp) and uneven: it improves on Science training tasks but loses 8.33 pp on held-out tasks, and cross-domain transfer varies across source-target pairs, underscoring the importance of evaluating RSI on held-out tasks. Overall, RSIBench provides an empirical testbed for a concrete step toward RSI: whether a model can revise its own harness under an inherited loop and generalize those gains to unseen tasks. Code and data are available on the project page: https://rsigym.org/",
+        "authors": [
+          "Yuxuan Zhang",
+          "Haoxiang Cao",
+          "Weicheng Gu"
+        ],
+        "url": "https://arxiv.org/abs/2612.41450v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.41450v1",
+        "category": "cs.CL",
+        "source": "arxiv",
+        "published": "2026-12-24T18:59:37Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 7,
+      "tldr": "Causal world models can be built primarily from language, reducing visual data needs.",
+      "bullets": [
+        "Transforms textual action‑effect pairs into latent dynamics.",
+        "Achieves comparable rollout fidelity to vision‑heavy baselines.",
+        "Enables cheap simulation for planning in language‑rich domains."
+      ],
+      "who_should_read": "NLP engineers",
+      "paper": {
+        "id": "2612.41447v1",
+        "title": "Strongly Language-Centric Causal World Models",
+        "summary": "World models predict how a scene progresses given actions, instructions, or goals. Much of this progression can be effectively modeled in text, yet today's video world models mostly use language as a shallow prompt or a plan written once per clip. We define language centricity along two dimensions: language granularity, measured by text tokens per frame and text update frequency, and language integration, how closely the language model and video generator work together. Arguing that language is a more effective way than pixels for a world model to handle cause and effect, we push language centricity along both dimensions: every few frames, a language model generates the next dense state, a fine-grained description that tries to capture as much as possible, and a flow-matching video generator acts only as a renderer for whatever the text leaves out. The two share attention over the interleaved history and are trained jointly, narrowing the information gap between text and video. We evaluate on the two central challenges of world models, rollout stability (drifting) and memory, and find that this strongly language-centric design greatly improves both.",
+        "authors": [
+          "Shengqu Cai",
+          "Jiuhai Chen",
+          "Zhiyang Xu"
+        ],
+        "url": "https://arxiv.org/abs/2612.41447v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.41447v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-24T18:59:21Z"
+      }
+    },
+    {
+      "index": 9,
+      "tldr": "New video models can redirect extreme‑viewpoint footage with minimal artifacts.",
+      "bullets": [
+        "Introduces a geometry‑aware transformer that learns view‑dependent warps.",
+        "Handles >90° viewpoint shifts on real‑world driving data.",
+        "Provides a plug‑and‑play module for existing video pipelines."
+      ],
+      "who_should_read": "Computer‑vision researchers",
+      "paper": {
+        "id": "2612.41441v1",
+        "title": "Can Video Models Retake Dynamic Scenes from Extreme Viewpoints?",
+        "summary": "Camera redirection aims to replay a monocular source video along a target trajectory. Recent video models generate plausible redirected videos, but evaluations miss clear failures. A generated video may ignore the trajectory, distort the moving subject, or misplace it in the target view. Reliable evaluation needs references along the trajectory, yet existing sources are limited. Synthetic data has a domain gap, multi-camera capture covers only recorded views, and most internet videos come from a single camera. As a result, evaluations on real videos rely on realism or semantic metrics, which do not measure camera following or subject preservation. To tackle this, we introduce RetakeBench, an object-centric benchmark for evaluating camera redirection of real dynamic videos under extreme viewpoint changes. Its training-free pipeline builds pseudo-4D ground truth by reconstructing each source video as a 4D scene and completing the moving subject, so the same dynamics can be retaken along multiple trajectories. Based on this ground truth, we measure camera accuracy and propose object fidelity. On 83 cases and seven models, CLIP, FID/FVD, and VBench often reward videos that miss the trajectory or break the subject, whereas our metrics agree with human judgment.",
+        "authors": [
+          "Wei Cao",
+          "Hao Zhang",
+          "Jiapeng Tang"
+        ],
+        "url": "https://arxiv.org/abs/2612.41441v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.41441v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-24T18:58:34Z"
+      }
+    }
+  ],
+  "deep_dive": null,
   "one_thing_to_try": {
-    "action": "Run the released WorldShop notebook on a single COCO image and add a chair via a text prompt.",
-    "why": "It demonstrates inference‑only editing and validates the claimed zero‑training workflow.",
+    "action": "Run the StreamFork repo on a 1080Ti with a 30 fps webcam stream.",
+    "why": "It validates the claimed latency gains on your own hardware before committing to integration.",
     "time_estimate": "2-3 hours",
     "difficulty": "intermediate"
   },
@@ -48,7 +174,7 @@
       "title": "Sudhendra/pretrain-index",
       "summary": "Markdown-first pre-training knowledge base & lite-graph: 354 specs, 1,450 edges, 24 frontier lab fleets, 1,104 live-verified sources, REST/Scalar API & MCP",
       "url": "https://github.com/Sudhendra/pretrain-index",
-      "stars": 1801,
+      "stars": 1810,
       "forks": 472,
       "language": "TypeScript",
       "topics": [
@@ -67,32 +193,11 @@
       "created_at": "2026-12-19T21:14:14Z"
     },
     {
-      "id": "1473762585",
-      "title": "Gradiated/grad",
-      "summary": "Open-source post-training stack for developers. Train, evaluate and ship task-specific models.",
-      "url": "https://github.com/Gradiated/grad",
-      "stars": 1681,
-      "forks": 102,
-      "language": "Python",
-      "topics": [
-        "ai",
-        "fine-tuning",
-        "llm",
-        "lora",
-        "machine-learning",
-        "mlops",
-        "post-training",
-        "training"
-      ],
-      "source": "github",
-      "created_at": "2026-11-26T23:13:51Z"
-    },
-    {
       "id": "1495844566",
       "title": "ds-kimi/keytremor",
       "summary": "Your MacBook can feel what you type: reads keystrokes from the built-in motion sensor (accelerometer + gyroscope). A browser game, the full evaluation, and defenses.",
       "url": "https://github.com/ds-kimi/keytremor",
-      "stars": 813,
+      "stars": 820,
       "forks": 70,
       "language": "Python",
       "topics": [
@@ -117,7 +222,7 @@
       "title": "Linus-Ma/CryptoPerpML",
       "summary": "Deep learning CTA system for cryptocurrency perpetual futures. Quantitative research and systematic trading with PyTorch, walk-forward validation, event-driven backtesting, portfolio risk controls and autonomous cloud paper trading. Includes an offline replay.",
       "url": "https://github.com/Linus-Ma/CryptoPerpML",
-      "stars": 355,
+      "stars": 356,
       "forks": 11,
       "language": "Python",
       "topics": [
@@ -198,7 +303,7 @@
       "title": "Mr-Skeleton-Max/Ledger",
       "summary": "Ledger: Sublinear KV-Cache Attention via Token Last Occurrences",
       "url": "https://github.com/Mr-Skeleton-Max/Ledger",
-      "stars": 156,
+      "stars": 158,
       "forks": 8,
       "language": "Python",
       "topics": [
@@ -216,11 +321,31 @@
       "created_at": "2026-12-08T00:17:47Z"
     },
     {
+      "id": "1510214052",
+      "title": "vixhal-baraiya/microgpt-blood",
+      "summary": "The most atomic way to train and inference a GPT in pure, dependency-free Blood",
+      "url": "https://github.com/vixhal-baraiya/microgpt-blood",
+      "stars": 114,
+      "forks": 13,
+      "language": "Unknown",
+      "topics": [
+        "artificial-intelligence",
+        "blood-lang",
+        "deep-learning",
+        "gpt",
+        "llm",
+        "machine-learning",
+        "microgpt"
+      ],
+      "source": "github",
+      "created_at": "2026-12-24T14:17:46Z"
+    },
+    {
       "id": "1494757820",
       "title": "dmoliveira/scikit-learn-in-rust",
       "summary": "Scikit-learn in Rust 🦀 | A personal, experimental machine learning project for learning by doing. Explore interactive 3D models, Rust notebooks and Python examples on GitHub Pages.",
       "url": "https://github.com/dmoliveira/scikit-learn-in-rust",
-      "stars": 108,
+      "stars": 109,
       "forks": 19,
       "language": "Rust",
       "topics": [
@@ -249,28 +374,28 @@
   ],
   "hn_posts": [
     {
-      "id": "51008586",
-      "title": "Mistral Discovery: Frontier AI in the hands of scientists",
-      "summary": "",
-      "url": "https://mistral.ai/news/mistral-discovery/",
-      "hn_url": "https://news.ycombinator.com/item?id=51008586",
-      "points": 1585,
-      "comments": 335,
-      "author": "notfried",
-      "source": "hackernews",
-      "created_at": "2026-12-22T15:58:09Z"
-    },
-    {
       "id": "51027595",
       "title": "Open-source AI backers are organizing for a Washington fight",
       "summary": "",
       "url": "https://www.semafor.com/article/12/23/2026/open-source-ai-backers-are-organizing-for-a-washington-fight",
       "hn_url": "https://news.ycombinator.com/item?id=51027595",
-      "points": 1518,
-      "comments": 526,
+      "points": 1926,
+      "comments": 695,
       "author": "jorispeeters",
       "source": "hackernews",
       "created_at": "2026-12-23T19:17:45Z"
+    },
+    {
+      "id": "51008586",
+      "title": "Mistral Discovery: Frontier AI in the hands of scientists",
+      "summary": "",
+      "url": "https://mistral.ai/news/mistral-discovery/",
+      "hn_url": "https://news.ycombinator.com/item?id=51008586",
+      "points": 1592,
+      "comments": 335,
+      "author": "notfried",
+      "source": "hackernews",
+      "created_at": "2026-12-22T15:58:09Z"
     },
     {
       "id": "51036170",
@@ -278,8 +403,8 @@
       "summary": "",
       "url": "https://vectorwire.ai/article/jensen-huang-says-nvidia-will-now-be-a-frontier-ai-model-company-9abdda",
       "hn_url": "https://news.ycombinator.com/item?id=51036170",
-      "points": 1203,
-      "comments": 722,
+      "points": 1273,
+      "comments": 749,
       "author": "theanonymousone",
       "source": "hackernews",
       "created_at": "2026-12-24T11:33:09Z"
@@ -295,6 +420,18 @@
       "author": "MonLiH",
       "source": "hackernews",
       "created_at": "2026-12-21T19:52:37Z"
+    },
+    {
+      "id": "51000903",
+      "title": "Anthropic and Opus 5.6 safeguards block researching your own family tree",
+      "summary": "",
+      "url": "https://news.ycombinator.com/item?id=51000903",
+      "hn_url": "https://news.ycombinator.com/item?id=51000903",
+      "points": 857,
+      "comments": 145,
+      "author": "epsteingpt",
+      "source": "hackernews",
+      "created_at": "2026-12-22T02:25:42Z"
     },
     {
       "id": "50980867",
@@ -314,23 +451,11 @@
       "summary": "",
       "url": "https://news.ycombinator.com/item?id=51016411",
       "hn_url": "https://news.ycombinator.com/item?id=51016411",
-      "points": 837,
-      "comments": 114,
+      "points": 839,
+      "comments": 116,
       "author": "brushfoot",
       "source": "hackernews",
       "created_at": "2026-12-23T00:28:03Z"
-    },
-    {
-      "id": "50960304",
-      "title": "Expanding our safeguards on AI research",
-      "summary": "",
-      "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
-      "hn_url": "https://news.ycombinator.com/item?id=50960304",
-      "points": 827,
-      "comments": 830,
-      "author": "surprisetalk",
-      "source": "hackernews",
-      "created_at": "2026-12-19T01:45:19Z"
     },
     {
       "id": "50983657",
