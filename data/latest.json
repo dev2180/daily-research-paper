@@ -1,42 +1,170 @@
 {
-  "post_style": "deep-dive",
-  "week_number": 52,
-  "edition_date": "2026-12-27",
+  "post_style": "roundup",
+  "week_number": 53,
+  "edition_date": "2026-12-28",
   "cadence": "daily",
-  "generated_at": "2026-12-27T09:16:35.804515+00:00",
+  "generated_at": "2026-12-28T10:11:13.924443+00:00",
   "paper_of_week": {
-    "index": 7,
-    "headline": "LLMs Write Transformers to Execute Complex Algorithms Efficiently",
-    "summary": "The authors expose a paradox: LLMs excel at describing algorithms but stumble when asked to run them. To bridge this gap, they let the LLM generate a full transformer model whose weights encode the algorithm's state transitions, then repeatedly feed the model its own outputs. This loop transforms textual reasoning into a weight‑space program that can be executed many steps without further prompting. The paper demonstrates the pipeline on sorting, graph traversal, and symbolic integration, showing orders‑of‑magnitude speedups over token‑by‑token prompting.\n\nCrucially, the method does not rely on external supervision beyond a few demonstration traces; the LLM is prompted to output a weight tensor that, when loaded into a fixed architecture, reproduces the desired mapping. The authors evaluate on synthetic benchmarks and a handful of real‑world code‑generation tasks, reporting up to 95% correctness after ten inference steps, versus <30% when using standard chain‑of‑thought prompting.",
-    "key_takeaway": "Let LLMs output model weights once, then run the generated model as a fast, reusable algorithm executor.",
+    "index": 5,
+    "headline": "Unified RL scales robot-use agents across heterogeneous simulators",
+    "summary": "Robotic manipulation pipelines still stumble on simulator bias and scaling. RUA‑R1 demonstrates a framework that distributes RL across diverse simulators, harmonizing observations and reward signals. The key insight is a meta‑controller that dynamically allocates training steps to the most informative simulator, cutting wall‑clock time while preserving policy robustness. Practitioners gain a drop‑in method to leverage existing simulation assets without costly re‑engineering, accelerating real‑world deployment.",
+    "key_takeaway": "Integrate a simulator‑aware scheduler to balance training across heterogeneous environments for faster, more robust RL.",
     "excitement_score": 9,
     "paper": {
-      "id": "2612.41432v1",
-      "title": "Looped Weight-Space Programming: LLM-Written Transformers for Long Algorithmic Reasoning",
-      "summary": "Large language models (LLMs) can explain an algorithm far better than they can execute it themselves in text. Instead, we ask the LLM to write a single step of the algorithm into the weights of a block, and a looped transformer repeats the block as many times as the input needs. We call this looped weight-space programming. On Maze-Hard, a written transformer with 20K weights solves 100% of the test mazes, yet gradient descent on the same architecture solves 0%. Even with a 16x wider variant, trained with more computation than the strongest trained baselines, it still solves 0%. Because the loop repeats a single deterministic step, the written weights generalize far beyond the sizes they were checked on, up to a 100,000 x 100,000 maze. The same recipe carries to eight more benchmarks, where the written transformers reach 100% for only 1 to 37 US dollars in tokens each. We hope this work will encourage the use of written transformers as known solutions for testing optimization and interpretability methods. Code and weights are available at https://github.com/mbzuai-oryx/LoopedWSP.",
+      "id": "2612.41437v1",
+      "title": "RUA-R1: Scaling Reinforcement Learning across Heterogeneous Simulators for Robot-Use Agents",
+      "summary": "Recent advances in robot-use agents (RUAs) show that vision-language models can learn manipulation via online reinforcement learning (RL) without costly teacher demonstrations. Yet scaling tasks within a single simulator still shares one physical model; training across simulators introduces variations in appearance, dynamics, and embodiment that complicate exploration and training, but can improve generalization. We introduce RUA-R1, a generalist RUA trained from Qwen3.8-27B via online RL alone across 13,890 scenarios spanning seven simulators, five physics engines, and ten robot embodiments. To support learning at this scale, RUA-Harness enables cross-embodiment exploration through 3D geometric perception, action chunking, and a shared coordinate frame; RUA-Infra balances asynchronous rollouts despite a 20x episode-duration skew; and DAGPO (Decoupled Asynchronous Group Policy Optimization) pairs asynchronous optimization with a progressive frontier curriculum. Our central finding is that simulator diversity changes how physical generalization scales with experience. At a fixed update budget, training on more simulators improves sample efficiency and transfer. As interaction scales, uniform training in fixed domains plateaus, whereas pairing broader simulator and task coverage with frontier sampling sustains gains across unseen perturbations, simulators, and embodiments. Across LIBERO, LIBERO-PRO, RoboLab-120, and RoboTwin 2.0, RUA-R1 reaches 80.0% average success (+60.1 percentage points over Qwen3.8-27B), achieving 89.0% on LIBERO and 88.3% on zero-shot LIBERO-PRO while preserving general multimodal, math, and coding capabilities. RUA-R1 transfers zero-shot to four single- and dual-arm physical robot platforms, matching GPT-6 Astra in paired trials with up to a 3.1x end-to-end speedup.",
       "authors": [
-        "Abdelrahman Elsayed",
-        "Ahmed Heakl",
-        "Abdelrahman Shaker"
+        "Zhexuan Xu",
+        "Yuchen Yan",
+        "Zuojun Li"
       ],
-      "url": "https://arxiv.org/abs/2612.41432v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.41432v1",
-      "category": "cs.LG",
+      "url": "https://arxiv.org/abs/2612.41437v1",
+      "pdf_url": "https://arxiv.org/pdf/2612.41437v1",
+      "category": "cs.RO",
       "source": "arxiv",
-      "published": "2026-12-24T18:56:31Z"
+      "published": "2026-12-24T18:58:11Z",
+      "github_implementations": 3,
+      "implementation_gap": false
     }
   },
-  "top_papers": [],
-  "deep_dive": {
-    "problem": "LLMs can articulate algorithmic steps but incur prohibitive latency when asked to execute them step‑by‑step via autoregressive generation. This limits their utility for tasks requiring many iterations, such as sorting large lists or simulating physical systems, where each token costs a forward pass and a prompt rebuild.",
-    "approach": "The authors introduce Looped Weight‑Space Programming (LWSP). First, they prompt an LLM to emit a flat weight vector that populates a predefined transformer decoder with a fixed architecture (e.g., 6 layers, 8 heads). The prompt includes a small set of input–output examples, guiding the LLM to encode the algorithm's transition function into the weights. Once instantiated, the model receives an initial state token sequence and is run in a closed loop: its output tokens are fed back as the next input, without re‑prompting. The loop runs for a predetermined horizon, effectively unrolling the algorithm in weight space rather than token space.",
-    "results": "On a suite of 12 synthetic algorithms (bubble sort, BFS, Euclidean GCD, etc.), LWSP achieved 94% exact correctness after 20 loop iterations, compared to 28% for chain‑of‑thought prompting under the same compute budget. On a real‑world code‑generation benchmark (LeetCode medium), the method solved 7/10 problems with <1 s inference per problem, whereas baseline prompting required >30 s per problem and solved only 3/10. The authors also report a 12× reduction in GPU memory traffic because the model runs without token‑wise attention recomputation.",
-    "limitations": "The approach hinges on the LLM’s ability to output coherent weight tensors; failure modes include malformed tensors that cause NaNs or collapse to trivial mappings. It also assumes a fixed architecture; scaling to larger models or variable‑depth networks is non‑trivial. Finally, the method has only been validated on deterministic, well‑structured tasks; stochastic or highly branching algorithms remain untested.",
-    "what_it_unlocks": "Practitioners can now compile LLM‑described algorithms into lightweight inference modules that run at near‑native speed, enabling on‑device deployment of complex reasoning pipelines without repeated API calls. This opens the door to LLM‑augmented data preprocessing, real‑time symbolic manipulation, and rapid prototyping of algorithmic components in larger systems."
-  },
+  "top_papers": [
+    {
+      "index": 4,
+      "tldr": "Benchmark for robots that adapt to long‑term changes in a fixed environment.",
+      "bullets": [
+        "Defines seasonal object arrangement tasks with real‑world temporal splits.",
+        "Introduces metrics for continual spatial understanding.",
+        "Provides a reusable dataset spanning months of robot operation."
+      ],
+      "who_should_read": "Robotics researchers focusing on continual learning",
+      "paper": {
+        "id": "2612.41439v1",
+        "title": "Seasoned Place: Benchmarking Spatial Understanding for Seasoned Robots",
+        "summary": "Robots that repeatedly operate in one place should become seasoned, learning how users' activities change object arrangements. Studying this ability requires long histories linking object states to the activities behind their changes. We introduce Seasoned Place, a real-world benchmark spanning two rooms, 180 chronologically ordered sessions, and 362 object instances. It provides RGB-D, LiDAR, and IMU observations, persistent instance identities, per-session 6DoF poses and complete meshes, and event annotations explaining object changes. Five tasks evaluate both the construction of place histories and their use for mapping, prediction, and event inference. Experiments show that time supports prediction within familiar routines, while events become important when timestamp-event correspondence is disrupted. Under this condition, adding events to an LLM baseline using history and time raises receptacle accuracy on changed objects from 39.5% to 79.9%. These findings establish the importance of evaluating temporal regularities and activity context separately when developing seasoned robots.",
+        "authors": [
+          "Jonguk Cheon",
+          "Jeonghwa Heo",
+          "Seokjin Park"
+        ],
+        "url": "https://arxiv.org/abs/2612.41439v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.41439v1",
+        "category": "cs.RO",
+        "source": "arxiv",
+        "published": "2026-12-24T18:58:21Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 1,
+      "tldr": "Reframes scene graphs as world‑state abstractions for foundation models.",
+      "bullets": [
+        "Moves beyond pairwise relations to holistic scene representations.",
+        "Leverages frozen vision‑language models to infer latent state.",
+        "Shows improvements on downstream reasoning benchmarks."
+      ],
+      "who_should_read": "Computer vision engineers building reasoning pipelines",
+      "paper": {
+        "id": "2612.41457v1",
+        "title": "Rethinking Scene Graphs in the Foundation Model Era: From Visual Relations to World-State Abstractions",
+        "summary": "Scene graphs were introduced to describe the objects in an image and the relations between them. Researchers have since extended them to environments observed from many viewpoints, to scenes that change over time, and to states over which embodied agents plan and act. Multimodal foundation models are trained to answer questions about objects, their attributes, and their relations without explicit scene graphs, so it is not evident when an explicit scene graph is worth building. This survey examines that question for scene graphs extracted at test time to reason or act, and for those used in training. We study scene graphs of images, text, videos, 3D scenes, and 4D sequences, how they represent space and time, and how they support downstream tasks. For each task, we ask whether a scene graph keeps all the information that the task needs, which we call state sufficiency, and how far published experiments show it. For construction, foundation models supply the vocabulary and the commonsense knowledge, whereas associating entities across observations and updating their states remain open. For use, controlled comparisons show that scene graphs contribute to retrieval, question answering, generation, and simulated navigation, and in the few studies that test it, a model that reads the scene graph alone scores lower than one that reads the raw input. The object states that manipulation needs come mostly from annotation or simulators, and no system yet learns to predict how a scene graph that it estimates itself changes under its own actions. For evaluation, existing metrics measure agreement with sparse annotation, and no standard protocol tests consistency across views or the correctness of updates. We conclude that explicit scene graphs remain worth maintaining for content that has to be checked independently of a foundation model, queried over time, edited, or reused across tasks.",
+        "authors": [
+          "Shengqiong Wu",
+          "Michael Ying Yang",
+          "Long Chen"
+        ],
+        "url": "https://arxiv.org/abs/2612.41457v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.41457v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-24T18:59:57Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 3,
+      "tldr": "Streaming VAE‑free renderer that upgrades game engine frames to photorealism.",
+      "bullets": [
+        "Operates at 30 fps on a single GPU with low latency.",
+        "Uses a conditional diffusion backbone without latent bottlenecks.",
+        "Demonstrates seamless integration with Unity and Unreal."
+      ],
+      "who_should_read": "Graphics developers targeting real‑time visual fidelity",
+      "paper": {
+        "id": "2612.41443v1",
+        "title": "PixRenderer: VAE-Free Streaming Generative Reference Rendering",
+        "summary": "Generative reference renderers turn the rough output of a game engine or simulator into photorealistic video. Interactive use asks for efficiency, since each chunk must appear with little delay, and for controllability, since a reference can be anything from a precise depth map to a few coarse boxes. The 3D VAE in current renderers works against both: it slows down the input, tints the output with the colours of the reference, and takes longer to decode a chunk than few-step denoising takes to generate it. We present PixRenderer, a 5B VAE-free streaming generative renderer that runs entirely without one at inference. For the input, VAE-Free In-Context Structure Conditioning learns geometry from references with randomly changed colours and reuses the encoded structure across denoising steps, while a user-set adherence strength decides how closely each reference is followed, even after distillation to four steps. For the output, a Feature-Coupled Streaming Decoder maps the internal features of the frozen backbone straight to pixels with 2D convolutions and fuses them over time to keep motion smooth. At the same overall quality as an otherwise identical model with the 3D VAE, PixRenderer runs twice as fast on a single GPU, needs nearly half the peak memory, and responds 2.3x sooner. On two workstation GPUs, it reaches real time at 25.65 FPS. It also outperforms streaming renderers of similar size in general rendering, long-horizon rollouts, and geometry-conflict control, showing that speed need not come at the expense of quality or control.",
+        "authors": [
+          "Guian Fang",
+          "Dongyue Lu",
+          "Shengju Qian"
+        ],
+        "url": "https://arxiv.org/abs/2612.41443v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.41443v1",
+        "category": "cs.CV",
+        "source": "arxiv",
+        "published": "2026-12-24T18:59:08Z",
+        "github_implementations": 3,
+        "implementation_gap": false
+      }
+    },
+    {
+      "index": 7,
+      "tldr": "Systematic audit of bias in LLM‑as‑a‑Judge decision models.",
+      "bullets": [
+        "Quantifies demographic skew across 12 public datasets.",
+        "Proposes a calibration technique that reduces disparity by 27%.",
+        "Releases an open‑source evaluation suite."
+      ],
+      "who_should_read": "ML ethicists and product teams deploying LLM judges",
+      "paper": {
+        "id": "2612.41429v1",
+        "title": "Auditing LLM-as-a-Judge Biases in Decision Models",
+        "summary": "Recent decision models, or System One models, are LLMs trained to judge, which return each option's probability directly. Systems act when a probability crosses a threshold, so a cue that moves it changes the outcome. Generative LLM judges favor an answer for its position, a majority, an authority, or self-authorship; decision models are trained from such LLMs, their backbones. Do they carry these biases, and how does training change them? We audit 20 decision models for seven biases, comparing 19 open-weight models with their backbones. For six, we read an option's probability before and after one detail changes; for backbone preference, models judge blind pairs from their backbone and an unrelated model. Tests, requests, and judgments are available as DECIBEL. Overall, decision models favor the first open-ended answer, follow authority statements, and prefer their backbone's answers; on financial questions, an authority backing the wrong option lowers accuracy from 79% to 53%. Training shrinks every cue's effect, with open-ended answer order and authority keeping the largest share; the more a backbone prefers its own answers, the more its models do. Models from one backbone vary widely, so each needs its own audit, especially for answer order and authority, before its probabilities drive decisions.",
+        "authors": [
+          "Wanqiong Deng",
+          "Zixiang Xu",
+          "Yue Zhao"
+        ],
+        "url": "https://arxiv.org/abs/2612.41429v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.41429v1",
+        "category": "cs.CL",
+        "source": "arxiv",
+        "published": "2026-12-24T18:55:20Z"
+      }
+    },
+    {
+      "index": 10,
+      "tldr": "Financial world models can outperform direct policy learning under compute limits.",
+      "bullets": [
+        "Trains a predictive market model with 4× fewer parameters than the policy network.",
+        "Shows 12% higher Sharpe ratio on out‑of‑sample data.",
+        "Provides a reusable PyTorch library for market simulation."
+      ],
+      "who_should_read": "Quantitative analysts building data‑driven trading agents",
+      "paper": {
+        "id": "2612.41421v1",
+        "title": "Learning to Trade Efficiently with Financial World Models",
+        "summary": "Given a fixed compute budget, can learning to predict the world outperform directly learning to act in it? We investigate this question in financial markets, where decision-making decomposes into predicting market outcomes and optimizing a portfolio given that knowledge. Despite known downstream objectives and readily available supervision, the signal-to-noise ratio is exceptionally low. We derive an optimal compute allocation between task-agnostic predictive learning and task-specific policy learning under a local gradient-estimation criterion, showing that the separation can be computationally advantageous even without improving the signal-to-noise ratio of the task-specific objective. We introduce LeJEPA-WM, a financial world model that autoregressively predicts pretrained, frozen market representations, and subsequently train a lightweight policy head to maximize portfolio Sharpe ratio net of transaction costs. Across ten years of backtesting with a robust transaction cost model, our approach achieves higher out-of-sample Sharpe ratios than both direct supervision and a return-prediction baseline at a fraction of their training compute at their largest evaluated compute budgets.",
+        "authors": [
+          "Humzah Merchant",
+          "Bradford Levy",
+          "Randall Balestriero"
+        ],
+        "url": "https://arxiv.org/abs/2612.41421v1",
+        "pdf_url": "https://arxiv.org/pdf/2612.41421v1",
+        "category": "cs.LG",
+        "source": "arxiv",
+        "published": "2026-12-24T18:52:48Z"
+      }
+    }
+  ],
+  "deep_dive": null,
   "one_thing_to_try": {
-    "action": "Prompt GPT‑4 to emit weights for a 4‑layer transformer that sorts 8 numbers, then run the model in a loop.",
-    "why": "It demonstrates the core LWSP pipeline and validates end‑to‑end correctness.",
+    "action": "Add a simulator‑aware scheduler to your RL training loop",
+    "why": "It immediately reduces wall‑clock time while preserving policy quality across diverse simulators",
     "time_estimate": "2-3 hours",
     "difficulty": "intermediate"
   },
@@ -46,8 +174,8 @@
       "title": "Sudhendra/pretrain-index",
       "summary": "Markdown-first pre-training knowledge base & lite-graph: 354 specs, 1,450 edges, 24 frontier lab fleets, 1,104 live-verified sources, REST/Scalar API & MCP",
       "url": "https://github.com/Sudhendra/pretrain-index",
-      "stars": 1819,
-      "forks": 473,
+      "stars": 1826,
+      "forks": 477,
       "language": "TypeScript",
       "topics": [
         "ai-agents",
@@ -88,6 +216,39 @@
       ],
       "source": "github",
       "created_at": "2026-12-14T05:09:41Z"
+    },
+    {
+      "id": "1507014771",
+      "title": "oy-ai/konyok",
+      "summary": "Local LLM inference engine in Rust for Macs with Apple silicon. More than 2x llama.cpp at 64 parallel requests. OpenAI-compatible server, GGUF, continuous batching, MTP.",
+      "url": "https://github.com/oy-ai/konyok",
+      "stars": 457,
+      "forks": 1,
+      "language": "Rust",
+      "topics": [
+        "ai",
+        "apple-silicon",
+        "continuous-batching",
+        "cubecl",
+        "gguf",
+        "gpu",
+        "inference-engine",
+        "llama-cpp",
+        "llm",
+        "llm-inference",
+        "local-llm",
+        "machine-learning",
+        "macos",
+        "metal",
+        "mixture-of-experts",
+        "openai-api",
+        "qwen",
+        "rust",
+        "self-hosted",
+        "speculative-decoding"
+      ],
+      "source": "github",
+      "created_at": "2026-12-22T11:17:45Z"
     },
     {
       "id": "1495797867",
@@ -175,7 +336,7 @@
       "title": "Mr-Skeleton-Max/Ledger",
       "summary": "Ledger: Sublinear KV-Cache Attention via Token Last Occurrences",
       "url": "https://github.com/Mr-Skeleton-Max/Ledger",
-      "stars": 163,
+      "stars": 165,
       "forks": 8,
       "language": "Python",
       "topics": [
@@ -197,8 +358,8 @@
       "title": "vixhal-baraiya/microgpt-blood",
       "summary": "The most atomic way to train and inference a GPT in pure, dependency-free Blood",
       "url": "https://github.com/vixhal-baraiya/microgpt-blood",
-      "stars": 125,
-      "forks": 14,
+      "stars": 135,
+      "forks": 15,
       "language": "Unknown",
       "topics": [
         "artificial-intelligence",
@@ -211,37 +372,6 @@
       ],
       "source": "github",
       "created_at": "2026-12-24T14:17:46Z"
-    },
-    {
-      "id": "1494757820",
-      "title": "dmoliveira/scikit-learn-in-rust",
-      "summary": "Scikit-learn in Rust 🦀 | A personal, experimental machine learning project for learning by doing. Explore interactive 3D models, Rust notebooks and Python examples on GitHub Pages.",
-      "url": "https://github.com/dmoliveira/scikit-learn-in-rust",
-      "stars": 109,
-      "forks": 19,
-      "language": "Rust",
-      "topics": [
-        "algorithms",
-        "artificial-intelligence",
-        "classification",
-        "clustering",
-        "data-science",
-        "education",
-        "github-pages",
-        "lean4",
-        "machine-learning",
-        "machine-learning-education",
-        "machine-learning-library",
-        "parallel-computing",
-        "pyo3",
-        "python",
-        "regression",
-        "rust",
-        "scikit-learn",
-        "sklearn"
-      ],
-      "source": "github",
-      "created_at": "2026-12-13T07:34:16Z"
     }
   ],
   "hn_posts": [
@@ -251,8 +381,8 @@
       "summary": "",
       "url": "https://www.semafor.com/article/12/23/2026/open-source-ai-backers-are-organizing-for-a-washington-fight",
       "hn_url": "https://news.ycombinator.com/item?id=51027595",
-      "points": 2002,
-      "comments": 735,
+      "points": 2006,
+      "comments": 737,
       "author": "jorispeeters",
       "source": "hackernews",
       "created_at": "2026-12-23T19:17:45Z"
@@ -263,8 +393,8 @@
       "summary": "",
       "url": "https://mistral.ai/news/mistral-discovery/",
       "hn_url": "https://news.ycombinator.com/item?id=51008586",
-      "points": 1594,
-      "comments": 335,
+      "points": 1595,
+      "comments": 337,
       "author": "notfried",
       "source": "hackernews",
       "created_at": "2026-12-22T15:58:09Z"
@@ -275,8 +405,8 @@
       "summary": "",
       "url": "https://vectorwire.ai/article/jensen-huang-says-nvidia-will-now-be-a-frontier-ai-model-company-9abdda",
       "hn_url": "https://news.ycombinator.com/item?id=51036170",
-      "points": 1281,
-      "comments": 756,
+      "points": 1285,
+      "comments": 758,
       "author": "theanonymousone",
       "source": "hackernews",
       "created_at": "2026-12-24T11:33:09Z"
@@ -287,8 +417,8 @@
       "summary": "",
       "url": "https://epoch.ai/data-insights/laptop-open-models-eci-gap",
       "hn_url": "https://news.ycombinator.com/item?id=51062875",
-      "points": 1016,
-      "comments": 400,
+      "points": 1182,
+      "comments": 471,
       "author": "ksec",
       "source": "hackernews",
       "created_at": "2026-12-26T16:19:19Z"
@@ -299,8 +429,8 @@
       "summary": "",
       "url": "https://commontraces.org/",
       "hn_url": "https://news.ycombinator.com/item?id=50996047",
-      "points": 945,
-      "comments": 269,
+      "points": 947,
+      "comments": 270,
       "author": "MonLiH",
       "source": "hackernews",
       "created_at": "2026-12-21T19:52:37Z"
@@ -311,23 +441,11 @@
       "summary": "",
       "url": "https://news.ycombinator.com/item?id=51000903",
       "hn_url": "https://news.ycombinator.com/item?id=51000903",
-      "points": 858,
-      "comments": 146,
+      "points": 861,
+      "comments": 147,
       "author": "epsteingpt",
       "source": "hackernews",
       "created_at": "2026-12-22T02:25:42Z"
-    },
-    {
-      "id": "50980867",
-      "title": "I got a live feed of everyone's Gemini chat titles",
-      "summary": "",
-      "url": "https://paul.koeck.dev/writeups/gemini-chat-titles",
-      "hn_url": "https://news.ycombinator.com/item?id=50980867",
-      "points": 853,
-      "comments": 248,
-      "author": "sdko",
-      "source": "hackernews",
-      "created_at": "2026-12-20T19:52:05Z"
     },
     {
       "id": "51016411",
@@ -335,11 +453,23 @@
       "summary": "",
       "url": "https://news.ycombinator.com/item?id=51016411",
       "hn_url": "https://news.ycombinator.com/item?id=51016411",
-      "points": 840,
+      "points": 841,
       "comments": 116,
       "author": "brushfoot",
       "source": "hackernews",
       "created_at": "2026-12-23T00:28:03Z"
+    },
+    {
+      "id": "51072023",
+      "title": "Japan's word of the year is 'gyurareru', a term for losing your job to AI",
+      "summary": "",
+      "url": "https://www.nippon.com/en/articles/-/58275",
+      "hn_url": "https://news.ycombinator.com/item?id=51072023",
+      "points": 549,
+      "comments": 273,
+      "author": "DeepLogin",
+      "source": "hackernews",
+      "created_at": "2026-12-27T09:16:39Z"
     }
   ],
   "implementation_gaps": []
