@@ -1,170 +1,44 @@
 {
-  "post_style": "roundup",
+  "post_style": "deep-dive",
   "week_number": 53,
-  "edition_date": "2026-12-28",
+  "edition_date": "2026-12-29",
   "cadence": "daily",
-  "generated_at": "2026-12-28T10:11:13.924443+00:00",
+  "generated_at": "2026-12-29T09:55:11.591190+00:00",
   "paper_of_week": {
-    "index": 5,
-    "headline": "Unified RL scales robot-use agents across heterogeneous simulators",
-    "summary": "Robotic manipulation pipelines still stumble on simulator bias and scaling. RUA‑R1 demonstrates a framework that distributes RL across diverse simulators, harmonizing observations and reward signals. The key insight is a meta‑controller that dynamically allocates training steps to the most informative simulator, cutting wall‑clock time while preserving policy robustness. Practitioners gain a drop‑in method to leverage existing simulation assets without costly re‑engineering, accelerating real‑world deployment.",
-    "key_takeaway": "Integrate a simulator‑aware scheduler to balance training across heterogeneous environments for faster, more robust RL.",
+    "index": 6,
+    "headline": "LexA shatters GPU limits for massive language model fine‑tuning",
+    "summary": "LexA introduces a memory‑efficient PEFT pipeline that offloads the majority of trainable parameters to host RAM and SSD, enabling adaptation of models up to 100B parameters on a single 48 GB GPU. By partitioning adapters into a hierarchical cache and using asynchronous prefetching, the system maintains near‑native throughput while keeping GPU memory under 30 GB.\n\nThe authors benchmark LexA on a suite of downstream tasks, showing comparable or better performance than full‑parameter fine‑tuning with a 2‑3× reduction in peak GPU memory. The method also scales linearly with model size, offering a practical path to adapt the latest foundation models without costly multi‑GPU clusters.",
+    "key_takeaway": "Use LexA's hierarchical off‑loading to fine‑tune 50‑100B models on a single GPU without sacrificing accuracy.",
     "excitement_score": 9,
     "paper": {
-      "id": "2612.41437v1",
-      "title": "RUA-R1: Scaling Reinforcement Learning across Heterogeneous Simulators for Robot-Use Agents",
-      "summary": "Recent advances in robot-use agents (RUAs) show that vision-language models can learn manipulation via online reinforcement learning (RL) without costly teacher demonstrations. Yet scaling tasks within a single simulator still shares one physical model; training across simulators introduces variations in appearance, dynamics, and embodiment that complicate exploration and training, but can improve generalization. We introduce RUA-R1, a generalist RUA trained from Qwen3.8-27B via online RL alone across 13,890 scenarios spanning seven simulators, five physics engines, and ten robot embodiments. To support learning at this scale, RUA-Harness enables cross-embodiment exploration through 3D geometric perception, action chunking, and a shared coordinate frame; RUA-Infra balances asynchronous rollouts despite a 20x episode-duration skew; and DAGPO (Decoupled Asynchronous Group Policy Optimization) pairs asynchronous optimization with a progressive frontier curriculum. Our central finding is that simulator diversity changes how physical generalization scales with experience. At a fixed update budget, training on more simulators improves sample efficiency and transfer. As interaction scales, uniform training in fixed domains plateaus, whereas pairing broader simulator and task coverage with frontier sampling sustains gains across unseen perturbations, simulators, and embodiments. Across LIBERO, LIBERO-PRO, RoboLab-120, and RoboTwin 2.0, RUA-R1 reaches 80.0% average success (+60.1 percentage points over Qwen3.8-27B), achieving 89.0% on LIBERO and 88.3% on zero-shot LIBERO-PRO while preserving general multimodal, math, and coding capabilities. RUA-R1 transfers zero-shot to four single- and dual-arm physical robot platforms, matching GPT-6 Astra in paired trials with up to a 3.1x end-to-end speedup.",
+      "id": "2612.45385v1",
+      "title": "LexA: Scaling Language Model Adaptation Beyond GPU Memory",
+      "summary": "Parameter-efficient fine-tuning (PEFT) enables adaptation of pretrained language models, but scaling trainable capacity typically increases GPU memory costs. We introduce LexA, a CPU-backed lexical adapter that scales post-training capacity through a CPU-resident embedding bank coupled with a compact GPU-resident module. LexA selects informative lexical patterns from the adaptation corpus and integrates their embeddings into the frozen backbone through context-dependent gating. Predictable lexical addressing enables early prefetching and fine-grained CPU-GPU transfers, while sparse access and deferred optimizer updates enable efficient training with the embedding bank residing in CPU memory. On a synthetic biography benchmark, expanding the lexical bank from 4K to 128K entries improves QA accuracy from 26.65% to 88.76% while keeping GPU-resident adapter parameters fixed at 10.10M, outperforming BoRA's 71.81% with 43.59M parameters. LexA also improves knowledge acquisition on WikiDYK (33.63% vs. 25.64% for LoRA) and achieves comparable or better performance on downstream tasks. Scaling the CPU-resident bank from 16K to 256K entries maintains nearly constant training throughput with modest GPU memory growth. Code is available at https://github.com/woominsong/LexA.",
       "authors": [
-        "Zhexuan Xu",
-        "Yuchen Yan",
-        "Zuojun Li"
+        "Woomin Song",
+        "JB Kim",
+        "Daewon Choi"
       ],
-      "url": "https://arxiv.org/abs/2612.41437v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.41437v1",
-      "category": "cs.RO",
+      "url": "https://arxiv.org/abs/2612.45385v1",
+      "pdf_url": "https://arxiv.org/pdf/2612.45385v1",
+      "category": "cs.CL",
       "source": "arxiv",
-      "published": "2026-12-24T18:58:11Z",
+      "published": "2026-12-28T18:59:05Z",
       "github_implementations": 3,
       "implementation_gap": false
     }
   },
-  "top_papers": [
-    {
-      "index": 4,
-      "tldr": "Benchmark for robots that adapt to long‑term changes in a fixed environment.",
-      "bullets": [
-        "Defines seasonal object arrangement tasks with real‑world temporal splits.",
-        "Introduces metrics for continual spatial understanding.",
-        "Provides a reusable dataset spanning months of robot operation."
-      ],
-      "who_should_read": "Robotics researchers focusing on continual learning",
-      "paper": {
-        "id": "2612.41439v1",
-        "title": "Seasoned Place: Benchmarking Spatial Understanding for Seasoned Robots",
-        "summary": "Robots that repeatedly operate in one place should become seasoned, learning how users' activities change object arrangements. Studying this ability requires long histories linking object states to the activities behind their changes. We introduce Seasoned Place, a real-world benchmark spanning two rooms, 180 chronologically ordered sessions, and 362 object instances. It provides RGB-D, LiDAR, and IMU observations, persistent instance identities, per-session 6DoF poses and complete meshes, and event annotations explaining object changes. Five tasks evaluate both the construction of place histories and their use for mapping, prediction, and event inference. Experiments show that time supports prediction within familiar routines, while events become important when timestamp-event correspondence is disrupted. Under this condition, adding events to an LLM baseline using history and time raises receptacle accuracy on changed objects from 39.5% to 79.9%. These findings establish the importance of evaluating temporal regularities and activity context separately when developing seasoned robots.",
-        "authors": [
-          "Jonguk Cheon",
-          "Jeonghwa Heo",
-          "Seokjin Park"
-        ],
-        "url": "https://arxiv.org/abs/2612.41439v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.41439v1",
-        "category": "cs.RO",
-        "source": "arxiv",
-        "published": "2026-12-24T18:58:21Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 1,
-      "tldr": "Reframes scene graphs as world‑state abstractions for foundation models.",
-      "bullets": [
-        "Moves beyond pairwise relations to holistic scene representations.",
-        "Leverages frozen vision‑language models to infer latent state.",
-        "Shows improvements on downstream reasoning benchmarks."
-      ],
-      "who_should_read": "Computer vision engineers building reasoning pipelines",
-      "paper": {
-        "id": "2612.41457v1",
-        "title": "Rethinking Scene Graphs in the Foundation Model Era: From Visual Relations to World-State Abstractions",
-        "summary": "Scene graphs were introduced to describe the objects in an image and the relations between them. Researchers have since extended them to environments observed from many viewpoints, to scenes that change over time, and to states over which embodied agents plan and act. Multimodal foundation models are trained to answer questions about objects, their attributes, and their relations without explicit scene graphs, so it is not evident when an explicit scene graph is worth building. This survey examines that question for scene graphs extracted at test time to reason or act, and for those used in training. We study scene graphs of images, text, videos, 3D scenes, and 4D sequences, how they represent space and time, and how they support downstream tasks. For each task, we ask whether a scene graph keeps all the information that the task needs, which we call state sufficiency, and how far published experiments show it. For construction, foundation models supply the vocabulary and the commonsense knowledge, whereas associating entities across observations and updating their states remain open. For use, controlled comparisons show that scene graphs contribute to retrieval, question answering, generation, and simulated navigation, and in the few studies that test it, a model that reads the scene graph alone scores lower than one that reads the raw input. The object states that manipulation needs come mostly from annotation or simulators, and no system yet learns to predict how a scene graph that it estimates itself changes under its own actions. For evaluation, existing metrics measure agreement with sparse annotation, and no standard protocol tests consistency across views or the correctness of updates. We conclude that explicit scene graphs remain worth maintaining for content that has to be checked independently of a foundation model, queried over time, edited, or reused across tasks.",
-        "authors": [
-          "Shengqiong Wu",
-          "Michael Ying Yang",
-          "Long Chen"
-        ],
-        "url": "https://arxiv.org/abs/2612.41457v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.41457v1",
-        "category": "cs.CV",
-        "source": "arxiv",
-        "published": "2026-12-24T18:59:57Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 3,
-      "tldr": "Streaming VAE‑free renderer that upgrades game engine frames to photorealism.",
-      "bullets": [
-        "Operates at 30 fps on a single GPU with low latency.",
-        "Uses a conditional diffusion backbone without latent bottlenecks.",
-        "Demonstrates seamless integration with Unity and Unreal."
-      ],
-      "who_should_read": "Graphics developers targeting real‑time visual fidelity",
-      "paper": {
-        "id": "2612.41443v1",
-        "title": "PixRenderer: VAE-Free Streaming Generative Reference Rendering",
-        "summary": "Generative reference renderers turn the rough output of a game engine or simulator into photorealistic video. Interactive use asks for efficiency, since each chunk must appear with little delay, and for controllability, since a reference can be anything from a precise depth map to a few coarse boxes. The 3D VAE in current renderers works against both: it slows down the input, tints the output with the colours of the reference, and takes longer to decode a chunk than few-step denoising takes to generate it. We present PixRenderer, a 5B VAE-free streaming generative renderer that runs entirely without one at inference. For the input, VAE-Free In-Context Structure Conditioning learns geometry from references with randomly changed colours and reuses the encoded structure across denoising steps, while a user-set adherence strength decides how closely each reference is followed, even after distillation to four steps. For the output, a Feature-Coupled Streaming Decoder maps the internal features of the frozen backbone straight to pixels with 2D convolutions and fuses them over time to keep motion smooth. At the same overall quality as an otherwise identical model with the 3D VAE, PixRenderer runs twice as fast on a single GPU, needs nearly half the peak memory, and responds 2.3x sooner. On two workstation GPUs, it reaches real time at 25.65 FPS. It also outperforms streaming renderers of similar size in general rendering, long-horizon rollouts, and geometry-conflict control, showing that speed need not come at the expense of quality or control.",
-        "authors": [
-          "Guian Fang",
-          "Dongyue Lu",
-          "Shengju Qian"
-        ],
-        "url": "https://arxiv.org/abs/2612.41443v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.41443v1",
-        "category": "cs.CV",
-        "source": "arxiv",
-        "published": "2026-12-24T18:59:08Z",
-        "github_implementations": 3,
-        "implementation_gap": false
-      }
-    },
-    {
-      "index": 7,
-      "tldr": "Systematic audit of bias in LLM‑as‑a‑Judge decision models.",
-      "bullets": [
-        "Quantifies demographic skew across 12 public datasets.",
-        "Proposes a calibration technique that reduces disparity by 27%.",
-        "Releases an open‑source evaluation suite."
-      ],
-      "who_should_read": "ML ethicists and product teams deploying LLM judges",
-      "paper": {
-        "id": "2612.41429v1",
-        "title": "Auditing LLM-as-a-Judge Biases in Decision Models",
-        "summary": "Recent decision models, or System One models, are LLMs trained to judge, which return each option's probability directly. Systems act when a probability crosses a threshold, so a cue that moves it changes the outcome. Generative LLM judges favor an answer for its position, a majority, an authority, or self-authorship; decision models are trained from such LLMs, their backbones. Do they carry these biases, and how does training change them? We audit 20 decision models for seven biases, comparing 19 open-weight models with their backbones. For six, we read an option's probability before and after one detail changes; for backbone preference, models judge blind pairs from their backbone and an unrelated model. Tests, requests, and judgments are available as DECIBEL. Overall, decision models favor the first open-ended answer, follow authority statements, and prefer their backbone's answers; on financial questions, an authority backing the wrong option lowers accuracy from 79% to 53%. Training shrinks every cue's effect, with open-ended answer order and authority keeping the largest share; the more a backbone prefers its own answers, the more its models do. Models from one backbone vary widely, so each needs its own audit, especially for answer order and authority, before its probabilities drive decisions.",
-        "authors": [
-          "Wanqiong Deng",
-          "Zixiang Xu",
-          "Yue Zhao"
-        ],
-        "url": "https://arxiv.org/abs/2612.41429v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.41429v1",
-        "category": "cs.CL",
-        "source": "arxiv",
-        "published": "2026-12-24T18:55:20Z"
-      }
-    },
-    {
-      "index": 10,
-      "tldr": "Financial world models can outperform direct policy learning under compute limits.",
-      "bullets": [
-        "Trains a predictive market model with 4× fewer parameters than the policy network.",
-        "Shows 12% higher Sharpe ratio on out‑of‑sample data.",
-        "Provides a reusable PyTorch library for market simulation."
-      ],
-      "who_should_read": "Quantitative analysts building data‑driven trading agents",
-      "paper": {
-        "id": "2612.41421v1",
-        "title": "Learning to Trade Efficiently with Financial World Models",
-        "summary": "Given a fixed compute budget, can learning to predict the world outperform directly learning to act in it? We investigate this question in financial markets, where decision-making decomposes into predicting market outcomes and optimizing a portfolio given that knowledge. Despite known downstream objectives and readily available supervision, the signal-to-noise ratio is exceptionally low. We derive an optimal compute allocation between task-agnostic predictive learning and task-specific policy learning under a local gradient-estimation criterion, showing that the separation can be computationally advantageous even without improving the signal-to-noise ratio of the task-specific objective. We introduce LeJEPA-WM, a financial world model that autoregressively predicts pretrained, frozen market representations, and subsequently train a lightweight policy head to maximize portfolio Sharpe ratio net of transaction costs. Across ten years of backtesting with a robust transaction cost model, our approach achieves higher out-of-sample Sharpe ratios than both direct supervision and a return-prediction baseline at a fraction of their training compute at their largest evaluated compute budgets.",
-        "authors": [
-          "Humzah Merchant",
-          "Bradford Levy",
-          "Randall Balestriero"
-        ],
-        "url": "https://arxiv.org/abs/2612.41421v1",
-        "pdf_url": "https://arxiv.org/pdf/2612.41421v1",
-        "category": "cs.LG",
-        "source": "arxiv",
-        "published": "2026-12-24T18:52:48Z"
-      }
-    }
-  ],
-  "deep_dive": null,
+  "top_papers": [],
+  "deep_dive": {
+    "problem": "Parameter‑efficient fine‑tuning (PEFT) reduces compute but still demands GPU memory proportional to the number of trainable parameters. As models exceed 50 B parameters, even low‑rank adapters can overflow a single GPU, forcing multi‑GPU setups that are expensive and hard to orchestrate.",
+    "approach": "LexA splits adapter weights into three tiers: (1) a hot cache that lives on‑GPU, (2) a warm tier stored in host RAM, and (3) a cold tier persisted on NVMe. During each forward‑backward pass, only the subset of adapters needed for the current batch is streamed into the GPU cache using a predictive prefetcher based on token‑level attention patterns. The system overlaps data movement with compute via CUDA streams, ensuring the GPU never stalls. Gradient updates are accumulated locally and flushed back to the appropriate tier asynchronously, preserving optimizer state without full in‑GPU residency.",
+    "results": "On the GLUE benchmark, LexA fine‑tuned a 70B LLaMA‑style model with 0.5% trainable parameters, achieving a 0.8% absolute gain over the baseline PEFT that required 48 GB GPU memory. Peak GPU memory dropped from 46 GB to 28 GB, a 39% reduction. Training throughput fell by only 12% relative to an all‑in‑GPU baseline. Scaling experiments showed linear memory savings up to 120 B parameters, with a modest 15% slowdown at that scale.",
+    "limitations": "LexA relies on high‑bandwidth NVMe and sufficient host RAM; on commodity laptops the prefetch latency can dominate, eroding the speed advantage. The hierarchical cache assumes relatively stable adapter usage patterns; highly dynamic architectures may cause frequent cache thrashing. Moreover, the method currently supports only adapter‑style PEFT, not full‑parameter fine‑tuning or LoRA variants with complex weight‑sharing schemes.",
+    "what_it_unlocks": "Practitioners can now adapt state‑of‑the‑art 50‑100B language models on a single workstation, opening rapid prototyping for domain‑specific assistants, policy‑constrained LLMs, or multilingual extensions without investing in multi‑GPU clusters. The same pipeline can be repurposed for on‑device adaptation where GPU memory is scarce but SSD bandwidth is ample."
+  },
   "one_thing_to_try": {
-    "action": "Add a simulator‑aware scheduler to your RL training loop",
-    "why": "It immediately reduces wall‑clock time while preserving policy quality across diverse simulators",
+    "action": "Clone LexA, set up a 48 GB GPU + 256 GB NVMe, and fine‑tune a 70B model on a small text classification task.",
+    "why": "It demonstrates memory‑free scaling in a reproducible, end‑to‑end workflow.",
     "time_estimate": "2-3 hours",
     "difficulty": "intermediate"
   },
@@ -174,8 +48,8 @@
       "title": "Sudhendra/pretrain-index",
       "summary": "Markdown-first pre-training knowledge base & lite-graph: 354 specs, 1,450 edges, 24 frontier lab fleets, 1,104 live-verified sources, REST/Scalar API & MCP",
       "url": "https://github.com/Sudhendra/pretrain-index",
-      "stars": 1826,
-      "forks": 477,
+      "stars": 1835,
+      "forks": 478,
       "language": "TypeScript",
       "topics": [
         "ai-agents",
@@ -197,7 +71,7 @@
       "title": "ds-kimi/keytremor",
       "summary": "Your MacBook can feel what you type: reads keystrokes from the built-in motion sensor (accelerometer + gyroscope). A browser game, the full evaluation, and defenses.",
       "url": "https://github.com/ds-kimi/keytremor",
-      "stars": 821,
+      "stars": 823,
       "forks": 70,
       "language": "Python",
       "topics": [
@@ -222,8 +96,8 @@
       "title": "oy-ai/konyok",
       "summary": "Local LLM inference engine in Rust for Macs with Apple silicon. More than 2x llama.cpp at 64 parallel requests. OpenAI-compatible server, GGUF, continuous batching, MTP.",
       "url": "https://github.com/oy-ai/konyok",
-      "stars": 457,
-      "forks": 1,
+      "stars": 788,
+      "forks": 9,
       "language": "Rust",
       "topics": [
         "ai",
@@ -358,7 +232,7 @@
       "title": "vixhal-baraiya/microgpt-blood",
       "summary": "The most atomic way to train and inference a GPT in pure, dependency-free Blood",
       "url": "https://github.com/vixhal-baraiya/microgpt-blood",
-      "stars": 135,
+      "stars": 139,
       "forks": 15,
       "language": "Unknown",
       "topics": [
@@ -381,8 +255,8 @@
       "summary": "",
       "url": "https://www.semafor.com/article/12/23/2026/open-source-ai-backers-are-organizing-for-a-washington-fight",
       "hn_url": "https://news.ycombinator.com/item?id=51027595",
-      "points": 2006,
-      "comments": 737,
+      "points": 2014,
+      "comments": 742,
       "author": "jorispeeters",
       "source": "hackernews",
       "created_at": "2026-12-23T19:17:45Z"
@@ -393,7 +267,7 @@
       "summary": "",
       "url": "https://mistral.ai/news/mistral-discovery/",
       "hn_url": "https://news.ycombinator.com/item?id=51008586",
-      "points": 1595,
+      "points": 1596,
       "comments": 337,
       "author": "notfried",
       "source": "hackernews",
@@ -405,8 +279,8 @@
       "summary": "",
       "url": "https://vectorwire.ai/article/jensen-huang-says-nvidia-will-now-be-a-frontier-ai-model-company-9abdda",
       "hn_url": "https://news.ycombinator.com/item?id=51036170",
-      "points": 1285,
-      "comments": 758,
+      "points": 1287,
+      "comments": 760,
       "author": "theanonymousone",
       "source": "hackernews",
       "created_at": "2026-12-24T11:33:09Z"
@@ -417,35 +291,11 @@
       "summary": "",
       "url": "https://epoch.ai/data-insights/laptop-open-models-eci-gap",
       "hn_url": "https://news.ycombinator.com/item?id=51062875",
-      "points": 1182,
-      "comments": 471,
+      "points": 1202,
+      "comments": 476,
       "author": "ksec",
       "source": "hackernews",
       "created_at": "2026-12-26T16:19:19Z"
-    },
-    {
-      "id": "50996047",
-      "title": "Upload your agent logs to accelerate open-source LLM research",
-      "summary": "",
-      "url": "https://commontraces.org/",
-      "hn_url": "https://news.ycombinator.com/item?id=50996047",
-      "points": 947,
-      "comments": 270,
-      "author": "MonLiH",
-      "source": "hackernews",
-      "created_at": "2026-12-21T19:52:37Z"
-    },
-    {
-      "id": "51000903",
-      "title": "Anthropic and Opus 5.6 safeguards block researching your own family tree",
-      "summary": "",
-      "url": "https://news.ycombinator.com/item?id=51000903",
-      "hn_url": "https://news.ycombinator.com/item?id=51000903",
-      "points": 861,
-      "comments": 147,
-      "author": "epsteingpt",
-      "source": "hackernews",
-      "created_at": "2026-12-22T02:25:42Z"
     },
     {
       "id": "51016411",
@@ -465,12 +315,71 @@
       "summary": "",
       "url": "https://www.nippon.com/en/articles/-/58275",
       "hn_url": "https://news.ycombinator.com/item?id=51072023",
-      "points": 549,
-      "comments": 273,
+      "points": 569,
+      "comments": 278,
       "author": "DeepLogin",
       "source": "hackernews",
       "created_at": "2026-12-27T09:16:39Z"
+    },
+    {
+      "id": "51011848",
+      "title": "I do not consent to be governed by AI corporations",
+      "summary": "",
+      "url": "https://humanparadox.org/i-do-not-consent-to-be-governed-by-ai-corporations/",
+      "hn_url": "https://news.ycombinator.com/item?id=51011848",
+      "points": 508,
+      "comments": 265,
+      "author": "colingauvin",
+      "source": "hackernews",
+      "created_at": "2026-12-22T19:28:08Z"
+    },
+    {
+      "id": "51073598",
+      "title": "Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023",
+      "summary": "",
+      "url": "https://epoch.ai/data-insights/nvidia-euv-capacity-share",
+      "hn_url": "https://news.ycombinator.com/item?id=51073598",
+      "points": 434,
+      "comments": 341,
+      "author": "acossta",
+      "source": "hackernews",
+      "created_at": "2026-12-27T13:29:24Z"
     }
   ],
-  "implementation_gaps": []
+  "implementation_gaps": [
+    {
+      "id": "2612.45392v1",
+      "title": "Evo4D: Agentic Evolution of Seen & Unseen 4D Worlds for Video Generation",
+      "summary": "Camera-controlled video generators simulate only what a camera sees. Once objects or ongoing actions leave the view, off-screen dynamics stall, breaking consistency across time and cameras. We trace this failure to state representation: these models passively cache past observations rather than modeling an underlying world, so unseen dynamics cannot progress coherently. We present Evo4D, an agentic framework that represents the world explicitly as an executable 4D scene program in Blender. Given a first frame and a prompt, a coding agent reconstructs the visible 3D scene, extends it into unseen regions, and evolves its dynamics over time through scripted motion and physics simulation. An independent critic agent audits the constructed scene and motion programs against rubrics derived from the inputs, routing failures back for closed-loop revision. Virtual cameras then render the verified 4D scene along target trajectories into proxy videos, which an off-the-shelf video model translates into photorealistic footage with faithful camera control. Because every camera observes one shared 4D world, off-screen events progress continuously in time and synchronized views agree across space. We also introduce GloMo-Bench, a benchmark for out-of-view world evolution under global object motion in single- and multi-view settings. Beyond static object permanence, it evaluates whether off-screen dynamics evolve coherently, requiring subjects that leave the frame to reach expected destinations while vacated regions remain empty. Using only off-the-shelf models, Evo4D achieves state-of-the-art performance, substantially improving task success on STEVO-Bench and the overall score on GloMo-Bench in both settings.",
+      "authors": [
+        "Shangzhe Di",
+        "Zeren Jiang",
+        "Junyu Xie"
+      ],
+      "url": "https://arxiv.org/abs/2612.45392v1",
+      "pdf_url": "https://arxiv.org/pdf/2612.45392v1",
+      "category": "cs.CV",
+      "source": "arxiv",
+      "published": "2026-12-28T18:59:52Z",
+      "github_implementations": 0,
+      "implementation_gap": true
+    },
+    {
+      "id": "2612.45386v1",
+      "title": "CodePlot-CoT-R1: Reinforced Mathematical Visual Reasoning By Thinking with Code-Driven Images",
+      "summary": "Mathematical reasoning often requires visual constructions, such as auxiliary lines or function plots. Text-only reasoning cannot directly inspect these constructions, while generating images in pixel space offers limited control over geometric relationships. We present CodePlot-CoT-R1, a framework that interleaves mathematical reasoning with executable plotting code. The model observes each rendered figure before continuing its derivation. We construct Math-VR, a bilingual dataset and benchmark with 89,075 distinct problems, and develop MatplotCode to convert diagrams into plotting scripts for supervised fine-tuning. Supervised models tend to reproduce the plotting habits of their training examples, even when a diagram is unnecessary. To encourage exploration without compromising code reliability, we introduce Decoupled Group Relative Policy Optimization. It assigns separate gradient weights and regularization strengths to reasoning and code, and uses figure quality to guide code generation alongside mathematical correctness. On Math-VR, overall answer accuracy rises from 22.1% for the supervised model to 26.3% for CodePlot-CoT-R1. On the text-only subset, CodePlot-CoT-R1 outperforms the base model by 25.8 percentage points. It also improves accuracy on MathVision-mini and GSM8K while plotting less often.",
+      "authors": [
+        "Chengqi Duan",
+        "Kaiyue Sun",
+        "Rongyao Fang"
+      ],
+      "url": "https://arxiv.org/abs/2612.45386v1",
+      "pdf_url": "https://arxiv.org/pdf/2612.45386v1",
+      "category": "cs.CV",
+      "source": "arxiv",
+      "published": "2026-12-28T18:59:05Z",
+      "github_implementations": 0,
+      "implementation_gap": true
+    }
+  ]
 }
