@@ -33,9 +33,16 @@
 
   <!-- Masthead: the one drenched block, same as the web page -->
   <tr><td style="background:{{ SIGNAL }};padding:28px 32px 22px;">
-    <p style="margin:0;font-size:34px;line-height:0.9;font-weight:800;letter-spacing:-0.03em;text-transform:uppercase;color:{{ INK }};">
-      Daily Research<br />Paper
-    </p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+      <td style="vertical-align:top;">
+        <p style="margin:0;font-size:34px;line-height:0.9;font-weight:800;letter-spacing:-0.03em;text-transform:uppercase;color:{{ INK }};">
+          Daily Research<br />Paper
+        </p>
+      </td>
+      <td width="64" align="right" style="vertical-align:top;">
+        <img src="https://devayana.dev/apple-touch-icon.png" width="64" height="64" alt="Devayana" style="display:block;border:0;border-radius:14px;" />
+      </td>
+    </tr></table>
     <p style="margin:16px 0 0;font-size:13px;font-weight:600;color:{{ INK }};opacity:0.75;">
       {{ stamp or data.edition_date }} &middot; {{ data.post_style }}
       {% if data.top_papers %} &middot; {{ data.top_papers | length + 1 }} papers ranked{% endif %}
