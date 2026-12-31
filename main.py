@@ -68,7 +68,9 @@ def main():
     if dry_run:
         print("[DRY RUN] No email will be sent.\n")
 
-    required_secrets = ["GROQ_API_KEY", "GMAIL_USER", "GMAIL_APP_PASSWORD", "RECIPIENT_EMAIL"]
+    required_secrets = ["GROQ_API_KEY", "RECIPIENT_EMAIL"]
+    if not os.getenv("RESEND_API_KEY"):
+        required_secrets += ["GMAIL_USER", "GMAIL_APP_PASSWORD"]
     missing = [s for s in required_secrets if not os.getenv(s)]
     if missing and not dry_run and send:
         print(f"[ERROR] Missing secrets: {', '.join(missing)}")

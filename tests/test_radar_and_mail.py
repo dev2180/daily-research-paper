@@ -92,3 +92,51 @@ def test_mail_login(monkeypatch):
     with pytest.raises(mailer.MailLoginError, match="app password"):
         mailer._deliver("u", "abcd", "r", "m")
     assert [x[0] for x in FakeServer.log] == [465, 587]
+
+
+class Reply:
+    def __init__(self, status):
+        self.status_code, self.ok, self.text = status, status < 400, "body"
+
+
+def _send(monkeypatch, replies):
+    """Run send_digest against canned Resend replies. Returns (resend calls, gmail sends)."""
+    calls, gmail = [], []
+
+    def post(url, headers, json, timeout):
+        calls.append((headers["Idempotency-Key"], json))
+        reply = replies[len(calls) - 1]
+        if isinstance(reply, Exception):
+            raise reply
+        return Reply(reply)
+
+    monkeypatch.setattr(mailer.requests, "post", post)
+    monkeypatch.setattr(mailer.time, "sleep", lambda s: None)
+    monkeypatch.setattr(mailer, "_deliver", lambda *a: gmail.append(a))
+    for k, v in {"RESEND_API_KEY": "re_x", "GMAIL_USER": "u", "GMAIL_APP_PASSWORD": "p", "RECIPIENT_EMAIL": "r@x.y"}.items():
+        monkeypatch.setenv(k, v)
+    try:
+        mailer.send_digest({"edition_date": "2026-12-31"})
+    except RuntimeError:
+        gmail.append("raised")
+    return calls, gmail
+
+
+def test_resend_is_used_first(monkeypatch):
+    calls, gmail = _send(monkeypatch, [200])
+    assert calls[0][1]["to"] == ["r@x.y"] and "digest@devayana.dev" in calls[0][1]["from"]
+    assert gmail == []
+
+
+def test_retries_share_one_key(monkeypatch):
+    calls, gmail = _send(monkeypatch, [mailer.requests.Timeout(), 500, 200])
+    assert len({c[0] for c in calls}) == 1 and len(calls) == 3 and gmail == []
+
+
+def test_refusal_falls_back_to_gmail(monkeypatch):
+    calls, gmail = _send(monkeypatch, [401])
+    assert len(calls) == 1 and len(gmail) == 1 and gmail != ["raised"]
+
+
+def test_unclear_outcome_never_sends_twice(monkeypatch):
+    assert _send(monkeypatch, [500, 500, 500])[1] == ["raised"]
