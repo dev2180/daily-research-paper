@@ -145,3 +145,19 @@ GitHub Actions (cron: daily 02:30 UTC = 8 AM IST)
   ├── commit state/seen_papers.json (so tomorrow does not repeat today)
   └── send HTML email via Gmail SMTP — only if digest_config.json says so
 ```
+
+## Topic radar
+
+Every run also checks the topics in `topics.json` across arXiv, GitHub, Hacker News and (for new models) Hugging Face, and puts the best few per topic in the email and on the page.
+
+Add or remove a topic by opening an issue with one of these titles, or use **Add a topic** on the page. Only the repository owner's issues count.
+
+```
+topic: game engines
+topic: game engines | godot, unreal engine, bevy
+topic: remove game engines
+```
+
+## Email stopped?
+
+Changing the Google account password revokes every app password. Make a new one at https://myaccount.google.com/apppasswords and update the `GMAIL_APP_PASSWORD` secret. The page keeps updating meanwhile.

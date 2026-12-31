@@ -1,0 +1,36 @@
+{
+  "note": "Topics the radar watches every run. Add one by opening an issue titled 'topic: game engines' or 'topic: game engines | godot, unreal engine, bevy'. Remove with 'topic: remove game engines'. Or edit this file.",
+  "topics": [
+    {
+      "name": "3D houses",
+      "keywords": ["floor plan", "floorplan", "indoor scene", "room layout", "building information model", "3D house", "house generation", "indoor reconstruction"],
+      "github": ["floorplan", "floor plan", "BIM", "indoor 3d", "interior design"],
+      "hn": ["floor plan", "BIM", "3D house", "3D printed house", "gaussian splatting", "architecture software"]
+    },
+    {
+      "name": "Sensors in AI",
+      "keywords": ["sensor fusion", "LiDAR", "event camera", "WiFi sensing", "mmWave radar", "tactile sensing", "inertial measurement unit", "wearable sensor"],
+      "github": ["sensor fusion", "lidar", "wifi sensing", "mmwave radar"],
+      "hn": ["sensor", "sensors", "LiDAR", "radar"]
+    },
+    {
+      "name": "Batteries",
+      "keywords": ["lithium-ion battery", "solid-state battery", "sodium-ion", "battery degradation", "state of charge", "state of health", "battery electrolyte", "lithium metal"],
+      "github": ["battery management system", "lithium battery", "battery degradation", "energy storage"],
+      "hn": ["battery", "batteries", "sodium-ion", "solid-state"]
+    },
+    {
+      "name": "New models",
+      "keywords": ["technical report", "open-weight", "open-source model", "we release", "foundation model"],
+      "github": ["open weights", "foundation model", "language model"],
+      "hn": ["open weights", "GPT", "Claude", "Gemini", "Qwen", "DeepSeek", "Llama", "Mistral", "Kimi", "GLM", "Grok"],
+      "huggingface": true
+    },
+    {
+      "name": "Efficient AI",
+      "keywords": ["quantization", "speculative decoding", "KV cache", "model compression", "inference acceleration", "sparse attention", "knowledge distillation", "token pruning"],
+      "github": ["quantization", "llm inference", "speculative decoding", "kv cache"],
+      "hn": ["quantization", "inference", "local LLM", "distillation"]
+    }
+  ]
+}

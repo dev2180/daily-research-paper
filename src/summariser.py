@@ -20,7 +20,7 @@ def _client() -> Groq:
     return Groq(api_key=api_key)
 
 
-def _call(client: Groq, prompt: str, retries: int = 3) -> str:
+def _call(client: Groq, prompt: str, retries: int = 3, max_tokens: int = 5000) -> str:
     # GPT-OSS is a reasoning model: its hidden reasoning counts against the
     # completion budget. At 2048 tokens a long roundup could spend the whole
     # budget thinking and return no content, which Groq reports as
@@ -35,7 +35,7 @@ def _call(client: Groq, prompt: str, retries: int = 3) -> str:
                 model=MODEL,
                 messages=[{"role": "user", "content": prompt}],
                 temperature=temperature,
-                max_completion_tokens=5000,
+                max_completion_tokens=max_tokens,
                 reasoning_effort="low",
                 response_format={"type": "json_object"},
             )
@@ -184,6 +184,13 @@ Return raw JSON only. No markdown, no explanation, no preamble."""
         print("[summariser] WARNING: deep-dive edition returned no deep_dive block")
 
     return result
+
+
+def ask_radar(prompt: str) -> str:
+    # The free tier allows 8k tokens a minute and the main digest just used
+    # most of that, so start in a fresh minute.
+    time.sleep(62)
+    return _call(_client(), prompt, max_tokens=3500)
 
 
 def rank_and_summarise(raw_data: dict) -> dict:
