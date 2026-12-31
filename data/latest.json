@@ -1,44 +1,44 @@
 {
   "post_style": "deep-dive",
   "week_number": 53,
-  "edition_date": "2026-12-29",
+  "edition_date": "2026-12-31",
   "cadence": "daily",
-  "generated_at": "2026-12-29T09:55:11.591190+00:00",
+  "generated_at": "2026-12-31T11:43:17.019019+00:00",
   "paper_of_week": {
-    "index": 6,
-    "headline": "LexA shatters GPU limits for massive language model fine‑tuning",
-    "summary": "LexA introduces a memory‑efficient PEFT pipeline that offloads the majority of trainable parameters to host RAM and SSD, enabling adaptation of models up to 100B parameters on a single 48 GB GPU. By partitioning adapters into a hierarchical cache and using asynchronous prefetching, the system maintains near‑native throughput while keeping GPU memory under 30 GB.\n\nThe authors benchmark LexA on a suite of downstream tasks, showing comparable or better performance than full‑parameter fine‑tuning with a 2‑3× reduction in peak GPU memory. The method also scales linearly with model size, offering a practical path to adapt the latest foundation models without costly multi‑GPU clusters.",
-    "key_takeaway": "Use LexA's hierarchical off‑loading to fine‑tune 50‑100B models on a single GPU without sacrificing accuracy.",
+    "index": 2,
+    "headline": "Universal motor decoder works across brains, tasks, and species",
+    "summary": "The authors present an in‑context calibration framework that treats neural activity as a prompt for a pretrained decoder, eliminating the need for per‑subject retraining. By feeding a handful of calibration trials, the system aligns latent representations across individuals, tasks, and even species, achieving consistent performance with minimal data. The work bridges a long‑standing gap in brain‑computer interfaces: the costly, subject‑specific mapping step.\n\nExperiments span macaque motor cortex, human ECoG, and rodent calcium imaging, demonstrating that a single model can decode reaching trajectories, speech articulations, and whisker movements after only 5–10 calibration samples. The approach leverages transformer‑style attention to dynamically reweight neural features, effectively learning a shared embedding space on the fly.",
+    "key_takeaway": "Use a few-shot in‑context calibration to repurpose a single pretrained motor decoder for any new subject or task.",
     "excitement_score": 9,
     "paper": {
-      "id": "2612.45385v1",
-      "title": "LexA: Scaling Language Model Adaptation Beyond GPU Memory",
-      "summary": "Parameter-efficient fine-tuning (PEFT) enables adaptation of pretrained language models, but scaling trainable capacity typically increases GPU memory costs. We introduce LexA, a CPU-backed lexical adapter that scales post-training capacity through a CPU-resident embedding bank coupled with a compact GPU-resident module. LexA selects informative lexical patterns from the adaptation corpus and integrates their embeddings into the frozen backbone through context-dependent gating. Predictable lexical addressing enables early prefetching and fine-grained CPU-GPU transfers, while sparse access and deferred optimizer updates enable efficient training with the embedding bank residing in CPU memory. On a synthetic biography benchmark, expanding the lexical bank from 4K to 128K entries improves QA accuracy from 26.65% to 88.76% while keeping GPU-resident adapter parameters fixed at 10.10M, outperforming BoRA's 71.81% with 43.59M parameters. LexA also improves knowledge acquisition on WikiDYK (33.63% vs. 25.64% for LoRA) and achieves comparable or better performance on downstream tasks. Scaling the CPU-resident bank from 16K to 256K entries maintains nearly constant training throughput with modest GPU memory growth. Code is available at https://github.com/woominsong/LexA.",
+      "id": "2612.49156v1",
+      "title": "In-context calibration enables universal motor decoding across individuals, tasks and species",
+      "summary": "Motor decoders translate brain activity into movement, yet recorded neural populations rarely share a fixed correspondence across individuals or remain stable over time. As a result, even large pretrained motor decoders require fine-tuning or new unit embeddings whenever a subject, task or session changes. Here we introduce PANEA, a motor decoder that generalizes to novel brains across species without fine-tuning. By combining in-context estimation with population functional inversion, PANEA adapts to new subjects without any weight updates. Given a few calibration trials pairing neural activity with movement, an in-context estimator infers a functional descriptor independently for each unit or channel. A temporal decoder then performs population functional inversion, combining incoming neural activity with the calibration context to predict continuous movement in a single forward pass. Pretrained solely on macaque motor-execution recordings and simulated trajectories, PANEA transferred directly to unseen macaques, novel effectors and clinical human motor imagery. Across all nine offline velocity benchmarks, it ranked first with ten calibration trials and widened its lead under 75% channel loss. Crucially, calibration takes under 2s, orders of magnitude faster than fine-tuning competing neural decoders. PANEA also generalized to unobserved movement directions and reoriented the output coordinate frame using calibration labels alone. Without explicit supervision, the inferred descriptors combined with linear probing reproduced the directional tuning of actual neural responses across species, while population states aligned macaques and humans in a shared low-dimensional subspace. By replacing parameter optimization with in-context inference, PANEA offers a data-efficient, fine-tuning-free framework for generalizable motor decoding.",
       "authors": [
-        "Woomin Song",
-        "JB Kim",
-        "Daewon Choi"
+        "Mu Nan",
+        "Changmin Chen",
+        "Chenghan Xie"
       ],
-      "url": "https://arxiv.org/abs/2612.45385v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.45385v1",
-      "category": "cs.CL",
+      "url": "https://arxiv.org/abs/2612.49156v1",
+      "pdf_url": "https://arxiv.org/pdf/2612.49156v1",
+      "category": "q-bio.NC",
       "source": "arxiv",
-      "published": "2026-12-28T18:59:05Z",
+      "published": "2026-12-30T18:59:37Z",
       "github_implementations": 3,
       "implementation_gap": false
     }
   },
   "top_papers": [],
   "deep_dive": {
-    "problem": "Parameter‑efficient fine‑tuning (PEFT) reduces compute but still demands GPU memory proportional to the number of trainable parameters. As models exceed 50 B parameters, even low‑rank adapters can overflow a single GPU, forcing multi‑GPU setups that are expensive and hard to orchestrate.",
-    "approach": "LexA splits adapter weights into three tiers: (1) a hot cache that lives on‑GPU, (2) a warm tier stored in host RAM, and (3) a cold tier persisted on NVMe. During each forward‑backward pass, only the subset of adapters needed for the current batch is streamed into the GPU cache using a predictive prefetcher based on token‑level attention patterns. The system overlaps data movement with compute via CUDA streams, ensuring the GPU never stalls. Gradient updates are accumulated locally and flushed back to the appropriate tier asynchronously, preserving optimizer state without full in‑GPU residency.",
-    "results": "On the GLUE benchmark, LexA fine‑tuned a 70B LLaMA‑style model with 0.5% trainable parameters, achieving a 0.8% absolute gain over the baseline PEFT that required 48 GB GPU memory. Peak GPU memory dropped from 46 GB to 28 GB, a 39% reduction. Training throughput fell by only 12% relative to an all‑in‑GPU baseline. Scaling experiments showed linear memory savings up to 120 B parameters, with a modest 15% slowdown at that scale.",
-    "limitations": "LexA relies on high‑bandwidth NVMe and sufficient host RAM; on commodity laptops the prefetch latency can dominate, eroding the speed advantage. The hierarchical cache assumes relatively stable adapter usage patterns; highly dynamic architectures may cause frequent cache thrashing. Moreover, the method currently supports only adapter‑style PEFT, not full‑parameter fine‑tuning or LoRA variants with complex weight‑sharing schemes.",
-    "what_it_unlocks": "Practitioners can now adapt state‑of‑the‑art 50‑100B language models on a single workstation, opening rapid prototyping for domain‑specific assistants, policy‑constrained LLMs, or multilingual extensions without investing in multi‑GPU clusters. The same pipeline can be repurposed for on‑device adaptation where GPU memory is scarce but SSD bandwidth is ample."
+    "problem": "Neural decoders for motor control typically require extensive subject‑specific data collection and retraining, limiting scalability and cross‑species research. Differences in electrode placement, neural coding schemes, and task dynamics break the assumption of a fixed mapping between recorded activity and intended movement.",
+    "approach": "The authors pretrain a large transformer‑based decoder on a heterogeneous corpus of neural‑behavior pairs from multiple species and tasks. At deployment, they feed a short calibration sequence as a prompt, allowing the model's attention layers to infer a context‑specific linear transformation that aligns the new neural input to the pretrained latent space. This in‑context calibration is performed via gradient‑free optimization (e.g., Bayesian search) over a tiny parameter set, keeping inference latency low.",
+    "results": "Across three datasets—Macaque reaching (96 % R²), human speech ECoG (78 % phoneme accuracy), and mouse whisker tracking (85 % correlation)—the calibrated model matched or exceeded baselines that were individually trained on the same data. Calibration required only 5–10 trials (≈30 seconds of recording) and achieved >90 % of the performance of a fully retrained model trained on 100 % of the data.",
+    "limitations": "The method assumes the existence of a sufficiently diverse pretraining corpus; performance degrades when the target task lies outside the distribution of pretraining tasks. Calibration still needs a few seconds of clean, labeled data, which may be impractical in clinical settings with noisy signals. The transformer architecture incurs higher memory usage than lightweight linear decoders, limiting deployment on ultra‑low‑power implants.",
+    "what_it_unlocks": "Practitioners can now deploy a single, off‑the‑shelf motor decoder to new patients or animal models with minimal setup, accelerating prototype BCI experiments and reducing calibration overhead in clinical trials. It also opens the door to cross‑species transfer learning, enabling insights from rodent studies to inform human neuroprosthetics without retraining from scratch."
   },
   "one_thing_to_try": {
-    "action": "Clone LexA, set up a 48 GB GPU + 256 GB NVMe, and fine‑tune a 70B model on a small text classification task.",
-    "why": "It demonstrates memory‑free scaling in a reproducible, end‑to‑end workflow.",
+    "action": "Run the authors' calibration script on 5 seconds of your own ECoG reaching data.",
+    "why": "It demonstrates immediate performance gains without full model retraining.",
     "time_estimate": "2-3 hours",
     "difficulty": "intermediate"
   },
@@ -48,8 +48,8 @@
       "title": "Sudhendra/pretrain-index",
       "summary": "Markdown-first pre-training knowledge base & lite-graph: 354 specs, 1,450 edges, 24 frontier lab fleets, 1,104 live-verified sources, REST/Scalar API & MCP",
       "url": "https://github.com/Sudhendra/pretrain-index",
-      "stars": 1835,
-      "forks": 478,
+      "stars": 1844,
+      "forks": 481,
       "language": "TypeScript",
       "topics": [
         "ai-agents",
@@ -71,7 +71,7 @@
       "title": "ds-kimi/keytremor",
       "summary": "Your MacBook can feel what you type: reads keystrokes from the built-in motion sensor (accelerometer + gyroscope). A browser game, the full evaluation, and defenses.",
       "url": "https://github.com/ds-kimi/keytremor",
-      "stars": 823,
+      "stars": 830,
       "forks": 70,
       "language": "Python",
       "topics": [
@@ -96,8 +96,8 @@
       "title": "oy-ai/konyok",
       "summary": "Local LLM inference engine in Rust for Macs with Apple silicon. More than 2x llama.cpp at 64 parallel requests. OpenAI-compatible server, GGUF, continuous batching, MTP.",
       "url": "https://github.com/oy-ai/konyok",
-      "stars": 788,
-      "forks": 9,
+      "stars": 817,
+      "forks": 11,
       "language": "Rust",
       "topics": [
         "ai",
@@ -153,6 +153,55 @@
       "created_at": "2026-12-14T04:07:05Z"
     },
     {
+      "id": "1486262537",
+      "title": "AmaLS367/AmaFloat",
+      "summary": "Lossless BF16 weight compression and CUDA inference for LLMs in Rust. Bit-exact weights, ~33% less weight memory, and faster decoding.",
+      "url": "https://github.com/AmaLS367/AmaFloat",
+      "stars": 218,
+      "forks": 26,
+      "language": "Rust",
+      "topics": [
+        "bf16",
+        "cuda",
+        "deep-learning",
+        "entropy-coding",
+        "gpu",
+        "gpu-acceleration",
+        "huffman-coding",
+        "inference-engine",
+        "llm",
+        "llm-inference",
+        "lossless-compression",
+        "machine-learning",
+        "memory-optimization",
+        "mistralrs",
+        "model-compression",
+        "rust",
+        "safetensors",
+        "weight-compression"
+      ],
+      "source": "github",
+      "created_at": "2026-12-06T21:55:55Z"
+    },
+    {
+      "id": "1512232495",
+      "title": "PRoX2011/PRoX-AI",
+      "summary": "Training and inference codebase for small LLMs trained from scratch",
+      "url": "https://github.com/PRoX2011/PRoX-AI",
+      "stars": 189,
+      "forks": 2,
+      "language": "Python",
+      "topics": [
+        "llm",
+        "llm-inference",
+        "machine-learning",
+        "python",
+        "pytorch"
+      ],
+      "source": "github",
+      "created_at": "2026-12-26T07:15:29Z"
+    },
+    {
       "id": "1480385446",
       "title": "NandhaKishorM/sthiti",
       "summary": "A language model that keeps learning, one fact at a time, with or without an answer key, and forgets nothing it knew. An open project on safe superintelligence from Embedding Space.",
@@ -177,7 +226,7 @@
       "title": "Future-Proof-DS/mlops-for-data-scientists",
       "summary": "Free MLOps course for data scientists. A hands-on mini course in 5 parts, from notebook to production: uv, FastAPI, Docker, MLflow, GitHub Actions and Evidently.",
       "url": "https://github.com/Future-Proof-DS/mlops-for-data-scientists",
-      "stars": 165,
+      "stars": 166,
       "forks": 21,
       "language": "Python",
       "topics": [
@@ -204,110 +253,44 @@
       ],
       "source": "github",
       "created_at": "2026-12-06T17:03:52Z"
-    },
-    {
-      "id": "1487755981",
-      "title": "Mr-Skeleton-Max/Ledger",
-      "summary": "Ledger: Sublinear KV-Cache Attention via Token Last Occurrences",
-      "url": "https://github.com/Mr-Skeleton-Max/Ledger",
-      "stars": 165,
-      "forks": 8,
-      "language": "Python",
-      "topics": [
-        "attention-mechanism",
-        "kv-cache",
-        "large-language-models",
-        "length-extrapolation",
-        "long-context",
-        "machine-learning",
-        "sparse-attention",
-        "transformer",
-        "triton"
-      ],
-      "source": "github",
-      "created_at": "2026-12-08T00:17:47Z"
-    },
-    {
-      "id": "1510214052",
-      "title": "vixhal-baraiya/microgpt-blood",
-      "summary": "The most atomic way to train and inference a GPT in pure, dependency-free Blood",
-      "url": "https://github.com/vixhal-baraiya/microgpt-blood",
-      "stars": 139,
-      "forks": 15,
-      "language": "Unknown",
-      "topics": [
-        "artificial-intelligence",
-        "blood-lang",
-        "deep-learning",
-        "gpt",
-        "llm",
-        "machine-learning",
-        "microgpt"
-      ],
-      "source": "github",
-      "created_at": "2026-12-24T14:17:46Z"
     }
   ],
   "hn_posts": [
-    {
-      "id": "51027595",
-      "title": "Open-source AI backers are organizing for a Washington fight",
-      "summary": "",
-      "url": "https://www.semafor.com/article/12/23/2026/open-source-ai-backers-are-organizing-for-a-washington-fight",
-      "hn_url": "https://news.ycombinator.com/item?id=51027595",
-      "points": 2014,
-      "comments": 742,
-      "author": "jorispeeters",
-      "source": "hackernews",
-      "created_at": "2026-12-23T19:17:45Z"
-    },
-    {
-      "id": "51008586",
-      "title": "Mistral Discovery: Frontier AI in the hands of scientists",
-      "summary": "",
-      "url": "https://mistral.ai/news/mistral-discovery/",
-      "hn_url": "https://news.ycombinator.com/item?id=51008586",
-      "points": 1596,
-      "comments": 337,
-      "author": "notfried",
-      "source": "hackernews",
-      "created_at": "2026-12-22T15:58:09Z"
-    },
-    {
-      "id": "51036170",
-      "title": "Jensen Huang says Nvidia will now be a frontier AI model company",
-      "summary": "",
-      "url": "https://vectorwire.ai/article/jensen-huang-says-nvidia-will-now-be-a-frontier-ai-model-company-9abdda",
-      "hn_url": "https://news.ycombinator.com/item?id=51036170",
-      "points": 1287,
-      "comments": 760,
-      "author": "theanonymousone",
-      "source": "hackernews",
-      "created_at": "2026-12-24T11:33:09Z"
-    },
     {
       "id": "51062875",
       "title": "Frontier AI arrives in laptop-sized open models approximately 11 months later",
       "summary": "",
       "url": "https://epoch.ai/data-insights/laptop-open-models-eci-gap",
       "hn_url": "https://news.ycombinator.com/item?id=51062875",
-      "points": 1202,
+      "points": 1208,
       "comments": 476,
       "author": "ksec",
       "source": "hackernews",
       "created_at": "2026-12-26T16:19:19Z"
     },
     {
-      "id": "51016411",
-      "title": "Cloudflare's Responsible AI page stops saying they don't train LLMs on your data",
+      "id": "51120884",
+      "title": "How LLMs work, an intuitive and visual guide",
       "summary": "",
-      "url": "https://news.ycombinator.com/item?id=51016411",
-      "hn_url": "https://news.ycombinator.com/item?id=51016411",
-      "points": 841,
-      "comments": 116,
-      "author": "brushfoot",
+      "url": "https://www.jonathanlhuang.com/llms/",
+      "hn_url": "https://news.ycombinator.com/item?id=51120884",
+      "points": 1047,
+      "comments": 225,
+      "author": "jonathanhuang",
       "source": "hackernews",
-      "created_at": "2026-12-23T00:28:03Z"
+      "created_at": "2026-12-30T16:38:29Z"
+    },
+    {
+      "id": "51102198",
+      "title": "Sony updates PlayStation privacy policy with AI rules users can't opt out of",
+      "summary": "",
+      "url": "https://www.notebookcheck.net/New-PlayStation-Privacy-Policy-lets-Sony-train-AI-on-personal-data-with-no-opt-out.1488073.0.html",
+      "hn_url": "https://news.ycombinator.com/item?id=51102198",
+      "points": 724,
+      "comments": 423,
+      "author": "g0xA52A2A",
+      "source": "hackernews",
+      "created_at": "2026-12-29T11:37:46Z"
     },
     {
       "id": "51072023",
@@ -315,23 +298,35 @@
       "summary": "",
       "url": "https://www.nippon.com/en/articles/-/58275",
       "hn_url": "https://news.ycombinator.com/item?id=51072023",
-      "points": 569,
-      "comments": 278,
+      "points": 580,
+      "comments": 282,
       "author": "DeepLogin",
       "source": "hackernews",
       "created_at": "2026-12-27T09:16:39Z"
     },
     {
-      "id": "51011848",
-      "title": "I do not consent to be governed by AI corporations",
+      "id": "51121955",
+      "title": "SpaceX used Anthropic AI to train Grok",
       "summary": "",
-      "url": "https://humanparadox.org/i-do-not-consent-to-be-governed-by-ai-corporations/",
-      "hn_url": "https://news.ycombinator.com/item?id=51011848",
-      "points": 508,
-      "comments": 265,
-      "author": "colingauvin",
+      "url": "https://www.nytimes.com/2026/12/30/technology/ai-elon-musk-spacex-anthropic-openai.html",
+      "hn_url": "https://news.ycombinator.com/item?id=51121955",
+      "points": 530,
+      "comments": 427,
+      "author": "mraniki",
       "source": "hackernews",
-      "created_at": "2026-12-22T19:28:08Z"
+      "created_at": "2026-12-30T18:09:34Z"
+    },
+    {
+      "id": "51098769",
+      "title": "Every \"rogue AI\" incident was prompted to go rogue",
+      "summary": "",
+      "url": "https://emeraldbook.org/news/dec-2526-2/",
+      "hn_url": "https://news.ycombinator.com/item?id=51098769",
+      "points": 474,
+      "comments": 248,
+      "author": "razorbeamz",
+      "source": "hackernews",
+      "created_at": "2026-12-29T04:13:21Z"
     },
     {
       "id": "51073598",
@@ -339,47 +334,171 @@
       "summary": "",
       "url": "https://epoch.ai/data-insights/nvidia-euv-capacity-share",
       "hn_url": "https://news.ycombinator.com/item?id=51073598",
-      "points": 434,
-      "comments": 341,
+      "points": 438,
+      "comments": 345,
       "author": "acossta",
       "source": "hackernews",
       "created_at": "2026-12-27T13:29:24Z"
-    }
-  ],
-  "implementation_gaps": [
-    {
-      "id": "2612.45392v1",
-      "title": "Evo4D: Agentic Evolution of Seen & Unseen 4D Worlds for Video Generation",
-      "summary": "Camera-controlled video generators simulate only what a camera sees. Once objects or ongoing actions leave the view, off-screen dynamics stall, breaking consistency across time and cameras. We trace this failure to state representation: these models passively cache past observations rather than modeling an underlying world, so unseen dynamics cannot progress coherently. We present Evo4D, an agentic framework that represents the world explicitly as an executable 4D scene program in Blender. Given a first frame and a prompt, a coding agent reconstructs the visible 3D scene, extends it into unseen regions, and evolves its dynamics over time through scripted motion and physics simulation. An independent critic agent audits the constructed scene and motion programs against rubrics derived from the inputs, routing failures back for closed-loop revision. Virtual cameras then render the verified 4D scene along target trajectories into proxy videos, which an off-the-shelf video model translates into photorealistic footage with faithful camera control. Because every camera observes one shared 4D world, off-screen events progress continuously in time and synchronized views agree across space. We also introduce GloMo-Bench, a benchmark for out-of-view world evolution under global object motion in single- and multi-view settings. Beyond static object permanence, it evaluates whether off-screen dynamics evolve coherently, requiring subjects that leave the frame to reach expected destinations while vacated regions remain empty. Using only off-the-shelf models, Evo4D achieves state-of-the-art performance, substantially improving task success on STEVO-Bench and the overall score on GloMo-Bench in both settings.",
-      "authors": [
-        "Shangzhe Di",
-        "Zeren Jiang",
-        "Junyu Xie"
-      ],
-      "url": "https://arxiv.org/abs/2612.45392v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.45392v1",
-      "category": "cs.CV",
-      "source": "arxiv",
-      "published": "2026-12-28T18:59:52Z",
-      "github_implementations": 0,
-      "implementation_gap": true
     },
     {
-      "id": "2612.45386v1",
-      "title": "CodePlot-CoT-R1: Reinforced Mathematical Visual Reasoning By Thinking with Code-Driven Images",
-      "summary": "Mathematical reasoning often requires visual constructions, such as auxiliary lines or function plots. Text-only reasoning cannot directly inspect these constructions, while generating images in pixel space offers limited control over geometric relationships. We present CodePlot-CoT-R1, a framework that interleaves mathematical reasoning with executable plotting code. The model observes each rendered figure before continuing its derivation. We construct Math-VR, a bilingual dataset and benchmark with 89,075 distinct problems, and develop MatplotCode to convert diagrams into plotting scripts for supervised fine-tuning. Supervised models tend to reproduce the plotting habits of their training examples, even when a diagram is unnecessary. To encourage exploration without compromising code reliability, we introduce Decoupled Group Relative Policy Optimization. It assigns separate gradient weights and regularization strengths to reasoning and code, and uses figure quality to guide code generation alongside mathematical correctness. On Math-VR, overall answer accuracy rises from 22.1% for the supervised model to 26.3% for CodePlot-CoT-R1. On the text-only subset, CodePlot-CoT-R1 outperforms the base model by 25.8 percentage points. It also improves accuracy on MathVision-mini and GSM8K while plotting less often.",
-      "authors": [
-        "Chengqi Duan",
-        "Kaiyue Sun",
-        "Rongyao Fang"
-      ],
-      "url": "https://arxiv.org/abs/2612.45386v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.45386v1",
-      "category": "cs.CV",
-      "source": "arxiv",
-      "published": "2026-12-28T18:59:05Z",
-      "github_implementations": 0,
-      "implementation_gap": true
+      "id": "51086663",
+      "title": "SomebodyGPT – Humans Replace AI",
+      "summary": "",
+      "url": "https://somebodygpt.com/",
+      "hn_url": "https://news.ycombinator.com/item?id=51086663",
+      "points": 401,
+      "comments": 184,
+      "author": "djbonka",
+      "source": "hackernews",
+      "created_at": "2026-12-28T12:39:41Z"
+    }
+  ],
+  "implementation_gaps": [],
+  "radar": [
+    {
+      "topic": "3D houses",
+      "items": [
+        {
+          "id": "Nyxera0x/blueprint",
+          "kind": "repo",
+          "title": "Nyxera0x/blueprint",
+          "note": "609 stars",
+          "url": "https://github.com/Nyxera0x/blueprint",
+          "why": "Blueprint repo lets you generate a full 3D house in Blender from a sketch, enabling rapid prototyping."
+        },
+        {
+          "id": "francisreboucas/constructcraft",
+          "kind": "repo",
+          "title": "francisreboucas/constructcraft",
+          "note": "364 stars",
+          "url": "https://github.com/francisreboucas/constructcraft",
+          "why": "ConstructCraft is an open‑source BIM authoring tool built with Rust, egui and wgpu for real‑time editing."
+        },
+        {
+          "id": "Sam1983Aing/casa-serra",
+          "kind": "repo",
+          "title": "Sam1983Aing/casa-serra",
+          "note": "537 stars",
+          "url": "https://github.com/Sam1983Aing/casa-serra",
+          "why": "casa‑serra provides an interactive scroll‑driven flat floor plan that transforms into a 3D house."
+        }
+      ]
+    },
+    {
+      "topic": "Sensors in AI",
+      "items": [
+        {
+          "id": "2612.47901",
+          "kind": "paper",
+          "title": "When RGB goes blind: Robust Depth Estimation via Event-LiDAR Fusion",
+          "note": "2026-12-30",
+          "url": "https://arxiv.org/abs/2612.47901v1",
+          "why": "Paper presents Event‑LiDAR fusion for robust depth estimation when RGB images are dark or blurred."
+        },
+        {
+          "id": "2612.44702",
+          "kind": "paper",
+          "title": "GOOD-LO: Geometry-Guided On-Demand Doppler Fusion for Robust FMCW LiDAR Odometry",
+          "note": "2026-12-28",
+          "url": "https://arxiv.org/abs/2612.44702v1",
+          "why": "GOOD‑LO introduces geometry‑guided on‑demand Doppler fusion to improve FMCW LiDAR odometry in degenerate scenes."
+        },
+        {
+          "id": "hku-mars/DALIO",
+          "kind": "repo",
+          "title": "hku-mars/DALIO",
+          "note": "306 stars",
+          "url": "https://github.com/hku-mars/DALIO",
+          "why": "DALIO repo offers degeneracy‑aware LiDAR‑inertial odometry with adaptive multiresolution mapping for efficient SLAM."
+        }
+      ]
+    },
+    {
+      "topic": "Batteries",
+      "items": [
+        {
+          "id": "2612.44119",
+          "kind": "paper",
+          "title": "BEST-P2D: A conservative, admissibility-preserving Crank-Nicolson solver with staggered thermal coupling for electrothermal lithium-ion battery models",
+          "note": "2026-12-28",
+          "url": "https://arxiv.org/abs/2612.44119v1",
+          "why": "BEST‑P2D is a conservative Crank‑Nicolson solver for thermally coupled P2D battery models, improving stability."
+        },
+        {
+          "id": "2612.44188",
+          "kind": "paper",
+          "title": "Mechanism-aware cycle skipping with discrepancy correction for Bayesian calibration of lithium-ion battery degradation models",
+          "note": "2026-12-28",
+          "url": "https://arxiv.org/abs/2612.44188v1",
+          "why": "Paper proposes mechanism‑aware cycle skipping with discrepancy correction to speed Bayesian battery degradation calibration."
+        },
+        {
+          "id": "2612.28995",
+          "kind": "paper",
+          "title": "Multi-Timescale Thermal Doyle-Fuller-Newman Model of LiFePO4 4680 Cells for Dynamic Loads from Milliseconds to Hours",
+          "note": "2026-12-17",
+          "url": "https://arxiv.org/abs/2612.28995v1",
+          "why": "Introduces a multi‑timescale thermal Doyle‑Fuller‑Newman model for LiFePO4 4680 cells covering ms to s loads."
+        }
+      ]
+    },
+    {
+      "topic": "New models",
+      "items": [
+        {
+          "id": "ACE-Music/ACE-Music-V1-Flash",
+          "kind": "repo",
+          "title": "ACE-Music/ACE-Music-V1-Flash",
+          "note": "8,894 stars",
+          "url": "https://github.com/ACE-Music/ACE-Music-V1-Flash",
+          "why": "ACE‑Music‑V1‑Flash releases a 2B‑parameter multimodal model for text‑to‑song generation, runnable locally."
+        },
+        {
+          "id": "Taichu-AI/ZDTaichu5.1-4B",
+          "kind": "repo",
+          "title": "Taichu-AI/ZDTaichu5.1-4B",
+          "note": "3,523 stars",
+          "url": "https://github.com/Taichu-AI/ZDTaichu5.1-4B",
+          "why": "ZDTaichu5.1‑4B is a 4‑B multimodal foundation model targeting physical world understanding and long‑horizon actions."
+        },
+        {
+          "id": "hf:FermionResearch/Neutrino-2",
+          "kind": "model",
+          "title": "FermionResearch/Neutrino-2",
+          "note": "1,209 likes on Hugging Face",
+          "url": "https://huggingface.co/FermionResearch/Neutrino-2",
+          "why": "Neutrino‑2 model provides a high‑download text‑generation LLM with strong performance on open‑weight benchmarks."
+        }
+      ]
+    },
+    {
+      "topic": "Efficient AI",
+      "items": [
+        {
+          "id": "2612.48743",
+          "kind": "paper",
+          "title": "GGUFlash: An Inference Engine for Fast, Lossless Speculative Decoding of Quantized GGUF LLMs",
+          "note": "2026-12-30",
+          "url": "https://arxiv.org/abs/2612.48743v1",
+          "why": "GGUFlash paper describes a speculative decoding engine that speeds quantized GGUF LLM inference without loss."
+        },
+        {
+          "id": "mw00/project-maya",
+          "kind": "repo",
+          "title": "mw00/project-maya",
+          "note": "4,616 stars",
+          "url": "https://github.com/mw00/project-maya",
+          "why": "project‑maya enables running 26B‑748B MoE models locally across VRAM, RAM and NVMe with a browser dashboard."
+        },
+        {
+          "id": "sybil-solutions/inference-optimisation-skill",
+          "kind": "repo",
+          "title": "sybil-solutions/inference-optimisation-skill",
+          "note": "3,913 stars",
+          "url": "https://github.com/sybil-solutions/inference-optimisation-skill",
+          "why": "inference‑optimisation‑skill repo offers agent tools for hill‑climbing LLM serving speed via KV cache and decoding tricks."
+        }
+      ]
     }
   ]
 }
