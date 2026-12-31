@@ -9,6 +9,7 @@ import TryThis from "@/components/TryThis";
 import GapRadar from "@/components/GapRadar";
 import Signals from "@/components/Signals";
 import Repos from "@/components/Repos";
+import Radar from "@/components/Radar";
 import CadenceControl from "@/components/CadenceControl";
 
 async function getDigestData(): Promise<DigestData> {
@@ -48,6 +49,8 @@ export default async function Home() {
         ) : (
           <Board papers={topPapers} />
         )}
+
+        <Radar topics={data.radar ?? []} />
 
         {data.one_thing_to_try && <TryThis data={data.one_thing_to_try} />}
 

@@ -67,6 +67,20 @@ export interface DeepDive {
   what_it_unlocks: string
 }
 
+export interface RadarItem {
+  id: string
+  kind: 'paper' | 'repo' | 'news' | 'model'
+  title: string
+  note: string
+  url: string
+  why: string
+}
+
+export interface RadarTopic {
+  topic: string
+  items: RadarItem[]
+}
+
 export interface DigestData {
   post_style: 'roundup' | 'deep-dive'
   week_number: number
@@ -80,4 +94,5 @@ export interface DigestData {
   github_repos: GithubRepo[]
   hn_posts: HNPost[]
   implementation_gaps: Paper[]
+  radar?: RadarTopic[]
 }

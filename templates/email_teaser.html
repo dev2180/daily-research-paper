@@ -113,6 +113,32 @@
   </td></tr>
   {% endif %}
 
+  {% if data.radar %}
+  <!-- Topic radar: the topics in topics.json -->
+  <tr><td style="padding:26px 32px 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:2px solid {{ INK }};">
+      <tr><td style="padding:16px 0 4px;">
+        <p style="margin:0;font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:-0.01em;color:{{ INK }};">Your radar</p>
+      </td></tr>
+    </table>
+    {% for group in data.radar %}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid {{ RULE }};">
+      <tr><td style="padding:16px 0 14px;">
+        <p style="margin:0 0 10px;font-size:13px;font-weight:800;color:{{ INK }};"><span style="background:{{ SIGNAL }};padding:3px 7px;">{{ group.topic }}</span></p>
+        {% for x in group['items'] %}
+        <p style="margin:0 0 2px;font-size:14.5px;line-height:1.35;font-weight:700;color:{{ INK }};">
+          <a href="{{ x.url }}" style="color:{{ INK }};text-decoration:none;">{{ x.title }}</a>
+        </p>
+        <p style="margin:0 0 13px;font-size:13.5px;line-height:1.5;color:{{ INK2 }};">{{ x.why }} <span style="color:{{ INK3 }};">{{ x.kind }} &middot; {{ x.note }}</span></p>
+        {% else %}
+        <p style="margin:0;font-size:13.5px;color:{{ INK3 }};">Nothing new worth your time today.</p>
+        {% endfor %}
+      </td></tr>
+    </table>
+    {% endfor %}
+  </td></tr>
+  {% endif %}
+
   {% if data.one_thing_to_try %}
   {% set ott = data.one_thing_to_try %}
   <!-- The one inverted block: the thing to act on, not read -->
