@@ -1,8 +1,12 @@
 import os
 import datetime
 import smtplib
+import time
+import uuid
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+
+import requests
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 
@@ -22,6 +26,37 @@ def _render_email(digest_data: dict, web_url: str, stamp: str = "") -> str:
     )
     template = env.get_template("email_teaser.html")
     return template.render(data=digest_data, web_url=web_url, stamp=stamp)
+
+
+RESEND_URL = "https://api.resend.com/emails"
+RESEND_FROM = "digest@devayana.dev"  # verified domain in Resend
+
+
+class ResendRejected(RuntimeError):
+    """Resend definitely did not take the message, so another route is safe."""
+
+
+def send_resend(api_key, recipients, subject, html_body, text_body, sender_name):
+    """Send through Resend. Its key survives a Google password change."""
+    body = {"from": f"{sender_name} <{os.getenv('RESEND_FROM') or RESEND_FROM}>", "to": recipients,
+            "subject": subject, "html": html_body, "text": text_body}
+    # Same key on every retry, so a lost reply cannot turn into two emails.
+    headers = {"Authorization": f"Bearer {api_key.strip()}", "Idempotency-Key": f"digest-{uuid.uuid4()}"}
+    problem = None
+    for attempt in range(3):
+        if attempt:
+            time.sleep(5 * attempt)
+        try:
+            r = requests.post(RESEND_URL, headers=headers, json=body, timeout=30)
+        except requests.RequestException as e:
+            problem = type(e).__name__
+            continue
+        if r.ok:
+            return
+        problem = f"HTTP {r.status_code}: {r.text[:200]}"
+        if r.status_code < 500 and r.status_code != 429:
+            raise ResendRejected(problem)
+    raise RuntimeError(f"Resend did not confirm the email: {problem}")
 
 
 class MailLoginError(RuntimeError):
@@ -55,15 +90,17 @@ def _deliver(user: str, password: str, recipient: str, message: str) -> None:
             server.sendmail(user, recipient, message)
             return
     hint = ("Gmail would not accept the login. Changing the Google password revokes every app password "
-            "(this is what stopped the digest on 30 Dec 2026). Make a new one at "
-            "https://myaccount.google.com/apppasswords and update the GMAIL_APP_PASSWORD secret.")
+            "(this is what stopped the digest on 30 Dec 2026). Add a RESEND_API_KEY secret from "
+            "https://resend.com/api-keys, or make a new app password at "
+            "https://myaccount.google.com/apppasswords and update GMAIL_APP_PASSWORD.")
     print(f"::error title=Digest email not sent::{hint}")
     raise MailLoginError(hint) from problem
 
 
 def send_digest(digest_data: dict, web_url: str = "") -> None:
-    gmail_user = os.environ["GMAIL_USER"]
-    gmail_password = os.environ["GMAIL_APP_PASSWORD"]
+    resend_key = os.getenv("RESEND_API_KEY", "")
+    gmail_user = os.getenv("GMAIL_USER", "")
+    gmail_password = os.getenv("GMAIL_APP_PASSWORD", "")
     recipient = os.environ["RECIPIENT_EMAIL"]
 
     style = digest_data.get("post_style", "roundup")
@@ -94,6 +131,18 @@ Read the full digest: {web_url}
 --
 Daily Research Paper · Automated daily digest
 """
+
+    if resend_key:
+        try:
+            send_resend(resend_key, [a.strip() for a in recipient.split(",")], subject,
+                        html_body, plain, "Daily Research Paper")
+            print("[mailer] Email sent through Resend")
+            return
+        except ResendRejected as e:
+            print(f"::warning title=Resend refused the email::{e}")
+            if not (gmail_user and gmail_password):
+                raise
+            print("[mailer] Falling back to Gmail")
 
     msg = MIMEMultipart("alternative")
     msg["Subject"] = subject

@@ -158,6 +158,6 @@ topic: game engines | godot, unreal engine, bevy
 topic: remove game engines
 ```
 
-## Email stopped?
+## Email
 
-Changing the Google account password revokes every app password. Make a new one at https://myaccount.google.com/apppasswords and update the `GMAIL_APP_PASSWORD` secret. The page keeps updating meanwhile.
+Sent through [Resend](https://resend.com) from `digest@devayana.dev` when the `RESEND_API_KEY` secret is set. If Resend refuses a message, or there is no key, Gmail (`GMAIL_USER`, `GMAIL_APP_PASSWORD`) is used instead. Gmail app passwords stop working whenever the Google password changes; the Resend key does not.
