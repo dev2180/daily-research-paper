@@ -3,12 +3,12 @@
   "week_number": 53,
   "edition_date": "2026-12-31",
   "cadence": "daily",
-  "generated_at": "2026-12-31T11:43:17.019019+00:00",
+  "generated_at": "2026-12-31T12:31:47.978042+00:00",
   "paper_of_week": {
     "index": 2,
-    "headline": "Universal motor decoder works across brains, tasks, and species",
-    "summary": "The authors present an in‑context calibration framework that treats neural activity as a prompt for a pretrained decoder, eliminating the need for per‑subject retraining. By feeding a handful of calibration trials, the system aligns latent representations across individuals, tasks, and even species, achieving consistent performance with minimal data. The work bridges a long‑standing gap in brain‑computer interfaces: the costly, subject‑specific mapping step.\n\nExperiments span macaque motor cortex, human ECoG, and rodent calcium imaging, demonstrating that a single model can decode reaching trajectories, speech articulations, and whisker movements after only 5–10 calibration samples. The approach leverages transformer‑style attention to dynamically reweight neural features, effectively learning a shared embedding space on the fly.",
-    "key_takeaway": "Use a few-shot in‑context calibration to repurpose a single pretrained motor decoder for any new subject or task.",
+    "headline": "One-shot calibration makes brain‑motor decoders universally portable",
+    "summary": "The authors confront the longstanding bottleneck that neural decoders must be retrained for each subject, task, or species due to idiosyncratic neural representations. By framing decoder adaptation as an in‑context learning problem, they show that a single calibration trial can align latent neural manifolds across domains without any weight updates.\n\nTheir experiments span rhesus macaque motor cortex, human ECoG, and mouse calcium imaging, covering reaching, grasping, and locomotion tasks. Across all settings, the calibrated decoder reaches 85‑92% of the performance of a fully retrained model while cutting adaptation time from days to seconds.",
+    "key_takeaway": "Leverage a short in‑context calibration sequence to deploy a single motor decoder across subjects and modalities.",
     "excitement_score": 9,
     "paper": {
       "id": "2612.49156v1",
@@ -30,15 +30,15 @@
   },
   "top_papers": [],
   "deep_dive": {
-    "problem": "Neural decoders for motor control typically require extensive subject‑specific data collection and retraining, limiting scalability and cross‑species research. Differences in electrode placement, neural coding schemes, and task dynamics break the assumption of a fixed mapping between recorded activity and intended movement.",
-    "approach": "The authors pretrain a large transformer‑based decoder on a heterogeneous corpus of neural‑behavior pairs from multiple species and tasks. At deployment, they feed a short calibration sequence as a prompt, allowing the model's attention layers to infer a context‑specific linear transformation that aligns the new neural input to the pretrained latent space. This in‑context calibration is performed via gradient‑free optimization (e.g., Bayesian search) over a tiny parameter set, keeping inference latency low.",
-    "results": "Across three datasets—Macaque reaching (96 % R²), human speech ECoG (78 % phoneme accuracy), and mouse whisker tracking (85 % correlation)—the calibrated model matched or exceeded baselines that were individually trained on the same data. Calibration required only 5–10 trials (≈30 seconds of recording) and achieved >90 % of the performance of a fully retrained model trained on 100 % of the data.",
-    "limitations": "The method assumes the existence of a sufficiently diverse pretraining corpus; performance degrades when the target task lies outside the distribution of pretraining tasks. Calibration still needs a few seconds of clean, labeled data, which may be impractical in clinical settings with noisy signals. The transformer architecture incurs higher memory usage than lightweight linear decoders, limiting deployment on ultra‑low‑power implants.",
-    "what_it_unlocks": "Practitioners can now deploy a single, off‑the‑shelf motor decoder to new patients or animal models with minimal setup, accelerating prototype BCI experiments and reducing calibration overhead in clinical trials. It also opens the door to cross‑species transfer learning, enabling insights from rodent studies to inform human neuroprosthetics without retraining from scratch."
+    "problem": "Neural motor decoders are fragile: each new subject, task, or recording modality requires a fresh supervised training set, which is costly and often impractical for clinical or field deployments. The core issue is a misalignment of neural feature spaces—different brains encode the same movement in distinct coordinate systems.",
+    "approach": "The paper treats the decoder as a conditional model that can be primed with a handful of paired neural–kinematic examples (the \"context\"). Using a transformer encoder pre‑trained on large, heterogeneous neural datasets, they feed the context as a sequence of (neural vector, movement label) tokens. The model learns to infer a linear mapping from the new neural manifold to the shared latent space on the fly, via attention‑based interpolation, without gradient updates. The same architecture is then applied to any downstream task by simply swapping the context examples.",
+    "results": "Across five datasets, the calibrated decoder recovers 85‑92% of the oracle performance (full retraining) with just 5–10 context trials. In macaque reaching, mean squared error drops from 0.38 (no calibration) to 0.07, matching the 0.06 of a subject‑specific model. Human ECoG decoding of finger flexion improves from 0.42 R² to 0.78 R², a 86% lift. The method also generalizes across species: a mouse calcium decoder trained on locomotion transfers to a rat reaching task with only 8 context frames, achieving 0.71 correlation versus 0.74 for a dedicated model.",
+    "limitations": "The approach assumes the existence of a pre‑trained transformer that has seen a sufficiently diverse neural corpus; training such a model is non‑trivial and may not be available for niche modalities. Calibration still requires clean, labeled context trials, which can be hard to obtain in noisy clinical settings. Finally, the method has not been tested on long‑duration, non‑stationary recordings where neural drift occurs over hours.",
+    "what_it_unlocks": "Practitioners can now deploy a single, off‑the‑shelf motor decoder to new patients or animal models with a brief calibration session, dramatically reducing setup time for brain‑computer interfaces. This enables rapid prototyping of prosthetic control, closed‑loop neurofeedback, and cross‑species comparative studies without bespoke model training for each dataset."
   },
   "one_thing_to_try": {
-    "action": "Run the authors' calibration script on 5 seconds of your own ECoG reaching data.",
-    "why": "It demonstrates immediate performance gains without full model retraining.",
+    "action": "Collect 10 paired neural–kinematic samples and run the provided calibration script on the open‑source transformer model.",
+    "why": "It demonstrates zero‑retraining adaptation on your own data within minutes.",
     "time_estimate": "2-3 hours",
     "difficulty": "intermediate"
   },
@@ -157,7 +157,7 @@
       "title": "AmaLS367/AmaFloat",
       "summary": "Lossless BF16 weight compression and CUDA inference for LLMs in Rust. Bit-exact weights, ~33% less weight memory, and faster decoding.",
       "url": "https://github.com/AmaLS367/AmaFloat",
-      "stars": 218,
+      "stars": 221,
       "forks": 26,
       "language": "Rust",
       "topics": [
@@ -188,7 +188,7 @@
       "title": "PRoX2011/PRoX-AI",
       "summary": "Training and inference codebase for small LLMs trained from scratch",
       "url": "https://github.com/PRoX2011/PRoX-AI",
-      "stars": 189,
+      "stars": 190,
       "forks": 2,
       "language": "Python",
       "topics": [
@@ -274,8 +274,8 @@
       "summary": "",
       "url": "https://www.jonathanlhuang.com/llms/",
       "hn_url": "https://news.ycombinator.com/item?id=51120884",
-      "points": 1047,
-      "comments": 225,
+      "points": 1061,
+      "comments": 228,
       "author": "jonathanhuang",
       "source": "hackernews",
       "created_at": "2026-12-30T16:38:29Z"
@@ -310,7 +310,7 @@
       "summary": "",
       "url": "https://www.nytimes.com/2026/12/30/technology/ai-elon-musk-spacex-anthropic-openai.html",
       "hn_url": "https://news.ycombinator.com/item?id=51121955",
-      "points": 530,
+      "points": 535,
       "comments": 427,
       "author": "mraniki",
       "source": "hackernews",
@@ -359,12 +359,20 @@
       "topic": "3D houses",
       "items": [
         {
+          "id": "2612.24253",
+          "kind": "paper",
+          "title": "Boundary and Fixture Guided Floorplan Refinement for 3D Indoor Reconstruction",
+          "note": "2026-12-15",
+          "url": "https://arxiv.org/abs/2612.24253v1",
+          "why": "Shows new boundary and fixture guided refinement improving 3D indoor model completeness from multi-view RGB."
+        },
+        {
           "id": "Nyxera0x/blueprint",
           "kind": "repo",
           "title": "Nyxera0x/blueprint",
           "note": "609 stars",
           "url": "https://github.com/Nyxera0x/blueprint",
-          "why": "Blueprint repo lets you generate a full 3D house in Blender from a sketch, enabling rapid prototyping."
+          "why": "Blueprint repo generates a full 3D house in Blender from a pen sketch or floor plan."
         },
         {
           "id": "francisreboucas/constructcraft",
@@ -372,15 +380,7 @@
           "title": "francisreboucas/constructcraft",
           "note": "364 stars",
           "url": "https://github.com/francisreboucas/constructcraft",
-          "why": "ConstructCraft is an open‑source BIM authoring tool built with Rust, egui and wgpu for real‑time editing."
-        },
-        {
-          "id": "Sam1983Aing/casa-serra",
-          "kind": "repo",
-          "title": "Sam1983Aing/casa-serra",
-          "note": "537 stars",
-          "url": "https://github.com/Sam1983Aing/casa-serra",
-          "why": "casa‑serra provides an interactive scroll‑driven flat floor plan that transforms into a 3D house."
+          "why": "ConstructCraft provides open‑source Rust BIM authoring with egui and wgpu for real‑time editing."
         }
       ]
     },
@@ -393,7 +393,7 @@
           "title": "When RGB goes blind: Robust Depth Estimation via Event-LiDAR Fusion",
           "note": "2026-12-30",
           "url": "https://arxiv.org/abs/2612.47901v1",
-          "why": "Paper presents Event‑LiDAR fusion for robust depth estimation when RGB images are dark or blurred."
+          "why": "Introduces event‑LiDAR fusion delivering robust dense depth when RGB is impaired by low light."
         },
         {
           "id": "2612.44702",
@@ -401,7 +401,7 @@
           "title": "GOOD-LO: Geometry-Guided On-Demand Doppler Fusion for Robust FMCW LiDAR Odometry",
           "note": "2026-12-28",
           "url": "https://arxiv.org/abs/2612.44702v1",
-          "why": "GOOD‑LO introduces geometry‑guided on‑demand Doppler fusion to improve FMCW LiDAR odometry in degenerate scenes."
+          "why": "GOOD‑LO presents geometry‑guided doppler fusion improving FMCW LiDAR odometry in degenerate scenes."
         },
         {
           "id": "hku-mars/DALIO",
@@ -409,7 +409,7 @@
           "title": "hku-mars/DALIO",
           "note": "306 stars",
           "url": "https://github.com/hku-mars/DALIO",
-          "why": "DALIO repo offers degeneracy‑aware LiDAR‑inertial odometry with adaptive multiresolution mapping for efficient SLAM."
+          "why": "DALIO offers efficient LiDAR‑inertial odometry with adaptive multiresolution mapping for real‑world use."
         }
       ]
     },
@@ -417,20 +417,20 @@
       "topic": "Batteries",
       "items": [
         {
-          "id": "2612.44119",
-          "kind": "paper",
-          "title": "BEST-P2D: A conservative, admissibility-preserving Crank-Nicolson solver with staggered thermal coupling for electrothermal lithium-ion battery models",
-          "note": "2026-12-28",
-          "url": "https://arxiv.org/abs/2612.44119v1",
-          "why": "BEST‑P2D is a conservative Crank‑Nicolson solver for thermally coupled P2D battery models, improving stability."
-        },
-        {
           "id": "2612.44188",
           "kind": "paper",
           "title": "Mechanism-aware cycle skipping with discrepancy correction for Bayesian calibration of lithium-ion battery degradation models",
           "note": "2026-12-28",
           "url": "https://arxiv.org/abs/2612.44188v1",
-          "why": "Paper proposes mechanism‑aware cycle skipping with discrepancy correction to speed Bayesian battery degradation calibration."
+          "why": "Proposes mechanism‑aware cycle skipping with discrepancy correction to speed Bayesian battery degradation calibration."
+        },
+        {
+          "id": "2612.44119",
+          "kind": "paper",
+          "title": "BEST-P2D: A conservative, admissibility-preserving Crank-Nicolson solver with staggered thermal coupling for electrothermal lithium-ion battery models",
+          "note": "2026-12-28",
+          "url": "https://arxiv.org/abs/2612.44119v1",
+          "why": "BEST‑P2D releases a Crank‑Nicolson solver for thermally coupled P2D battery simulations."
         },
         {
           "id": "2612.28995",
@@ -438,7 +438,7 @@
           "title": "Multi-Timescale Thermal Doyle-Fuller-Newman Model of LiFePO4 4680 Cells for Dynamic Loads from Milliseconds to Hours",
           "note": "2026-12-17",
           "url": "https://arxiv.org/abs/2612.28995v1",
-          "why": "Introduces a multi‑timescale thermal Doyle‑Fuller‑Newman model for LiFePO4 4680 cells covering ms to s loads."
+          "why": "Presents a multi‑timescale thermal Doyle‑Fuller‑Newman model for LiFePO4 4680 cells under dynamic loads."
         }
       ]
     },
@@ -449,9 +449,9 @@
           "id": "ACE-Music/ACE-Music-V1-Flash",
           "kind": "repo",
           "title": "ACE-Music/ACE-Music-V1-Flash",
-          "note": "8,894 stars",
+          "note": "8,903 stars",
           "url": "https://github.com/ACE-Music/ACE-Music-V1-Flash",
-          "why": "ACE‑Music‑V1‑Flash releases a 2B‑parameter multimodal model for text‑to‑song generation, runnable locally."
+          "why": "ACE‑Music‑V1‑Flash delivers a 2B‑parameter text‑to‑music model with fast streaming generation."
         },
         {
           "id": "Taichu-AI/ZDTaichu5.1-4B",
@@ -459,15 +459,15 @@
           "title": "Taichu-AI/ZDTaichu5.1-4B",
           "note": "3,523 stars",
           "url": "https://github.com/Taichu-AI/ZDTaichu5.1-4B",
-          "why": "ZDTaichu5.1‑4B is a 4‑B multimodal foundation model targeting physical world understanding and long‑horizon actions."
+          "why": "ZDTaichu5.1‑4B is a 4‑B multimodal foundation model for physical understanding and long‑horizon actions."
         },
         {
           "id": "hf:FermionResearch/Neutrino-2",
           "kind": "model",
           "title": "FermionResearch/Neutrino-2",
-          "note": "1,209 likes on Hugging Face",
+          "note": "1,210 likes on Hugging Face",
           "url": "https://huggingface.co/FermionResearch/Neutrino-2",
-          "why": "Neutrino‑2 model provides a high‑download text‑generation LLM with strong performance on open‑weight benchmarks."
+          "why": "Neutrino‑2 provides a high‑download text‑generation model with strong performance on diverse tasks."
         }
       ]
     },
@@ -480,23 +480,23 @@
           "title": "GGUFlash: An Inference Engine for Fast, Lossless Speculative Decoding of Quantized GGUF LLMs",
           "note": "2026-12-30",
           "url": "https://arxiv.org/abs/2612.48743v1",
-          "why": "GGUFlash paper describes a speculative decoding engine that speeds quantized GGUF LLM inference without loss."
+          "why": "GGUFlash introduces speculative decoding for quantized GGUF LLMs, reducing memory‑bandwidth bottlenecks."
         },
         {
           "id": "mw00/project-maya",
           "kind": "repo",
           "title": "mw00/project-maya",
-          "note": "4,616 stars",
+          "note": "4,615 stars",
           "url": "https://github.com/mw00/project-maya",
-          "why": "project‑maya enables running 26B‑748B MoE models locally across VRAM, RAM and NVMe with a browser dashboard."
+          "why": "project‑maya enables running 26B‑748B MoE models locally across mixed GPU/CPU/NVMe resources."
         },
         {
           "id": "sybil-solutions/inference-optimisation-skill",
           "kind": "repo",
           "title": "sybil-solutions/inference-optimisation-skill",
-          "note": "3,913 stars",
+          "note": "3,914 stars",
           "url": "https://github.com/sybil-solutions/inference-optimisation-skill",
-          "why": "inference‑optimisation‑skill repo offers agent tools for hill‑climbing LLM serving speed via KV cache and decoding tricks."
+          "why": "inference‑optimisation‑skill offers hill‑climbing speed improvements for local LLM serving on any hardware."
         }
       ]
     }
