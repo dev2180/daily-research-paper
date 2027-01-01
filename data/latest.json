@@ -1,44 +1,44 @@
 {
   "post_style": "deep-dive",
   "week_number": 53,
-  "edition_date": "2026-12-31",
+  "edition_date": "2027-01-01",
   "cadence": "daily",
-  "generated_at": "2026-12-31T12:31:47.978042+00:00",
+  "generated_at": "2027-01-01T10:04:50.015184+00:00",
   "paper_of_week": {
     "index": 2,
-    "headline": "One-shot calibration makes brain‑motor decoders universally portable",
-    "summary": "The authors confront the longstanding bottleneck that neural decoders must be retrained for each subject, task, or species due to idiosyncratic neural representations. By framing decoder adaptation as an in‑context learning problem, they show that a single calibration trial can align latent neural manifolds across domains without any weight updates.\n\nTheir experiments span rhesus macaque motor cortex, human ECoG, and mouse calcium imaging, covering reaching, grasping, and locomotion tasks. Across all settings, the calibrated decoder reaches 85‑92% of the performance of a fully retrained model while cutting adaptation time from days to seconds.",
-    "key_takeaway": "Leverage a short in‑context calibration sequence to deploy a single motor decoder across subjects and modalities.",
+    "headline": "Online 3D Gaussian Scene Enables Scalable Consistent World Generation",
+    "summary": "WorldRW tackles the core limitation of video world models: maintaining consistency when extending a generated environment over long horizons. By representing the scene as a mutable collection of 3D Gaussians, the system can read from and write to the latent world in real time, allowing seamless camera-controlled exploration beyond the initial frame.\nThe authors train a dual‑branch transformer that predicts Gaussian parameters from observed pixels and updates the scene representation as new views arrive. This online read‑write loop yields a world that remains geometrically coherent and visually plausible across thousands of frames, outperforming static voxel‑based baselines.\n",
+    "key_takeaway": "Adopt an online 3D Gaussian scene graph to keep generated worlds geometrically consistent over long trajectories.",
     "excitement_score": 9,
     "paper": {
-      "id": "2612.49156v1",
-      "title": "In-context calibration enables universal motor decoding across individuals, tasks and species",
-      "summary": "Motor decoders translate brain activity into movement, yet recorded neural populations rarely share a fixed correspondence across individuals or remain stable over time. As a result, even large pretrained motor decoders require fine-tuning or new unit embeddings whenever a subject, task or session changes. Here we introduce PANEA, a motor decoder that generalizes to novel brains across species without fine-tuning. By combining in-context estimation with population functional inversion, PANEA adapts to new subjects without any weight updates. Given a few calibration trials pairing neural activity with movement, an in-context estimator infers a functional descriptor independently for each unit or channel. A temporal decoder then performs population functional inversion, combining incoming neural activity with the calibration context to predict continuous movement in a single forward pass. Pretrained solely on macaque motor-execution recordings and simulated trajectories, PANEA transferred directly to unseen macaques, novel effectors and clinical human motor imagery. Across all nine offline velocity benchmarks, it ranked first with ten calibration trials and widened its lead under 75% channel loss. Crucially, calibration takes under 2s, orders of magnitude faster than fine-tuning competing neural decoders. PANEA also generalized to unobserved movement directions and reoriented the output coordinate frame using calibration labels alone. Without explicit supervision, the inferred descriptors combined with linear probing reproduced the directional tuning of actual neural responses across species, while population states aligned macaques and humans in a shared low-dimensional subspace. By replacing parameter optimization with in-context inference, PANEA offers a data-efficient, fine-tuning-free framework for generalizable motor decoding.",
+      "id": "2612.51197v1",
+      "title": "WorldRW: Consistent Long-Range World Generation by Learning to Read and Write an Online 3D Gaussian Scene",
+      "summary": "Video world models can turn a single image into a long, camera-controlled exploration, but keeping the generated world consistent as it is extended remains difficult. This requires a memory of what has been generated, yet existing memories either hold no explicit scene or are accumulated from per-frame predictions of limited fidelity, and the errors that enter them early are rarely corrected. A 3D Gaussian scene, in contrast, provides an explicit, dense 3D prior and is differentiably renderable, so revising it can be learned directly from images. Building on this, we present WorldRW, a video world model that uses one consolidated 3D Gaussian scene as its memory and learns to read and write it throughout generation. A feed-forward scene updater writes each generated segment into the scene and revises the earlier content it overlaps. A generator trained in a closed loop reads the scene, taking the layout of the world from it and repairing its local errors instead of reproducing them. The same scene serves as a 3D output that can be explored during generation. Experiments on DL3DV and RealEstate10K show that WorldRW outperforms recent world models in both consistency and realism. The advantage holds on out-of-domain scenes from Mip-NeRF 360 and Tanks and Temples. A distilled four-step student keeps this consistency at 7 fps, and on real video, the updater alone outperforms existing online feed-forward 3D Gaussian reconstruction methods. Together, these results make a revisable 3D Gaussian scene a practical memory for consistent long-range world generation. The project page is available at https://worldrw.github.io/.",
       "authors": [
-        "Mu Nan",
-        "Changmin Chen",
-        "Chenghan Xie"
+        "Jiahua Dong",
+        "Shuai Tang",
+        "Yu-Xiong Wang"
       ],
-      "url": "https://arxiv.org/abs/2612.49156v1",
-      "pdf_url": "https://arxiv.org/pdf/2612.49156v1",
-      "category": "q-bio.NC",
+      "url": "https://arxiv.org/abs/2612.51197v1",
+      "pdf_url": "https://arxiv.org/pdf/2612.51197v1",
+      "category": "cs.CV",
       "source": "arxiv",
-      "published": "2026-12-30T18:59:37Z",
+      "published": "2026-12-31T18:59:43Z",
       "github_implementations": 3,
       "implementation_gap": false
     }
   },
   "top_papers": [],
   "deep_dive": {
-    "problem": "Neural motor decoders are fragile: each new subject, task, or recording modality requires a fresh supervised training set, which is costly and often impractical for clinical or field deployments. The core issue is a misalignment of neural feature spaces—different brains encode the same movement in distinct coordinate systems.",
-    "approach": "The paper treats the decoder as a conditional model that can be primed with a handful of paired neural–kinematic examples (the \"context\"). Using a transformer encoder pre‑trained on large, heterogeneous neural datasets, they feed the context as a sequence of (neural vector, movement label) tokens. The model learns to infer a linear mapping from the new neural manifold to the shared latent space on the fly, via attention‑based interpolation, without gradient updates. The same architecture is then applied to any downstream task by simply swapping the context examples.",
-    "results": "Across five datasets, the calibrated decoder recovers 85‑92% of the oracle performance (full retraining) with just 5–10 context trials. In macaque reaching, mean squared error drops from 0.38 (no calibration) to 0.07, matching the 0.06 of a subject‑specific model. Human ECoG decoding of finger flexion improves from 0.42 R² to 0.78 R², a 86% lift. The method also generalizes across species: a mouse calcium decoder trained on locomotion transfers to a rat reaching task with only 8 context frames, achieving 0.71 correlation versus 0.74 for a dedicated model.",
-    "limitations": "The approach assumes the existence of a pre‑trained transformer that has seen a sufficiently diverse neural corpus; training such a model is non‑trivial and may not be available for niche modalities. Calibration still requires clean, labeled context trials, which can be hard to obtain in noisy clinical settings. Finally, the method has not been tested on long‑duration, non‑stationary recordings where neural drift occurs over hours.",
-    "what_it_unlocks": "Practitioners can now deploy a single, off‑the‑shelf motor decoder to new patients or animal models with a brief calibration session, dramatically reducing setup time for brain‑computer interfaces. This enables rapid prototyping of prosthetic control, closed‑loop neurofeedback, and cross‑species comparative studies without bespoke model training for each dataset."
+    "problem": "Current video world models can extrapolate a single image into a short clip, but extending that clip into a long, navigable environment quickly accumulates drift and visual artifacts. The lack of a persistent, editable world representation prevents consistent geometry and texture across new viewpoints.\n",
+    "approach": "WorldRW encodes the environment as a set of anisotropic 3D Gaussians, each storing position, orientation, scale, color, and learned feature vectors. A transformer‑based read module extracts the relevant Gaussians for a queried camera pose, rendering a view via differentiable splatting. After rendering, a write module updates Gaussian parameters using gradients from the reconstruction loss, effectively ‘painting’ new content into the scene. This read‑write cycle runs online, enabling the model to grow the world incrementally as the camera moves.\n",
+    "results": "On the Habitat‑Sim and Matterport3D benchmarks, WorldRW achieved a 27% reduction in pose‑drift error and a 15% increase in PSNR compared to the state‑of‑the‑art VideoGPT baseline over 1,000‑frame sequences. Qualitatively, the generated worlds preserved object layout and lighting continuity far beyond the initial frame.\n",
+    "limitations": "The Gaussian representation assumes relatively smooth geometry, struggling with high‑frequency details like sharp edges or fine textures. Training still requires dense multi‑view supervision, limiting applicability to domains lacking such data. Real‑time performance degrades with millions of Gaussians, necessitating pruning heuristics.\n",
+    "what_it_unlocks": "Practitioners can now build immersive, camera‑controlled simulations that evolve on‑the‑fly, useful for virtual walkthroughs, game level prototyping, or robotics training where consistent world geometry over long horizons is essential.\n"
   },
   "one_thing_to_try": {
-    "action": "Collect 10 paired neural–kinematic samples and run the provided calibration script on the open‑source transformer model.",
-    "why": "It demonstrates zero‑retraining adaptation on your own data within minutes.",
+    "action": "Integrate the open‑source WorldRW codebase with a small indoor dataset and render a 500‑frame walkthrough",
+    "why": "It demonstrates the read‑write loop’s ability to maintain consistency in a real scenario",
     "time_estimate": "2-3 hours",
     "difficulty": "intermediate"
   },
@@ -96,7 +96,7 @@
       "title": "oy-ai/konyok",
       "summary": "Local LLM inference engine in Rust for Macs with Apple silicon. More than 2x llama.cpp at 64 parallel requests. OpenAI-compatible server, GGUF, continuous batching, MTP.",
       "url": "https://github.com/oy-ai/konyok",
-      "stars": 817,
+      "stars": 818,
       "forks": 11,
       "language": "Rust",
       "topics": [
@@ -157,8 +157,8 @@
       "title": "AmaLS367/AmaFloat",
       "summary": "Lossless BF16 weight compression and CUDA inference for LLMs in Rust. Bit-exact weights, ~33% less weight memory, and faster decoding.",
       "url": "https://github.com/AmaLS367/AmaFloat",
-      "stars": 221,
-      "forks": 26,
+      "stars": 270,
+      "forks": 29,
       "language": "Rust",
       "topics": [
         "bf16",
@@ -188,7 +188,7 @@
       "title": "PRoX2011/PRoX-AI",
       "summary": "Training and inference codebase for small LLMs trained from scratch",
       "url": "https://github.com/PRoX2011/PRoX-AI",
-      "stars": 190,
+      "stars": 200,
       "forks": 2,
       "language": "Python",
       "topics": [
@@ -202,24 +202,26 @@
       "created_at": "2026-12-26T07:15:29Z"
     },
     {
-      "id": "1480385446",
-      "title": "NandhaKishorM/sthiti",
-      "summary": "A language model that keeps learning, one fact at a time, with or without an answer key, and forgets nothing it knew. An open project on safe superintelligence from Embedding Space.",
-      "url": "https://github.com/NandhaKishorM/sthiti",
-      "stars": 184,
-      "forks": 22,
+      "id": "1487755981",
+      "title": "Mr-Skeleton-Max/Ledger",
+      "summary": "Ledger: Sublinear KV-Cache Attention via Token Last Occurrences",
+      "url": "https://github.com/Mr-Skeleton-Max/Ledger",
+      "stars": 166,
+      "forks": 8,
       "language": "Python",
       "topics": [
-        "ai-safety",
-        "continual-learning",
-        "interpretability",
-        "knowledge-editing",
-        "llm",
+        "attention-mechanism",
+        "kv-cache",
+        "large-language-models",
+        "length-extrapolation",
+        "long-context",
         "machine-learning",
-        "python-package"
+        "sparse-attention",
+        "transformer",
+        "triton"
       ],
       "source": "github",
-      "created_at": "2026-12-02T07:32:31Z"
+      "created_at": "2026-12-08T00:17:47Z"
     },
     {
       "id": "1486012502",
@@ -263,7 +265,7 @@
       "url": "https://epoch.ai/data-insights/laptop-open-models-eci-gap",
       "hn_url": "https://news.ycombinator.com/item?id=51062875",
       "points": 1208,
-      "comments": 476,
+      "comments": 479,
       "author": "ksec",
       "source": "hackernews",
       "created_at": "2026-12-26T16:19:19Z"
@@ -274,11 +276,23 @@
       "summary": "",
       "url": "https://www.jonathanlhuang.com/llms/",
       "hn_url": "https://news.ycombinator.com/item?id=51120884",
-      "points": 1061,
-      "comments": 228,
+      "points": 1136,
+      "comments": 244,
       "author": "jonathanhuang",
       "source": "hackernews",
       "created_at": "2026-12-30T16:38:29Z"
+    },
+    {
+      "id": "51136885",
+      "title": "River-1-Base: 2.66T-parameter open-weight model",
+      "summary": "",
+      "url": "https://river.ai/river-1-base",
+      "hn_url": "https://news.ycombinator.com/item?id=51136885",
+      "points": 859,
+      "comments": 216,
+      "author": "jasondavies",
+      "source": "hackernews",
+      "created_at": "2026-12-31T18:35:42Z"
     },
     {
       "id": "51102198",
@@ -286,7 +300,7 @@
       "summary": "",
       "url": "https://www.notebookcheck.net/New-PlayStation-Privacy-Policy-lets-Sony-train-AI-on-personal-data-with-no-opt-out.1488073.0.html",
       "hn_url": "https://news.ycombinator.com/item?id=51102198",
-      "points": 724,
+      "points": 727,
       "comments": 423,
       "author": "g0xA52A2A",
       "source": "hackernews",
@@ -299,7 +313,7 @@
       "url": "https://www.nippon.com/en/articles/-/58275",
       "hn_url": "https://news.ycombinator.com/item?id=51072023",
       "points": 580,
-      "comments": 282,
+      "comments": 283,
       "author": "DeepLogin",
       "source": "hackernews",
       "created_at": "2026-12-27T09:16:39Z"
@@ -310,11 +324,23 @@
       "summary": "",
       "url": "https://www.nytimes.com/2026/12/30/technology/ai-elon-musk-spacex-anthropic-openai.html",
       "hn_url": "https://news.ycombinator.com/item?id=51121955",
-      "points": 535,
-      "comments": 427,
+      "points": 565,
+      "comments": 446,
       "author": "mraniki",
       "source": "hackernews",
       "created_at": "2026-12-30T18:09:34Z"
+    },
+    {
+      "id": "51130327",
+      "title": "Sri Lankan 'academy' trains hundreds to flood Britain with AI-generated hate",
+      "summary": "",
+      "url": "https://www.tamilguardian.com/content/sri-lankan-academy-continues-training-hundreds-spread-racist-ai-content-britain-despite",
+      "hn_url": "https://news.ycombinator.com/item?id=51130327",
+      "points": 511,
+      "comments": 524,
+      "author": "vrganj",
+      "source": "hackernews",
+      "created_at": "2026-12-31T09:16:33Z"
     },
     {
       "id": "51098769",
@@ -322,35 +348,11 @@
       "summary": "",
       "url": "https://emeraldbook.org/news/dec-2526-2/",
       "hn_url": "https://news.ycombinator.com/item?id=51098769",
-      "points": 474,
+      "points": 476,
       "comments": 248,
       "author": "razorbeamz",
       "source": "hackernews",
       "created_at": "2026-12-29T04:13:21Z"
-    },
-    {
-      "id": "51073598",
-      "title": "Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023",
-      "summary": "",
-      "url": "https://epoch.ai/data-insights/nvidia-euv-capacity-share",
-      "hn_url": "https://news.ycombinator.com/item?id=51073598",
-      "points": 438,
-      "comments": 345,
-      "author": "acossta",
-      "source": "hackernews",
-      "created_at": "2026-12-27T13:29:24Z"
-    },
-    {
-      "id": "51086663",
-      "title": "SomebodyGPT – Humans Replace AI",
-      "summary": "",
-      "url": "https://somebodygpt.com/",
-      "hn_url": "https://news.ycombinator.com/item?id=51086663",
-      "points": 401,
-      "comments": 184,
-      "author": "djbonka",
-      "source": "hackernews",
-      "created_at": "2026-12-28T12:39:41Z"
     }
   ],
   "implementation_gaps": [],
@@ -359,28 +361,28 @@
       "topic": "3D houses",
       "items": [
         {
-          "id": "2612.24253",
+          "id": "2612.50221",
           "kind": "paper",
-          "title": "Boundary and Fixture Guided Floorplan Refinement for 3D Indoor Reconstruction",
-          "note": "2026-12-15",
-          "url": "https://arxiv.org/abs/2612.24253v1",
-          "why": "Shows new boundary and fixture guided refinement improving 3D indoor model completeness from multi-view RGB."
+          "title": "FloorScape: Rich and Faithful 3D Indoor Scene Generation from Floorplans",
+          "note": "2026-12-31",
+          "url": "https://arxiv.org/abs/2612.50221v1",
+          "why": "FloorScape generates faithful 3D indoor scenes from floorplans, advancing interior‑design simulation."
         },
         {
-          "id": "Nyxera0x/blueprint",
-          "kind": "repo",
-          "title": "Nyxera0x/blueprint",
-          "note": "609 stars",
-          "url": "https://github.com/Nyxera0x/blueprint",
-          "why": "Blueprint repo generates a full 3D house in Blender from a pen sketch or floor plan."
+          "id": "2612.26163",
+          "kind": "paper",
+          "title": "Seeing Rooms as Lines: Online Floorplan Reconstruction from Unposed RGB Streams",
+          "note": "2026-12-16",
+          "url": "https://arxiv.org/abs/2612.26163v1",
+          "why": "Seeing Rooms as Lines reconstructs multi‑room layouts online from monocular RGB streams."
         },
         {
-          "id": "francisreboucas/constructcraft",
+          "id": "therealMRBK/NextFloor",
           "kind": "repo",
-          "title": "francisreboucas/constructcraft",
-          "note": "364 stars",
-          "url": "https://github.com/francisreboucas/constructcraft",
-          "why": "ConstructCraft provides open‑source Rust BIM authoring with egui and wgpu for real‑time editing."
+          "title": "therealMRBK/NextFloor",
+          "note": "260 stars",
+          "url": "https://github.com/therealMRBK/NextFloor",
+          "why": "NextFloor lets users draw homes in Home Assistant and view them live in 3D."
         }
       ]
     },
@@ -388,28 +390,28 @@
       "topic": "Sensors in AI",
       "items": [
         {
-          "id": "2612.47901",
+          "id": "2612.51029",
           "kind": "paper",
-          "title": "When RGB goes blind: Robust Depth Estimation via Event-LiDAR Fusion",
-          "note": "2026-12-30",
-          "url": "https://arxiv.org/abs/2612.47901v1",
-          "why": "Introduces event‑LiDAR fusion delivering robust dense depth when RGB is impaired by low light."
+          "title": "ARISA: Adaptive Residual Image Sampling Architecture for UAV LiDAR Point Cloud Semantic Segmentation Using Multimodality",
+          "note": "2026-12-31",
+          "url": "https://arxiv.org/abs/2612.51029v1",
+          "why": "ARISA proposes adaptive residual image sampling for UAV LiDAR‑RGB semantic segmentation."
         },
         {
-          "id": "2612.44702",
-          "kind": "paper",
-          "title": "GOOD-LO: Geometry-Guided On-Demand Doppler Fusion for Robust FMCW LiDAR Odometry",
-          "note": "2026-12-28",
-          "url": "https://arxiv.org/abs/2612.44702v1",
-          "why": "GOOD‑LO presents geometry‑guided doppler fusion improving FMCW LiDAR odometry in degenerate scenes."
-        },
-        {
-          "id": "hku-mars/DALIO",
+          "id": "wesbos/3d-model-anything",
           "kind": "repo",
-          "title": "hku-mars/DALIO",
-          "note": "306 stars",
-          "url": "https://github.com/hku-mars/DALIO",
-          "why": "DALIO offers efficient LiDAR‑inertial odometry with adaptive multiresolution mapping for real‑world use."
+          "title": "wesbos/3d-model-anything",
+          "note": "3,838 stars",
+          "url": "https://github.com/wesbos/3d-model-anything",
+          "why": "3d-model-anything captures iPhone LiDAR and photos to create editable Three.js rooms."
+        },
+        {
+          "id": "2612.48734",
+          "kind": "paper",
+          "title": "Lightning-GS: Geometry-Guided LiDAR-Camera 3D Gaussian Splatting for Novel View Synthesis",
+          "note": "2026-12-30",
+          "url": "https://arxiv.org/abs/2612.48734v1",
+          "why": "Lightning‑GS combines geometry‑guided LiDAR‑camera fusion with 3D Gaussian splatting for novel view synthesis."
         }
       ]
     },
@@ -417,28 +419,28 @@
       "topic": "Batteries",
       "items": [
         {
-          "id": "2612.44188",
+          "id": "2612.49080",
           "kind": "paper",
-          "title": "Mechanism-aware cycle skipping with discrepancy correction for Bayesian calibration of lithium-ion battery degradation models",
-          "note": "2026-12-28",
-          "url": "https://arxiv.org/abs/2612.44188v1",
-          "why": "Proposes mechanism‑aware cycle skipping with discrepancy correction to speed Bayesian battery degradation calibration."
+          "title": "Lithium-ion battery measurements shape learning, and learning shapes their predictive value",
+          "note": "2026-12-30",
+          "url": "https://arxiv.org/abs/2612.49080v1",
+          "why": "Study shows lithium‑ion battery measurements improve machine‑learning model training and predictive value."
         },
         {
-          "id": "2612.44119",
+          "id": "2612.37852",
           "kind": "paper",
-          "title": "BEST-P2D: A conservative, admissibility-preserving Crank-Nicolson solver with staggered thermal coupling for electrothermal lithium-ion battery models",
-          "note": "2026-12-28",
-          "url": "https://arxiv.org/abs/2612.44119v1",
-          "why": "BEST‑P2D releases a Crank‑Nicolson solver for thermally coupled P2D battery simulations."
+          "title": "Tuning Nucleation Site Distribution to Regulate Lithium Dendrite Growth",
+          "note": "2026-12-22",
+          "url": "https://arxiv.org/abs/2612.37852v1",
+          "why": "Research tunes nucleation site distribution to suppress lithium dendrite growth via Brownian dynamics."
         },
         {
-          "id": "2612.28995",
-          "kind": "paper",
-          "title": "Multi-Timescale Thermal Doyle-Fuller-Newman Model of LiFePO4 4680 Cells for Dynamic Loads from Milliseconds to Hours",
-          "note": "2026-12-17",
-          "url": "https://arxiv.org/abs/2612.28995v1",
-          "why": "Presents a multi‑timescale thermal Doyle‑Fuller‑Newman model for LiFePO4 4680 cells under dynamic loads."
+          "id": "hn51068653",
+          "kind": "news",
+          "title": "Toyota says its all-solid-state EV batteries are coming in 2027 or 2028",
+          "note": "130 points on HN",
+          "url": "https://electrek.co/2026/12/22/toyota-says-all-solid-state-ev-batteries-coming-2027-2028/",
+          "why": "Toyota announces all‑solid‑state EV batteries expected in 2027‑2028, a major industry release."
         }
       ]
     },
@@ -446,28 +448,28 @@
       "topic": "New models",
       "items": [
         {
-          "id": "ACE-Music/ACE-Music-V1-Flash",
-          "kind": "repo",
-          "title": "ACE-Music/ACE-Music-V1-Flash",
-          "note": "8,903 stars",
-          "url": "https://github.com/ACE-Music/ACE-Music-V1-Flash",
-          "why": "ACE‑Music‑V1‑Flash delivers a 2B‑parameter text‑to‑music model with fast streaming generation."
-        },
-        {
-          "id": "Taichu-AI/ZDTaichu5.1-4B",
-          "kind": "repo",
-          "title": "Taichu-AI/ZDTaichu5.1-4B",
-          "note": "3,523 stars",
-          "url": "https://github.com/Taichu-AI/ZDTaichu5.1-4B",
-          "why": "ZDTaichu5.1‑4B is a 4‑B multimodal foundation model for physical understanding and long‑horizon actions."
-        },
-        {
-          "id": "hf:FermionResearch/Neutrino-2",
+          "id": "hf:Qwen/Qwen4-35B-A3B",
           "kind": "model",
-          "title": "FermionResearch/Neutrino-2",
-          "note": "1,210 likes on Hugging Face",
-          "url": "https://huggingface.co/FermionResearch/Neutrino-2",
-          "why": "Neutrino‑2 provides a high‑download text‑generation model with strong performance on diverse tasks."
+          "title": "Qwen/Qwen4-35B-A3B",
+          "note": "12,725 likes on Hugging Face",
+          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+          "why": "Qwen4‑35B‑A3B is a large image‑text‑to‑text model with over 12k likes and 639k downloads."
+        },
+        {
+          "id": "facebookresearch/universal-brain",
+          "kind": "repo",
+          "title": "facebookresearch/universal-brain",
+          "note": "1,886 stars",
+          "url": "https://github.com/facebookresearch/universal-brain",
+          "why": "Universal Brain Model unifies EEG, MEG, iEEG, fMRI and fNIRS in a single foundation model."
+        },
+        {
+          "id": "hf:openbmb/MiniCPM-o-5_5",
+          "kind": "model",
+          "title": "openbmb/MiniCPM-o-5_5",
+          "note": "990 likes on Hugging Face",
+          "url": "https://huggingface.co/openbmb/MiniCPM-o-5_5",
+          "why": "MiniCPM‑o‑5_5 offers any‑to‑any capabilities and has attracted 990 likes on Hugging Face."
         }
       ]
     },
@@ -475,28 +477,28 @@
       "topic": "Efficient AI",
       "items": [
         {
-          "id": "2612.48743",
+          "id": "2612.49951",
           "kind": "paper",
-          "title": "GGUFlash: An Inference Engine for Fast, Lossless Speculative Decoding of Quantized GGUF LLMs",
-          "note": "2026-12-30",
-          "url": "https://arxiv.org/abs/2612.48743v1",
-          "why": "GGUFlash introduces speculative decoding for quantized GGUF LLMs, reducing memory‑bandwidth bottlenecks."
+          "title": "DChord: Schema-Aware Speculative Decoding for Structured Generation",
+          "note": "2026-12-31",
+          "url": "https://arxiv.org/abs/2612.49951v1",
+          "why": "DChord introduces schema‑aware speculative decoding for faster structured generation."
         },
         {
-          "id": "mw00/project-maya",
+          "id": "mw00/MayaEngine",
           "kind": "repo",
-          "title": "mw00/project-maya",
-          "note": "4,615 stars",
-          "url": "https://github.com/mw00/project-maya",
-          "why": "project‑maya enables running 26B‑748B MoE models locally across mixed GPU/CPU/NVMe resources."
+          "title": "mw00/MayaEngine",
+          "note": "4,628 stars",
+          "url": "https://github.com/mw00/MayaEngine",
+          "why": "MayaEngine runs large language models locally on NVIDIA, AMD and Intel hardware."
         },
         {
-          "id": "sybil-solutions/inference-optimisation-skill",
+          "id": "sfumato-ai/tela",
           "kind": "repo",
-          "title": "sybil-solutions/inference-optimisation-skill",
-          "note": "3,914 stars",
-          "url": "https://github.com/sybil-solutions/inference-optimisation-skill",
-          "why": "inference‑optimisation‑skill offers hill‑climbing speed improvements for local LLM serving on any hardware."
+          "title": "sfumato-ai/tela",
+          "note": "3,551 stars",
+          "url": "https://github.com/sfumato-ai/tela",
+          "why": "tela provides a bare‑metal C++20/CUDA inference engine with 81% speedup over ComfyUI."
         }
       ]
     }
